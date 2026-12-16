@@ -1666,6 +1666,7 @@ static void updateCurrentObjects(void) {
         int obj = currentObjects[i];
 
         if (objects.alphaTriggerOpacity[obj] <= 0) {
+            objects.opacity[obj] = 0;
             continue;
         }
 
