@@ -510,7 +510,9 @@ void slopeCollide(int obj, Player *player) {
     bool gravSnap = (player->ceilingInvTime > 0) || (player->gravObjID >= 0 && GET_HITBOX_COUNTER(player->gravObjID) == 1);
 
     // Check if player inside slope
-    if (orient == static_cast<int>(SlopeOrientations::OrientNormalUp) || orient == static_cast<int>(SlopeOrientations::OrientUdUp)) {
+    if (
+        !(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player)) &&
+        (orient == static_cast<int>(SlopeOrientations::OrientNormalUp) || orient == static_cast<int>(SlopeOrientations::OrientUdUp))) {
         bool internalCollidingSlope = intersect(
             player->x, player->y, internal.width, internal.height, 0, 
             objGetRight(obj), objects.y[obj] , 1, objects.height[obj], 0
@@ -522,18 +524,17 @@ void slopeCollide(int obj, Player *player) {
 
     // Normal slope - resting on bottom
     if (
-        !(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && player->allowDartSlide) &&
         state.oldPlayer.slopeData.slopeID < 0 &&
         orient < static_cast<int>(SlopeOrientations::OrientUdDown) &&
         gravTop(player) - objGravBottom(player, obj) <= clip + 5 * !player->mini // Remove extra if mini
     ) {
-        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || player->allowDartSlide) && ((player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && (player->velY >= 0)) || gravSnap)) {
+        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && ((player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && (player->velY >= 0)) || gravSnap)) {
             player->velY = 0;
             player->collidedBlock = obj;
             if (!gravSnap) player->onCeiling = true;
             player->timeSinceGround = 0;
             player->y = grav(player, objGravBottom(player, obj)) - grav(player, player->height / 2);
-        } else {
+        } else if (!(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player))) {
             bool internalCollidingSlope = intersectExclusive(
                 player->x, player->y, internal.width, internal.height, 0, 
                 objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
@@ -547,17 +548,16 @@ void slopeCollide(int obj, Player *player) {
 
     // Upside down slope - resting on top
     if (
-        !(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && player->allowDartSlide) &&
         state.oldPlayer.slopeData.slopeID < 0 &&
         orient >= static_cast<int>(SlopeOrientations::OrientUdDown) &&
         objGravTop(player, obj) - gravBottom(player) <= clip + 5 * !player->mini // Remove extra if mini
     ) {
-        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || player->allowDartSlide) && player->velY <= 0) {
+        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && player->velY <= 0) {
             player->velY = 0;
             if (!gravSnap) player->onGround = true;
             player->timeSinceGround = 0;
             player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
-        } else {
+        } else if (!(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player))) {
             bool internalCollidingSlope = intersectExclusive(
                 player->x, player->y, internal.width, internal.height, 0, 
                 objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
@@ -587,7 +587,7 @@ void slopeCollide(int obj, Player *player) {
         }
         
         // Touching slope before center is in slope
-        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || player->allowDartSlide) && player->velY * mult <= 0) {
+        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && player->velY * mult <= 0) {
             if (orient == static_cast<int>(SlopeOrientations::OrientNormalDown)) {
                 player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
             } else {
@@ -657,7 +657,7 @@ void slopeCollide(int obj, Player *player) {
 
         if ((projectedHit && clip) || snapDown) {
             // If wave, just die, nothing else, wave hates slopes
-            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && !player->allowDartSlide) {
+            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && !allowWaveSlide(player)) {
                 killPlayer(DeathReason::DeathSlope);
                 return;
             }

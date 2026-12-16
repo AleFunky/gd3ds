@@ -36,6 +36,10 @@ GamePlayState state;
 bool levelUnratedOnline = false;
 bool levelVerifiedCoins = false;
 
+bool allowWaveSlide(Player *player) {
+    return player->allowDartSlide || state.oldPlayer.allowDartSlide;
+}
+
 bool levelHasUnverifiedCoins(void) {
     if (state.customLevel && !state.onlineLevel) return false; // External level
     if (!state.customLevel) return false; // Main level

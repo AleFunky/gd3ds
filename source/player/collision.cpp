@@ -1878,7 +1878,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
             // This is equal to using the old player y position (a frame of snap leeway)
             clip += fabsf(player->velY) * STEPS_DT;
 
-            bool modeSnap = state.oldPlayer.gamemode != player->gamemode && state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeWave) && player->allowDartSlide;
+            bool modeSnap = state.oldPlayer.gamemode != player->gamemode && state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player);
 
             if (modeSnap) clip += (player->height - state.oldPlayer.height) / 2;
             
@@ -1896,7 +1896,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
 
             bool safeZone = player->mini && ((objGravTop(player, obj) - gravBottom(player) <= clip) || (gravTop(player) - objGravBottom(player, obj) <= clip));
             
-            bool dartSlide = player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && player->allowDartSlide &&
+            bool dartSlide = player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player) &&
                 objects.id[obj] != BREAKABLE_BLOCK &&
                 ((((objGravTop(player, obj) - gravBottom(player) <= clip) || movingSupport) && player->velY <= fmaxf(objectRawVel, 0)) ||
                 ((gravTop(player) - objGravBottom(player, obj) <= clip) && player->velY >= objectRawVel));
@@ -1960,7 +1960,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
             }
 
             // Check snap for player bottom
-            if ((objGravTop(player, obj) - bottom <= clip || movingSupport) && player->velY <= fmaxf(objectRawVel, 0) && (player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || player->allowDartSlide)) {
+            if ((objGravTop(player, obj) - bottom <= clip || movingSupport) && player->velY <= fmaxf(objectRawVel, 0) && (player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player))) {
                 player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
                 if (player->velY <= 0) player->velY = 0;
                 player->onGround = true;
@@ -1986,7 +1986,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
                     player->snapData.playerSnapDiff = player->x - x;
                 }
             // Check snap for player top
-            } else if (player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || player->allowDartSlide) {
+            } else if (player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) {
                 // Ufo can break breakable blocks from above, so dont use as a ceiling
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo) && objects.id[obj] == BREAKABLE_BLOCK) {
                     break;

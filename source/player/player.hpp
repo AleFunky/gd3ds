@@ -306,6 +306,8 @@ inline float objGetLeft(int object)  {
 inline float objGravBottom(Player *player, int object) { return player->upsideDown ? -objGetTop(object) : objGetBottom(object); }
 inline float objGravTop(Player *player, int object) { return player->upsideDown ? -objGetBottom(object) : objGetTop(object); }
 
+bool allowWaveSlide(Player *player);
+
 void handlePlayer(Player *player);
 void drawPlayer(Player *player);
 void runPlayer(Player *player);
