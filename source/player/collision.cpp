@@ -1893,8 +1893,6 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
 
                 gravSnap = internalCollidingBlock && (diff >= 0 && diff <= clip);
             }
-
-            bool safeZone = player->mini && ((objGravTop(player, obj) - gravBottom(player) <= clip) || (gravTop(player) - objGravBottom(player, obj) <= clip));
             
             bool dartSlide = player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player) &&
                 objects.id[obj] != BREAKABLE_BLOCK &&
@@ -1907,7 +1905,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
             bool snapGrace = modeSnap && (landFace || ceilFace) && snapGap > 0.f && snapGap <= player->height / 2;
 
             // Check collision with internal hitbox
-            if (!dartSlide && !snapGrace && (player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) || (!gravSnap && !safeZone && !movingSupport)) && intersect(
+            if (!dartSlide && !snapGrace && (player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) || (!gravSnap && !movingSupport)) && intersect(
                 player->x, player->y, internal.width, internal.height, 0, 
                 x, y, objects.width[obj], objects.height[obj], 0
             )) {
