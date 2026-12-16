@@ -5,7 +5,7 @@
 #include "utils/server_utils.hpp"
 #include <3ds.h>
 
-#define MAX_GROUPS_PER_OBJECT 20
+#define MAX_GROUPS_PER_OBJECT 10
 
 #define SECTION_HASH_SIZE 1024
 
