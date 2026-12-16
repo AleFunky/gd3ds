@@ -1212,7 +1212,7 @@ float getOutScaleFade(float x, int rightEdge) {
 
 // Some objects dont change opacity on fade transitions
 int getObjOpacity(int obj, float x) {
-    if ((objects.flags[obj] & static_cast<int>(ObjectFlags::FlagDontFade)) && objects.transitionApplied[obj] == static_cast<int>(FadingEffects::FadeSimple)) return 255;
+    if ((objects.flags[obj] & static_cast<int>(ObjectFlags::FlagDontFade))) return 255;
 
     float opacity = objEdgeFade(x, GAMEPLAY_SCREEN_WIDTH_AREA);
     bool blending;
