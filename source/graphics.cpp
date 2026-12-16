@@ -2273,7 +2273,7 @@ static void drawSpiderDashEffects(void) {
             SpiderDashEffect *fx = &spiderDashEffects[i];
             if (!fx->active) continue;
 
-            fx->elapsed += 1.f / 60.f;
+            fx->elapsed += delta;
             if (fx->elapsed >= SPIDER_DASH_LIFETIME) fx->active = false;
         }
         lastFrame = frameCounter;
