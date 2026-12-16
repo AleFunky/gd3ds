@@ -1583,17 +1583,22 @@ void spawnP1Trail(Player *player, int playerID) {
 
 #define P1_TRAIL_RATE 0.05f
 
+void updateP1Timer() {
+    if (p1TrailTimer <= 0) {
+        p1TrailTimer = P1_TRAIL_RATE;
+    }
+    
+    p1TrailTimer -= delta;
+}
+
 void updateP1Trail(Player *player, int playerID) {
     // Spawn new p1 icon 
     if (!state.dead && p1Trail && p1TrailTimer <= 0) {
-        p1TrailTimer = P1_TRAIL_RATE;
         // If current player is player 2, dual must be true
         if (playerID == 0 || state.dual) {
             spawnP1Trail(player, playerID);
         }
     }
-
-    p1TrailTimer -= delta;
 
     for (int i = 0; i < P1_TRAIL_LENGTH; i++) {
         P1Trail *trailData = &state.p1TrailData[playerID][i];

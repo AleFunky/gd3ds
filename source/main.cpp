@@ -1469,6 +1469,8 @@ void gameLoop() {
             snapshot.particlesMs = ticksPart / CPU_TICKS_PER_MSEC;
 
             // Update trails
+            updateP1Timer();
+            
             motionTrailUpdate(&trailP1, delta);
             motionTrailUpdateWaveTrail(&waveTrailP1, delta);
             updateP1Trail(&state.player, 0);

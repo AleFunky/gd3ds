@@ -325,6 +325,7 @@ void addNewHitbox(Player *player);
 void setAnimation(Player *player, int robotAnimID);
 void setAnimation(Player *player, int spiderAnimID);
 
+void updateP1Timer();
 void updateP1Trail(Player *player, int playerID);
 void drawP1Trail(Player *player, int playerID);
 
