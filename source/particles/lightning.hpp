@@ -25,7 +25,7 @@ struct LightningSegment {
 
 class Lightning {
 public:
-    Lightning(float startX, float startY, float endX, float endY, LightningType type);
+    Lightning(float startX, float startY, float endX, float endY, LightningType type, int displacement);
     void updateLightning(float delta);
     void renderLightning();
     bool done();
@@ -44,6 +44,6 @@ private:
 
 void updateAllLightning(float delta);
 void drawAllLightning();
-void addLightning(float start_x, float start_y, float end_x, float end_y, LightningType type);
+void addLightning(float start_x, float start_y, float end_x, float end_y, LightningType type, int displacement);
 void resetLightnings();
 }

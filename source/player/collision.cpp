@@ -995,7 +995,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     addLightning(
                         objects.x[obj] + randomInt(-25.0f, 25.0f) + 25.0f, state.cameraY + 50.0f + SCREEN_HEIGHT, 
                         objects.x[obj], objects.y[obj], 
-                        LightningType::SizeNormal
+                        LightningType::SizeNormal,
+                        160
                     );
 
                     setMini(player, false);
@@ -1031,7 +1032,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     addLightning(
                         objects.x[obj] + randomInt(-25.0f, 25.0f) + 25.0f, state.cameraY + 50.0f + SCREEN_HEIGHT, 
                         objects.x[obj], objects.y[obj], 
-                        LightningType::SizeMini
+                        LightningType::SizeMini,
+                        160
                     );
 
                     setMini(player, true);
@@ -1274,7 +1276,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 addLightning(
                     objects.x[obj], objects.y[obj],
                     objects.x[oi], objects.y[oi], 
-                    LightningType::Teleport
+                    LightningType::Teleport,
+                    100
                 );
 
                 addShine(ShineType::Teleport, oi);

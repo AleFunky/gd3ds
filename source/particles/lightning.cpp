@@ -97,7 +97,7 @@ bool Lightning::done(){
     return m_time >= 0.5f;
 }
 
-Lightning::Lightning(float startX, float startY, float endX, float endY, LightningType type){
+Lightning::Lightning(float startX, float startY, float endX, float endY, LightningType type, int displacement){
     switch(type){
         case LightningType::SizeMini:
             m_color = kLightningSizeMiniCol;
@@ -123,7 +123,7 @@ Lightning::Lightning(float startX, float startY, float endX, float endY, Lightni
         },
     };
 
-    m_segments = generateLightingRecursive(segmentPoints, 160, type, rand());
+    m_segments = generateLightingRecursive(segmentPoints, displacement, type, rand());
 }
 
 std::vector<Lightning> lightningBolts;
@@ -140,14 +140,14 @@ void drawAllLightning(){
     }
 }
 
-void addLightning(float start_x, float start_y, float end_x, float end_y, LightningType type){
+void addLightning(float start_x, float start_y, float end_x, float end_y, LightningType type, int displacement){
     for(auto& bolt : lightningBolts){
         if(bolt.done()) {
-            bolt = Lightning(start_x, start_y, end_x, end_y, type);
+            bolt = Lightning(start_x, start_y, end_x, end_y, type, displacement);
             return;
         }
     }
-    lightningBolts.push_back(Lightning(start_x, start_y, end_x, end_y, type));
+    lightningBolts.push_back(Lightning(start_x, start_y, end_x, end_y, type, displacement));
 }
 
 void resetLightnings(){
