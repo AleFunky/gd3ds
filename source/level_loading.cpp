@@ -3232,9 +3232,13 @@ static void generateOrangePortals(int orangeStart) {
 }
 
 bool isLevelArenaPtr(const void *ptr) {
-    const char *p = (const char *) ptr;
-    return levelArena.buffer && p >= (const char *) levelArena.buffer &&
-        p < (const char *) levelArena.buffer + levelArena.capacity;
+    if (!levelArena.buffer || !ptr)
+        return false;
+
+    uintptr_t p = (uintptr_t)ptr;
+    uintptr_t start = (uintptr_t)levelArena.buffer;
+
+    return p >= start && p - start < levelArena.capacity;
 }
 
 int loadOnlineLevel(char *levelString) {
