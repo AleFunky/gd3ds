@@ -522,6 +522,19 @@ static void populateLevelInfo(int levelID) {
     updateProgressBars();
 }
 
+static void updateCoins() {
+    int coinCount = currentSearchEntry->coins;
+    if (coinCount <= 0) return;
+    if (coinCount > 3) coinCount = 3;
+    bool hasVerifiedCoins = currentSearchEntry->stars > 0 && currentSearchEntry->verifiedCoins;
+    for (int i = 0; i < coinCount; i++) {
+        UIImage *slot = usercoinSlots[i];
+        if (!slot) continue;
+        bool collected = currentLevelEntry && (i == 0 ? currentLevelEntry->data.coin1 : i == 1 ? currentLevelEntry->data.coin2 : currentLevelEntry->data.coin3);
+        uiImageSetTint(slot, userCoinIconTint(collected, hasVerifiedCoins));
+    }
+}
+            
 static void handleErrors(int code) {
     uiDisableElement((UIElement *) spinner);
     char errorMessage[64];
@@ -759,6 +772,9 @@ static void onlineLevelMenuUpdate(UIScreen *s, UIInput *i) {
         uiDisableElement((UIElement *)playButton);
         hasSavedLevel = false;
         savedLevelThread = createGenericThread(&savedLevelTask);
+        
+        uiDisableElement((UIElement *) songStatusLabel);
+        updateCoins();
         updateProgressBars();
         exitingLevel = false;
     }
@@ -776,7 +792,10 @@ static void onlineLevelMenuUpdate(UIScreen *s, UIInput *i) {
             aptSetSleepAllowed(false);
             enterExclusiveState();
             songThread = createFileDownloadThread(&songTask);
-        } else { handleSongDataErrors(songDataResult); }
+        } else {
+            handleSongDataErrors(songDataResult);
+            songDataTask.finished = false;
+        }
     }
 
     if (songTask.running) {
