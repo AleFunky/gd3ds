@@ -332,7 +332,7 @@ void showLevelLoadErrorMessage() {
     extErrorData->title = strdup("Error");
     extErrorData->customTitle = true;
 
-    uiStackPush(&infoCardDef, UIAnimation::AnimZoom, UIAnimation::AnimZoom, UIStackPushType::PushNext);
+    uiStackPush(&infoCardDef, UIAnimation::AnimNone, UIAnimation::AnimNone, UIStackPushType::PushNext);
     uiStackPushData(extErrorData);
 
     levelResult = 0;

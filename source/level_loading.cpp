@@ -3291,6 +3291,7 @@ int loadOnlineLevel(char *levelString) {
 void loadLevelInfo(char *data, char *levelString) {
     loadLevelStringInfo(levelString);
 
+    // why the hell is this a tertiary 
     levelInfo.lowDetail = currentLevelEntry ? currentLevelEntry->data.lowDetail : false;
 
     char *gmdSongID = extractGMDKey((const char *) data, "k8", "i");

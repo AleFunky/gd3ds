@@ -242,7 +242,7 @@ static void playLevel() {
     stopMP3();
     playingMenuLoop = false;
 
-
+    
     if (hasSavedLevel) {
         currLevelString = loaded_level_string;
     } else {
@@ -292,6 +292,8 @@ void checkWarningsAndPlay(){
 }
 
 static void actionPlay(UIElement *e, const UIPropertyList *args) {
+    // go back to first warning 
+    warningStep = (int)WarningPopupStep::WarningHighObject;
     checkWarningsAndPlay();
 }
 
@@ -723,26 +725,26 @@ static void onlineLevelInit (UIScreen *s) {
     }
 
     playMenuSong();
-    
-    if (!alreadyPlayedOnlineLevel) {
-        uiDisableElement((UIElement *)playButton);
-    } else {
-        uiDisableElement((UIElement *)spinner);
-        uiEnableElement((UIElement *)playButton);
-    }
-
     populateLevelInfo(onlineMenuLevelID);
 
-    if (!alreadyPlayedOnlineLevel) {
-        levelEntry = NULL;
-        if (savedLevelExists(onlineMenuLevelID, gdps) && !redownload) {
-            hasSavedLevel = true;
-            savedLevelThread = createGenericThread(&savedLevelTask);
-        } else {
-            hasSavedLevel = false;
-            refresh = true;
-            levelThread = createGenericThread(&levelTask);
-        }
+    // why have a trillion if statements when you can just check for the opposite condition and return early
+    if (alreadyPlayedOnlineLevel) {
+        uiDisableElement((UIElement *)spinner);
+        uiEnableElement((UIElement *)playButton);
+        hasSavedLevel = true;
+        return;
+    }
+
+    uiDisableElement((UIElement *)playButton);
+    
+    levelEntry = NULL;
+    if (savedLevelExists(onlineMenuLevelID, gdps) && !redownload) {
+        hasSavedLevel = true;
+        savedLevelThread = createGenericThread(&savedLevelTask);
+    } else {
+        hasSavedLevel = false;
+        refresh = true;
+        levelThread = createGenericThread(&levelTask);
     }
 }
 
@@ -752,6 +754,11 @@ static void onlineLevelMenuUpdate(UIScreen *s, UIInput *i) {
     }
 
     if (exitingLevel) {
+        // the level string gets freed at some point, fetch it again
+        uiEnableElement((UIElement *)spinner);
+        uiDisableElement((UIElement *)playButton);
+        hasSavedLevel = false;
+        savedLevelThread = createGenericThread(&savedLevelTask);
         updateProgressBars();
         exitingLevel = false;
     }
@@ -818,6 +825,7 @@ static void onlineLevelMenuUpdate(UIScreen *s, UIInput *i) {
         alreadyPlayedOnlineLevel = true;
         uiDisableElement((UIElement *) spinner);
         uiEnableElement((UIElement *) playButton);
+        hasSavedLevel = true;
         savedLevelTask.finished = false;
     }
 }
