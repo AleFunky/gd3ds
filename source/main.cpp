@@ -1,6 +1,7 @@
 #include <citro2d.h>
 #include <citro3d.h>
 
+#include <cmath>
 #include <malloc.h>
 #include <assert.h>
 #include <string.h>
@@ -8,13 +9,16 @@
 #include <stdlib.h>
 #include <time.h>
 #include <3ds.h>
+#include "3ds/services/apt.h"
 #include "3ds/svc.h"
 #include <archive.h>
+#include "c2d/base.h"
 #include "groups.hpp"
 #include "level_loading.hpp"
 #include "main.hpp"
 #include "graphics.hpp"
 #include "icon_cache.hpp"
+#include "menus/core/ui_screen.hpp"
 #include "particles/rays.hpp"
 #include "sounds.hpp"
 #include "triggers.hpp"
@@ -102,6 +106,9 @@ float globalVolume;
 float musicVolume;
 float soundVolume;
 float dimSecondaryScreen;
+
+static float savingAnimProgress = -0.5f;
+static float savingAnimSpinnerRotation = 0.f;
 
 int steps = 0;
 int lastSteps = 0;
@@ -308,11 +315,6 @@ void applyVolumeSettings() {
     }
 }
 
-void checkSystemModel() {
-    u8 model = getModel();
-    isN3Ds = model == CFG_MODEL_N2DSXL || model == CFG_MODEL_N3DS || model == CFG_MODEL_N3DSXL || isCitra();
-}
-
 float delta = 0;
 float frameTimer = 0;
 unsigned int levelFrame = 0;
@@ -364,6 +366,62 @@ void exitExclusiveState(bool force) {
         inExclusiveState = R_FAILED(res);
         __dmb();
     }
+}
+
+static void handleSavingPopup(bool isSaving, float delta) {
+    // cool animation for saving instead of the text just flashing on screen for a split second
+    // progress -0.5f to 0 - fade in 
+    // progress 0 to 1 - full opacity, is set to 0 while issaving is true so it stays visible if ur save is taking ages for some reason
+    // progress 1 to 1.5f - fade out 
+    if (savingAnimProgress >= 1.5f){
+        if (!isSaving) return;
+        savingAnimProgress = -0.5f;
+    }
+
+    float popupOpacity;
+    C2D_Sprite spinner = {{0}};
+    C2D_ImageTint spinnerTint;
+
+    savingAnimProgress += 1.7f * delta;
+
+    if (savingAnimSpinnerRotation >= 360.f) savingAnimSpinnerRotation = 0;
+    savingAnimSpinnerRotation += delta * 480.f;
+
+    if (savingAnimProgress < 0.f) {
+        popupOpacity = 1.f - (2.f * fabsf(savingAnimProgress));
+    }
+
+    if (savingAnimProgress >= 0.f && savingAnimProgress < 1.f) {
+        popupOpacity = 1.f;
+        if (isSaving) savingAnimProgress = 0.f; 
+    }
+
+    if (savingAnimProgress >= 1.f && savingAnimProgress < 1.5f) {
+        popupOpacity = 1.f - 2.f * (savingAnimProgress - 1.f);
+    }
+
+    if (savingAnimProgress >= 1.5f) popupOpacity = 0;
+
+    char buf[48];
+    snprintf(buf, sizeof(buf), "<255,255,255,%.*f>Saving...</>", 1, popupOpacity * 255.f);
+
+    drawText(&bigFontFontCharset, &bigFontSheet, 18.f, SCREEN_HEIGHT - 18.f, 0.55f, 0.55f, 0, true, buf);
+    
+    C2D_PlainImageTint(&spinnerTint, C2D_Color32(255, 255, 255, (int)255.f * popupOpacity), 1.0f);
+
+    
+    // draw spinner
+    
+    changeBlending(true);
+    C2D_SpriteFromSheet(&spinner, ui2Sheet, 53);
+    C2D_SpriteSetPos(&spinner, 110.f, (float)SCREEN_HEIGHT - 18.f);
+    C2D_SpriteSetScale(&spinner, 0.35f, 0.35f);
+    C2D_SpriteSetCenter(&spinner, 0.5f, 0.5f);
+    C2D_SpriteRotate(&spinner, C3D_AngleFromDegrees(savingAnimSpinnerRotation));
+    C3D_TexSetFilter(spinner.image.tex, GPU_LINEAR, GPU_LINEAR);
+    C2D_DrawSpriteTinted(&spinner, &spinnerTint);
+    changeBlending(false);
+
 }
 
 
@@ -845,9 +903,7 @@ void uiLoop(){
 
         uiStackDraw(Screens::ScreenBtm);
 
-        if(isSaving()) {
-            drawText(&bigFontFontCharset, &bigFontSheet, 0, 234, 0.5f, 0.5f, 0, false, "Saving...");
-        }
+        handleSavingPopup(isSaving(), delta);
 
         drawStackFade();
 
@@ -1875,7 +1931,7 @@ int main(int argc, char* argv[]) {
 
     cfgInit();
     cfguInit();
-    checkSystemModel();
+    APT_CheckNew3DS(&isN3Ds);
 
     // Sort out wide / 3D before making the targets, they need different sizes
     applyScreenModes();
