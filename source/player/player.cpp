@@ -1100,8 +1100,9 @@ void spiderGamemode(Player *player) {
     dragParticles[state.currentPlayer].cfg.sourcePositionVariancey = 0;
 
     bool cameFromBlackOrb = (player->lastOrbPressed >= 0 && objects.id[player->lastOrbPressed] == BLACK_ORB);
+    bool blackOrbBuffer = cameFromBlackOrb && !player->holdingJumpCancelled;
 
-    if ((player->slopeData.slopeID >= 0 || player->onGround) && (currInput.holdJump && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || cameFromBlackOrb)) && !player->dashing) {
+    if ((player->slopeData.slopeID >= 0 || player->onGround) && (currInput.holdJump && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || blackOrbBuffer)) && !player->dashing) {
         spiderTestJump(player, false);
         player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
         player->jumped = true;
