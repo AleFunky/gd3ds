@@ -601,7 +601,7 @@ void ufoGamemode(Player *player) {
     dragParticles2[state.currentPlayer].gravityFlipped = !player->upsideDown;
     dragParticles2[state.currentPlayer].scale = (player->mini ? 0.6f : 1.0f);
 
-    bool bufferingCheck = ((state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodePlayer) || state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeShip) || state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeWave) || player->bufferUfo) && (currInput.holdJump));
+    bool bufferingCheck = (state.oldPlayer.gamemode != static_cast<int>(IconGamemode::GamemodeUfo) || player->bufferUfo) && (currInput.holdJump);
     // If buffering, jump
     if (player->bufferingState == static_cast<int>(BufferingState::BufferReady) && (currInput.pressedJump || bufferingCheck) && !player->dashing) {
         player->velY = fmaxf(player->velY, player->mini ? 358.992 : 371.034);
