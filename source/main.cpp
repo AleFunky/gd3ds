@@ -107,7 +107,7 @@ float musicVolume;
 float soundVolume;
 float dimSecondaryScreen;
 
-static float savingAnimProgress = -0.5f;
+static float savingAnimProgress = 2.f;
 static float savingAnimSpinnerRotation = 0.f;
 
 int steps = 0;
