@@ -6,8 +6,13 @@
 #define DEFAULT_P2 51
 #define DEFAULT_GLOW 51
 
+namespace gd3ds
+{
+
 extern Config cfg;
 
-void cfg_init();
-void cfg_save();
-void cfg_fini();
+void cfgInit();
+void cfgSave();
+void cfgFini();
+
+}

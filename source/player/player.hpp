@@ -10,6 +10,9 @@
 #define STEPS_HZ 240
 #define STEPS_DT (1.f / STEPS_HZ) // 1/240 seconds per physics step
 
+#define FOLLOW_Y_SAMPLES 200
+#define FOLLOW_Y_INTERVAL 0.01f
+
 #define P1_TRAIL_LENGTH 10
 #define P1_TRAIL_DURATION 0.45f
 #define P1_TRAIL_END_SCALE 0.8f
@@ -18,6 +21,10 @@
 
 #define DRAG_PARTICLES_FLOOR_DURATION 0.1f
 
+#define ROBOT_FIRE_MAX_AIR_TIME 1.23f
+#define ROBOT_FIRE_OUT_TIME 0.15f
+#define ROBOT_FIRE_MIN_SCALE 0.05f
+
 #define BALL_SLOW_ROTATION 0.7f
 
 #define MAX_ACTIONS 64
@@ -25,266 +32,318 @@
 #define END_ANIMATION_TIME 1.f
 #define END_ANIMATION_X_START (10.f * 30.f)
 
-typedef struct {
-    int slope_id;
+namespace gd3ds
+{
+
+struct SlopeData {
+    int slopeID;
     float elapsed;
     bool snapDown;
-} SlopeData;
+};
 
-typedef struct {
-    int object_id;
-    int player_frame;
-    float player_snap_diff;
-    int snapped_obj;
-} SnapData;
+struct SnapData {
+    int objectID;
+    int playerFrame;
+    float playerSnapDiff;
+    int snappedObj;
+};
 
-typedef struct {
+struct InternalHitbox {
     float width;
     float height;
-} InternalHitbox;
+};
 
-typedef struct {
+struct P1Trail {
     int gamemode;
     float x;
     float y;
     float rot;
 
     float scale;
-    float delta_scale;
+    float deltaScale;
 
     float opacity;
 
     float life;
 
-    bool upside_down;
+    bool upsideDown;
     bool active;
-} P1Trail;
+};
 
-typedef struct {
+struct IconsDrawing {
     int cube;
     int ship;
     int ball;
     int ufo;
     int wave;
     int robot;
+    int spider;
 
-    Color p1_color;
-    Color p2_color;
-    Color glow_color;
+    Color p1Color;
+    Color p2Color;
+    Color glowColor;
 
     bool glow;
-} IconsDrawing;
+};
 
-typedef struct {
+struct Player {
     float x;
     float y;
     
-    float vel_x;
-    float vel_y;
+    float velX;
+    float velY;
 
-    float new_vel_y;
+    float newVelY;
 
-    float delta_y;
+    float deltaY;
 
-    float platform_velocity, last_platform_velocity;
+    float platformVelocity, lastPlatformVelocity;
     
     float gravity;
 
     float rotation;
-    float cube_target_rotation;
+    float cubeTargetRotation;
 
-    int consecutive_jumps;
+    int consecutiveJumps;
     
     float width;
     float height;
 
-    InternalHitbox internal_hitbox;
+    InternalHitbox internalHitbox;
 
     int gamemode;
     
-    int rotation_direction;
+    int rotationDirection;
 
-    bool on_ground;
-    bool on_ceiling;
+    bool onGround;
+    bool onCeiling;
     bool mini;
-    bool upside_down;
-    bool touching_slope;
-    bool inverse_rotation;
-    bool snap_rotation;
+    bool upsideDown;
+    bool touchingSlope;
+    bool inverseRotation;
+    bool snapRotation;
     
-    int potentialSlope_id;
+    int potentialSlopeID;
 
-    bool left_ground;
+    bool leftGround;
 
-    float ball_rotation_speed;
+    float ballRotationSpeed;
+    float ballSlopeRotationMult;
 
-    float cutscene_timer;
+    float cutsceneTimer;
 
-    int buffering_state;
+    int bufferingState;
 
-    float time_since_ground;
+    float timeSinceGround;
 
-    float ceiling_inv_time;
+    float ceilingInvTime;
 
     float timeElapsed;
 
-    int gravObj_id;
+    int gravObjID;
 
-    float burst_particle_timer;
+    float burstParticleTimer;
 
-    float cutscene_initial_player_x;
-    float cutscene_initial_player_y;
+    float cutsceneInitialPlayerX;
+    float cutsceneInitialPlayerY;
 
-    int slope_slide_coyote_time;
+    int slopeSlideCoyoteTime;
+    int allowDartSlide;
+    int allowHeadHit;
 
     int frame;
 
-    SlopeData coyote_slope;
-    SlopeData slope_data;
+    SlopeData coyoteSlope;
+    SlopeData slopeData;
 
-    SnapData snap_data;
+    SnapData snapData;
 
-    bool velocity_override;
+    bool velocityOverride;
+    bool velocityUncapped;
+    bool holdingJumpCancelled;
+    bool dashing;
+    float dashSlope;
+    float dashAngle;
+    float dashFireTimer;
+
+    bool flashActive;
+    float flashTimer;
+    float flashDuration;
+    float flashDelay;
+
+    bool spiderScaleActive;
+    float spiderScaleTimer;
 
     bool jumped;
-    bool landed_from_jump;
+    bool landedFromJump;
 
-    bool buffer_ufo;
+    int lastOrbPressed;
 
-    bool just_teleported;
+    bool bufferUfo;
 
-    float robot_air_time;
-    int robot_anim_id;
-    int robot_anim_frame;
-    float robot_anim_timer;
-    int robot_blend_from_anim_id;
-    int robot_blend_from_frame;
-    float robot_blend_from_timer;
-    float robot_landing_blend_timer;
+    bool justTeleported;
 
-    float coyote_frames;
+    float robotAirTime;
+    bool robotFireVisible;
+    bool robotFireOut;
+    float robotFireTimer;
+    float robotFireScale;
+    float robotFireExitScale;
+    int animID;
+    int animFrame;
+    float animTimer;
+    int blendFromAnimID;
+    int blendFromFrame;
+    float blendFromTimer;
+    float blendTimer;
 
-    IconsDrawing player_icons;
+    float coyoteFrames;
 
-    int collided_block;
-    int last_collided_block;
+    float followY[FOLLOW_Y_SAMPLES];
+    int followYIndex;
+    float followYTimer;
 
-    bool gravity_changed_move;
+    IconsDrawing playerIcons;
 
-    float min_vel;
-    float max_vel;
-} Player;
+    int collidedBlock;
+    int lastCollidedBlock;
 
-typedef struct {
+    bool gravityChangedMove;
+
+    float minVel;
+    float maxVel;
+};
+
+struct PlayerAction {
     void (*func)(Player *);
-} PlayerAction;
-
-enum BufferingState {
-    BUFFER_NONE,
-    BUFFER_READY,
-    BUFFER_END
 };
 
-enum PlayerSpeeds {
-    SPEED_SLOW,
-    SPEED_NORMAL,
-    SPEED_FAST,
-    SPEED_FASTER,
-    SPEED_COUNT
+enum class BufferingState {
+    BufferNone,
+    BufferReady,
+    BufferEnd,
+    BufferEndExpectTransition,
 };
 
-extern PlayerAction player_actions[2][MAX_ACTIONS];
-extern int num_actions[2];
+enum class PlayerSpeeds {
+    SpeedSlow,
+    SpeedNormal,
+    SpeedFast,
+    SpeedFaster,
+    SpeedFastest,
+    SpeedCount
+};
+
+extern PlayerAction playerActions[2][MAX_ACTIONS];
+extern int numActions[2];
 
 extern MotionTrail *trail;
-extern MotionTrail trail_p1;
-extern MotionTrail trail_p2;
+extern MotionTrail trailP1;
+extern MotionTrail trailP2;
 
-extern MotionTrail *wave_trail;
-extern MotionTrail wave_trail_p1;
-extern MotionTrail wave_trail_p2;
+extern MotionTrail *waveTrail;
+extern MotionTrail waveTrailP1;
+extern MotionTrail waveTrailP2;
 
-extern ParticleSystem drag_particles[2];
-extern ParticleSystem drag_particles_2[2];
-extern ParticleSystem ship_fire_particles[2];
-extern ParticleSystem ship_secondary_particles[2];
-extern ParticleSystem secondary_particles[2];
-extern ParticleSystem burst_particles[2];
-extern ParticleSystem robot_fire_particles[2];
-extern ParticleSystem land_particles[2];
-extern ParticleSystem explosion_particles[2];
-extern ParticleSystem glitter_particles;
-extern ParticleSystem slow_speed_particles;
-extern ParticleSystem normal_speed_particles;
-extern ParticleSystem fast_speed_particles;
-extern ParticleSystem faster_speed_particles;
-extern ParticleSystem coin_pickup_particles;
+extern ParticleSystem dragParticles[2];
+extern ParticleSystem dragParticles2[2];
+extern ParticleSystem shipFireParticles[2];
+extern ParticleSystem shipSecondaryParticles[2];
+extern ParticleSystem secondaryParticles[2];
+extern ParticleSystem burstParticles[2];
+extern ParticleSystem robotFireParticles[2];
+extern ParticleSystem landParticles[2];
+extern ParticleSystem explosionParticles[2];
+extern ParticleSystem glitterParticles;
+extern ParticleSystem slowSpeedParticles;
+extern ParticleSystem normalSpeedParticles;
+extern ParticleSystem fastSpeedParticles;
+extern ParticleSystem fasterSpeedParticles;
+extern ParticleSystem fastestSpeedParticles;
+extern ParticleSystem coinPickupParticles;
 
-typedef struct KeyInput KeyInput;
+struct KeyInput;
 
-extern KeyInput curr_input;
-extern KeyInput curr_old_input;
+extern KeyInput currInput;
+extern KeyInput currOldInput;
 
-extern const float player_speeds[SPEED_COUNT];
+extern const float playerSpeeds[static_cast<int>(PlayerSpeeds::SpeedCount)];
+extern const float playerSpeedMults[static_cast<int>(PlayerSpeeds::SpeedCount)];
 
 inline float getTop(Player *player)  { return player->y + player->height / 2; }
 inline float getBottom(Player *player)  { return player->y - player->height / 2; }
 
-inline float getGroundTop(Player *player)  { return player->y + (player->height / 2) + ((player->gamemode == GAMEMODE_WAVE) ? (player->mini ? 3 : 5) : 0); }
-inline float getGroundBottom(Player *player)  { return player->y - (player->height / 2) - ((player->gamemode == GAMEMODE_WAVE) ? (player->mini ? 3 : 5) : 0); }
+inline float getGroundTop(Player *player)  { return player->y + (player->height / 2) + ((player->gamemode == static_cast<int>(IconGamemode::GamemodeWave)) ? (player->mini ? 3 : 5) : 0); }
+inline float getGroundBottom(Player *player)  { return player->y - (player->height / 2) - ((player->gamemode == static_cast<int>(IconGamemode::GamemodeWave)) ? (player->mini ? 3 : 5) : 0); }
 
 inline float getRight(Player *player)  { return player->x + player->width / 2; }
 inline float getLeft(Player *player)  { return player->x - player->width / 2; }
 
-inline float getInternalTop(Player *player)  { return player->y + player->internal_hitbox.height / 2; }
-inline float getInternalBottom(Player *player)  { return player->y - player->internal_hitbox.height / 2; }
-inline float getInternalRight(Player *player)  { return player->x + player->internal_hitbox.width / 2; }
-inline float getInternalLeft(Player *player)  { return player->x - player->internal_hitbox.width / 2; }
+inline float getInternalTop(Player *player)  { return player->y + player->internalHitbox.height / 2; }
+inline float getInternalBottom(Player *player)  { return player->y - player->internalHitbox.height / 2; }
+inline float getInternalRight(Player *player)  { return player->x + player->internalHitbox.width / 2; }
+inline float getInternalLeft(Player *player)  { return player->x - player->internalHitbox.width / 2; }
 
-inline float gravBottom(Player *player) { return player->upside_down ? -getTop(player) : getBottom(player); }
-inline float gravTop(Player *player) { return player->upside_down ? -getBottom(player) : getTop(player); }
+inline float gravBottom(Player *player) { return player->upsideDown ? -getTop(player) : getBottom(player); }
+inline float gravTop(Player *player) { return player->upsideDown ? -getBottom(player) : getTop(player); }
 
-inline float gravInternalBottom(Player *player) { return player->upside_down ? -getInternalTop(player) : getInternalBottom(player); }
-inline float gravInternalTop(Player *player) { return player->upside_down ? -getInternalBottom(player) : getInternalTop(player); }
+inline float gravInternalBottom(Player *player) { return player->upsideDown ? -getInternalTop(player) : getInternalBottom(player); }
+inline float gravInternalTop(Player *player) { return player->upsideDown ? -getInternalBottom(player) : getInternalTop(player); }
 
-inline float grav(Player *player, float val) { return player->upside_down ? -val : val; }
+inline float grav(Player *player, float val) { return player->upsideDown ? -val : val; }
 
-inline float obj_getTop(int object)  { 
+inline float objGetTop(int object)  { 
     return objects.y[object] + objects.height[object] / 2; 
 }
-inline float obj_getBottom(int object)  { 
+inline float objGetBottom(int object)  { 
     return objects.y[object] - objects.height[object] / 2; 
 }
-inline float obj_getRight(int object)  {  
+inline float objGetRight(int object)  {  
     return objects.x[object] + objects.width[object] / 2; 
 }
-inline float obj_getLeft(int object)  { 
+inline float objGetLeft(int object)  { 
     return objects.x[object] - objects.width[object] / 2; 
 }
-inline float obj_gravBottom(Player *player, int object) { return player->upside_down ? -obj_getTop(object) : obj_getBottom(object); }
-inline float obj_gravTop(Player *player, int object) { return player->upside_down ? -obj_getBottom(object) : obj_getTop(object); }
+inline float objGravBottom(Player *player, int object) { return player->upsideDown ? -objGetTop(object) : objGetBottom(object); }
+inline float objGravTop(Player *player, int object) { return player->upsideDown ? -objGetBottom(object) : objGetTop(object); }
 
-void handle_player(Player *player);
-void draw_player(Player *player);
-void run_player(Player *player);
+bool allowWaveSlide(Player *player);
 
-void draw_hitbox(int obj);
-void draw_player_hitbox(Player *player);
-void draw_internal_hitbox(Player *player);
-void draw_rotated_hitbox(Player *player);
-void draw_hitbox_trail(int player);
-void add_new_hitbox(Player *player);
+void handlePlayer(Player *player);
+void drawPlayer(Player *player);
+void runPlayer(Player *player);
 
-void set_robot_animation(Player *player, int robot_anim_id);
+void playerFlash(Player *player, float duration, float delay);
 
-void update_p1_trail(Player *player, int player_id);
-void draw_p1_trail(Player *player, int player_id);
+void drawDashFire(Player *player);
+void addDashExit(Player *player);
 
-void update_rotation_direction(Player *player);
+void drawHitbox(int obj);
+void drawPlayerHitbox(Player *player);
+void drawInternalHitbox(Player *player);
+void drawRotatedHitbox(Player *player);
+void drawHitboxTrail(int player);
+void addNewHitbox(Player *player);
 
-void push_player_action(void (*func)(Player *));
+void setAnimation(Player *player, int robotAnimID);
+void setAnimation(Player *player, int spiderAnimID);
 
-float convert_to_closest_rotation(float rotation, float angle);
+void updateP1Timer();
+void updateP1Trail(Player *player, int playerID);
+void drawP1Trail(Player *player, int playerID);
 
-bool player_gamemode_is_flying(Player *player);
-void player_non_flying_landing(Player *player);
+void updateRotationDirection(Player *player);
+
+void pushPlayerAction(void (*func)(Player *));
+
+float convertToClosestRotation(float rotation, float angle);
+
+bool playerGamemodeIsFlying(Player *player);
+void playerNonFlyingLanding(Player *player);
+
+float getBlendDuration(Player *player);
+void setBlendTimer(Player *player, float timer);
+
+void stopDashing(Player *player);
+
+}

@@ -3,14 +3,17 @@
 #include "main.hpp"
 #include "leaks_dbg.hpp"
 
-typedef struct Allocation {
+namespace gd3ds
+{
+
+struct Allocation {
     void *ptr;
     size_t size;
     void *caller;
     int generation;
 
     struct Allocation *next;
-} Allocation;
+};
 
 int current_generation = 0;
 
@@ -57,14 +60,14 @@ void dump_leaks() {
     Allocation *a = head;
 
     if (!a) {
-        output_log("No leaks!\n");
+        outputLog("No leaks!\n");
         return;
     }
 
-    output_log("Leaks:\n");
+    outputLog("Leaks:\n");
 
     while (a) {
-        output_log("Gen %d :LEAK: %p (%u bytes) caller=%p\n",
+        outputLog("Gen %d :LEAK: %p (%u bytes) caller=%p\n",
             a->generation,
             a->ptr,
             (unsigned)a->size,
@@ -74,7 +77,7 @@ void dump_leaks() {
     }
 }
 
-void *__wrap_malloc(size_t size) {
+extern "C" void *__wrap_malloc(size_t size) {
     void *ptr = __real_malloc(size);
     if (!tracking) {
         tracking++;
@@ -86,7 +89,7 @@ void *__wrap_malloc(size_t size) {
     return ptr;
 }
 
-void __wrap_free(void *ptr) {
+extern "C" void __wrap_free(void *ptr) {
     if (!tracking) {
         tracking++;
         track_free(ptr);
@@ -96,16 +99,16 @@ void __wrap_free(void *ptr) {
     __real_free(ptr);
 }
 
-void *__wrap_realloc(void *ptr, size_t size) {
+extern "C" void *__wrap_realloc(void *ptr, size_t size) {
     void *caller = __builtin_return_address(0);
-    void *new_ptr = __real_realloc(ptr, size);
+    void *newPtr = __real_realloc(ptr, size);
 
-    if (!new_ptr)
+    if (!newPtr)
         return NULL;
 
     if (!ptr) {
-        track_alloc(new_ptr, size, caller);
-        return new_ptr;
+        track_alloc(newPtr, size, caller);
+        return newPtr;
     }
 
     if (size == 0) {
@@ -114,9 +117,11 @@ void *__wrap_realloc(void *ptr, size_t size) {
     }
 
     track_free(ptr);
-    track_alloc(new_ptr, size, caller);
+    track_alloc(newPtr, size, caller);
 
-    return new_ptr;
+    return newPtr;
 }
 
+
+}
 #endif

@@ -1,4 +1,9 @@
 #pragma once
 
-void loading_screen_init();
-void loading_screen_update(float progress, int fade);
+namespace gd3ds
+{
+
+void loadingScreenInit();
+void loadingScreenUpdate(float progress, int fade);
+
+}

@@ -4,27 +4,31 @@
 
 #define AUTO_CHECKPOINT_TIME 1.f
 
-extern int checkpoint_count;
-extern int checkpoint_pointer;
-extern bool pseudo_checkpoint_exists;
-extern bool restored_checkpoint;
+namespace gd3ds
+{
 
-void start_practice_mode();
-void exit_practice_mode();
+extern int checkpointCount;
+extern int checkpointPointer;
+extern bool pseudoCheckpointExists;
+extern bool restoredCheckpoint;
 
-int get_checkpoint_count();
+void startPracticeMode();
+void exitPracticeMode();
 
-void new_checkpoint();
-void restore_checkpoint();
-void delete_last_checkpoint();
+int getCheckpointCount();
 
-void handle_practice_mode();
-void draw_checkpoints();
-void clear_practice_mode();
+void newCheckpoint();
+void restoreCheckpoint();
+void deleteLastCheckpoint();
 
-void handle_auto_checkpoints(float delta);
-void set_checkpoint_timer(float timer);
+void handlePracticeMode();
+void drawCheckpoints();
+void clearPracticeMode();
 
-void load_used_channels();
+void handleAutoCheckpoints(float delta);
+void runPendingCheckpoint();
+void setCheckpointTimer(float timer);
 
-void update_checkpoint_with_p2();
+void loadUsedChannels();
+
+}

@@ -3,8 +3,11 @@
 #include <3ds.h>
 #include "particle_definitions.hpp"
 
+namespace gd3ds
+{
+
 // Struct of arrays my beloved
-typedef struct {
+struct ParticleData {
     int count;
     int capacity;
 
@@ -49,9 +52,9 @@ typedef struct {
     float* degreesPerSecond;
     float* radius;
     float* deltaRadius;
-} ParticleData;
+};
 
-typedef struct {
+struct ParticleSystem {
     ParticleData data;
     ParticleDefinition cfg;
 
@@ -85,11 +88,13 @@ typedef struct {
     
     bool active;
     bool emitting;
-} ParticleSystem;
+};
 
 void updateParticleSystem(ParticleSystem* ps, float dt);
 void initParticleData(ParticleData* d, int capacity);
 void initParticleSystem(ParticleSystem* ps, const ParticleDefinition* cfg);
 void spawnMultipleParticles(ParticleSystem* ps, int emitCount);
-void drawParticleSystem(ParticleSystem* ps, float x_offset, float y_offset, float opacity);
+void drawParticleSystem(ParticleSystem* ps, float xOffset, float yOffset, float opacity);
 void freeParticleData(ParticleData* d);
+
+}

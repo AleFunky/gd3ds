@@ -7,8 +7,13 @@
 #define MENU_COIN_FILLED_ID 33
 #define MENU_COIN_UNFILLED_ID 34
 
-extern const size_t NUM_MENU_COLORS;
-extern const u32 default_lvl_colors[];
-extern int curr_level_id;
+namespace gd3ds
+{
 
-extern const UIScreenDefPair level_select_def;
+extern const size_t numMenuColors;
+extern const u32 defaultLvlColors[];
+extern int currLevelID;
+
+extern const UIScreenDefPair levelSelectDef;
+
+}

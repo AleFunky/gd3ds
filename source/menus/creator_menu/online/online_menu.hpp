@@ -13,22 +13,27 @@
 #define LEGENDARY_GLOW 69
 #define MYTHIC_GLOW 70
 
-extern int curr_search_id;
+namespace gd3ds
+{
+
+extern int currSearchID;
 extern int redownload;
 
-extern const int demon_faces[6];
-extern const int difficulty_faces[6];
+extern const int demonFaces[6];
+extern const int difficultyFaces[6];
 extern const int epics[4];
 
-extern const UIScreenDefPair online_def;
+extern const UIScreenDefPair onlineDef;
 
-typedef struct {
+struct VersionWarningData {
     bool wasUpdated;
     float version;
-} VersionWarningData;
+};
 
-typedef struct {
+struct OnlineCardData {
     int entryId;
     int levelId;
     int redownload;
-} OnlineCardData;
+};
+
+}

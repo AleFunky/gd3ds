@@ -4,24 +4,30 @@
 
 #define ICONS_PER_PAGE 21
 
-extern const int gamemode_icon_count[ICON_GAMEMODE_COUNT + 1];
+namespace gd3ds
+{
 
-extern int selected_cube;
-extern int selected_ship;
-extern int selected_ball;
-extern int selected_ufo;
-extern int selected_wave;
-extern int selected_robot;
-extern int selected_trail;
+extern const int gamemodeIconCount[ICON_GAMEMODE_COUNT + 1];
 
-extern int selected_p1;
-extern int selected_p2;
-extern int selected_glow;
+extern int selectedCube;
+extern int selectedShip;
+extern int selectedBall;
+extern int selectedUfo;
+extern int selectedWave;
+extern int selectedRobot;
+extern int selectedSpider;
+extern int selectedTrail;
 
-extern bool player_glow_enabled;
-extern bool show_glow;
+extern int selectedP1;
+extern int selectedP2;
+extern int selectedGlow;
 
-extern int *current_icons[ICON_GAMEMODE_COUNT + 1];
-extern int *current_colors[3];
+extern bool playerGlowEnabled;
+extern bool showGlow;
 
-extern const UIScreenDefPair icon_kit_def;
+extern int *currentIcons[ICON_GAMEMODE_COUNT + 1];
+extern int *currentColors[3];
+
+extern const UIScreenDefPair iconKitDef;
+
+}

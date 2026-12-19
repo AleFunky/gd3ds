@@ -3,7 +3,10 @@
 
 #include <3ds.h>
 
-typedef struct SearchEntry {
+namespace gd3ds
+{
+
+struct SearchEntry {
     char name[20+1];
     char *description;
     int levelId;
@@ -29,37 +32,37 @@ typedef struct SearchEntry {
     bool verifiedCoins;
     int creatorIndex;
     int songIndex;
-} SearchEntry;
+};
 
-typedef struct CreatorEntry {
+struct CreatorEntry {
     int userId;
     char creatorName[20+1];
     int accountId;
-} CreatorEntry;
+};
 
-typedef struct SongEntry {
+struct SongEntry {
     int ngSongId;
     char songTitle[64];
     char artistName[32];
     float songSize;
     char songLink[256];
-} SongEntry;
+};
 
-typedef struct PageEntry {
+struct PageEntry {
     int totalLevels;
     int currentOffset;
     int amount;
     int totalPages;
-} PageEntry;
+};
 
-typedef struct LevelEntry {
+struct LevelEntry {
     int levelId;
     char *levelString;
     char uploadDate[32];
     char updateDate[32];
-} LevelEntry;
+};
 
-typedef struct CommentEntry {
+struct CommentEntry {
     int levelId;
     char name[24];
     int authorAccountId;
@@ -77,43 +80,43 @@ typedef struct CommentEntry {
     size_t col2;
     bool glow;
     size_t glowCol;
-} CommentEntry;
+};
 
-typedef struct CommentAuthorEntry {
+struct CommentAuthorEntry {
     
-} CommentAuthorEntry;
+};
 
-typedef struct UpdateData {
+struct UpdateData {
     bool isAvailable;
     char latestCommit[41];
     char releaseTitle[64];
     char *releaseBody;
     char releaseDownloadUrl[128];
     int releaseFileSize;
-} UpdateData;
+};
 
-int search_levels(GenericTask *task);
-int get_level(GenericTask *task);
-int get_comments(GenericTask *task);
-int get_song_data(GenericTask *task);
-int check_for_updates(GenericTask *task);
-int install_update(GenericTask *);
-int extract_update(GenericTask *);
+int searchLevels(GenericTask *task);
+int getLevel(GenericTask *task);
+int getComments(GenericTask *task);
+int getSongData(GenericTask *task);
+int checkForUpdates(GenericTask *task);
+int installUpdate(GenericTask *);
+int extractUpdate(GenericTask *);
 
-float derive_gj_version(int version);
+float deriveGJVersion(int version);
 
-extern SearchEntry *search_entries;
-extern CreatorEntry *creator_entries;
-extern SongEntry *song_entries;
-extern PageEntry *page_entry;
+extern SearchEntry *searchEntries;
+extern CreatorEntry *creatorEntries;
+extern SongEntry *songEntries;
+extern PageEntry *pageEntry;
 
-extern LevelEntry *level_entry;
+extern LevelEntry *levelEntry;
 
-extern CommentEntry *comment_entries;
+extern CommentEntry *commentEntries;
 
 extern SearchFilters filters;
 
-extern UpdateData *update_data;
+extern UpdateData *updateData;
 
 extern int creatorEntriesLength;
 extern int songEntriesLength;
@@ -125,3 +128,5 @@ extern int commentEntriesLength;
 
 extern char **latestCommits;
 extern int latestCommitCount;
+
+}

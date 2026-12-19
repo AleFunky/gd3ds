@@ -2,9 +2,14 @@
 #include <3ds.h>
 #include "menus/core/ui_stack.hpp"
 
-extern bool comments_need_refresh;
+namespace gd3ds
+{
 
-extern int comments_sort_type;
-extern int current_comments_page;
+extern bool commentsNeedRefresh;
 
-extern const UIScreenDefPair online_level_comments_def;
+extern int commentsSortType;
+extern int currentCommentsPage;
+
+extern const UIScreenDefPair onlineLevelCommentsDef;
+
+}

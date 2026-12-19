@@ -5,150 +5,257 @@
 
 #define TRIGGER_BUFFER_SIZE 2048
 
-enum ColorChannelIDs {
-    NONE,
-    COL_1,
-    COL_2,
-    COL_3,
-    COL_4,
-    CHANNEL_NORMAL_END,
-    CHANNEL_SPECIAL_START = 1000,
-    CHANNEL_BG = CHANNEL_SPECIAL_START,
-    CHANNEL_GROUND,
-    CHANNEL_LINE,
-    CHANNEL_3DL,
-    CHANNEL_OBJ,
-    CHANNEL_P1,
-    CHANNEL_P2,
-    CHANNEL_LBG,
-    CHANNEL_LBG_NOLERP,
-    CHANNEL_GROUND_2,
-    CHANNEL_BLACK,
-    CHANNEL_WHITE,
-    CHANNEL_LIGHTER,
-    CHANNEL_BLUE_GLOW,
-    CHANNEL_PINK_GLOW,
-    CHANNEL_INVISIBLE_GLOW,
-    CHANNEL_WHITE_GLOW,
-    CHANNEL_OBJ_BLENDING,
-    CHANNEL_YELLOW_GLOW_INTERNAL,
-    COL_CHANNEL_LAST,
-    COL_CHANNEL_NUM = 1024,
+namespace gd3ds
+{
+
+enum class ColorChannelIDs {
+    None,
+    Col1,
+    Col2,
+    Col3,
+    Col4,
+    ChannelNormalEnd,
+    ChannelSpecialStart = 1000,
+    ChannelBg = static_cast<int>(ColorChannelIDs::ChannelSpecialStart),
+    ChannelGround,
+    ChannelLine,
+    Channel3dl,
+    ChannelObj,
+    ChannelP1,
+    ChannelP2,
+    ChannelLbg,
+    ChannelLbgNolerp,
+    ChannelGround2,
+    ChannelBlack,
+    ChannelWhite,
+    ChannelLighter,
+    ChannelBlueGlow,
+    ChannelPinkGlow,
+    ChannelInvisibleGlow,
+    ChannelWhiteGlow,
+    ChannelObjBlending,
+    ChannelYellowGlowInternal,
+    ColChannelLast,
+    ColChannelNum = 1024,
 };
 
-extern int alpha_trigger_count;
-extern int move_trigger_count;
-extern int spawn_trigger_count;
-extern int pulse_trigger_count;
+extern int alphaTriggerCount;
+extern int moveTriggerCount;
+extern int spawnTriggerCount;
+extern int pulseTriggerCount;
+extern int rotateTriggerCount;
+extern int followPlayerYTriggerCount;
+extern int rotateTriggerCapacity;
 
-typedef struct {
+struct ColorChannel {
     Color color;
-    Color non_pulse_color;
+    Color nonPulseColor;
     float alpha;
     bool blending;
     HSV hsv;
-    int copy_color_id;
-    int num_pulses;
-} ColorChannel;
+    int copyColorID;
+    int numPulses;
+};
 
-typedef struct {
+struct ColTriggerBuffer {
     bool active;
-    Color old_color;
-    Color new_color;
-    float old_alpha;
-    float new_alpha;
+    Color oldColor;
+    Color newColor;
+    float oldAlpha;
+    float newAlpha;
     float seconds;
-    float time_run;
-    int copied_color_id;
-    HSV copied_hsv;
-} ColTriggerBuffer;
+    float timeRun;
+    int copiedColorID;
+    HSV copiedHSV;
+    int sourceObj;
+};
 
-typedef struct {
+struct AlphaTriggerBuffer {
     bool active;
-    bool restored_from_checkpoint;
-    int target_group;
-    int source_obj;
-    float old_alpha;
-    float new_alpha;
+    bool restoredFromCheckpoint;
+    int targetGroup;
+    int sourceObj;
+    float oldAlpha;
+    float newAlpha;
     float seconds;
-    float time_run;
-} AlphaTriggerBuffer;
+    float timeRun;
+};
 
-typedef struct {
+struct MoveTriggerBuffer {
     bool active;
-    bool restored_from_checkpoint;
-    int target_group;
-    int source_obj;   // runtime identity of the trigger object
-    float offset_x;
-    float offset_y;
+    bool restoredFromCheckpoint;
+    int targetGroup;
+    int sourceObj;   // runtime identity of the trigger object
+    float offsetX;
+    float offsetY;
     int easing;
-    bool lock_to_player_x;
-    bool lock_to_player_y;
-    float move_last_x;
-    float move_last_y;
+    bool lockToPlayerX;
+    bool lockToPlayerY;
+    float moveLastX;
+    float moveLastY;
     float seconds;
-    float time_run;
-} MoveTriggerBuffer;
+    float timeRun;
+};
 
-typedef struct {
+struct CountTriggerBuffer {
+    bool active;
+    bool restoredFromCheckpoint;
+    bool activateGroup;
+    bool multiActivate;
+    int targetGroup;
+    int itemID;
+    int targetCount;
+    int previousValue;
+    int sourceObj;
+};
+
+struct TouchTriggerBuffer {
+    bool active;
+    bool applied;
+    unsigned char heldMask;
+    int sourceObj;
+};
+
+struct ItemCount {
+    int id;
+    int value;
+};
+
+extern CountTriggerBuffer *countTriggerBuffer;
+extern int countTriggerCount;
+extern int countTriggerCapacity;
+extern TouchTriggerBuffer *touchTriggerBuffer;
+extern int touchTriggerCount;
+extern int touchTriggerCapacity;
+extern ItemCount *itemCounterBuffer;
+extern int itemCounterCount;
+extern int itemCounterCapacity;
+
+struct FollowPlayerYTriggerBuffer {
+    bool active;
+    bool restoredFromCheckpoint;
+    int targetGroup;
+    int sourceObj;
+    float speed;
+    float delay;
+    float offset;
+    float maxSpeed;
+    float groupY;
+};
+
+struct FollowTriggerBuffer {
+    bool active;
+    bool restoredFromCheckpoint;
+    int targetGroup;
+    int followGroup;
+    int sourceObj;
+    int refObj;
+    float xMod;
+    float yMod;
+    float seconds;
+    float timeRun;
+    float lastX;
+    float lastY;
+};
+
+struct SpawnTriggerBuffer {
     bool active;
     bool queued;
-    bool restored_from_checkpoint;
-    int target_group;
-    int source_obj;
+    bool restoredFromCheckpoint;
+    int targetGroup;
+    int sourceObj;
     float seconds;
-    float time_run;
-} SpawnTriggerBuffer;
+    float timeRun;
+};
 
 #define PULSE_TARGET_CHANNEL 0
 #define PULSE_TARGET_GROUP 1
 #define PULSE_MODE_COLOR 0
 #define PULSE_MODE_HSV 1
+#define INSTANT_COUNT_MODE_EQUALS 0
+#define INSTANT_COUNT_MODE_LARGER 1
+#define INSTANT_COUNT_MODE_SMALLER 2
 
-typedef struct {
+struct PulseTriggerBuffer {
     bool active;
     Color color;
-    int target_color_id;
-    float fade_in;
+    int targetColorID;
+    float fadeIn;
     float hold;
-    float fade_out;
-    int pulse_mode;
-    int copied_color_id;
-    HSV copied_hsv;
-    int target_group;
-    int pulse_target_type;
-    bool main_only;
-    bool detail_only;
-    bool started_fade_out;
-    int pulse_index;
-    int *main_pulse_index;
-    int *detail_pulse_index;
+    float fadeOut;
+    int pulseMode;
+    int copiedColorID;
+    HSV copiedHSV;
+    int targetGroup;
+    int pulseTargetType;
+    bool mainOnly;
+    bool detailOnly;
+    int pulseIndex;
     float seconds;
-    float time_run;
-    unsigned int activation_order;
+    float timeRun;
 
-    int source_obj;
-    bool restored_from_checkpoint;
-} PulseTriggerBuffer;
+    int sourceObj;
+    bool restoredFromCheckpoint;
+};
 
-void free_trigger_buffers();
-void restore_pulse_trigger(int obj, float time_run, unsigned int activation_order, bool started_fade_out);
+struct RotateTrigger {
+    bool spawnTriggered;
+    bool multiTriggered;
+    float trigDuration;
+    int targetGroup;
+    int centerGroup;
+    float degrees;
+    int times360;
+    bool lockObjectRotation;
+    int rotateEasing;
+    float easingRate;
+};
 
-extern ColorChannel channels[COL_CHANNEL_NUM];
-extern ColTriggerBuffer col_trigger_buffer[COL_CHANNEL_NUM];
-extern AlphaTriggerBuffer *alpha_trigger_buffer;
-extern MoveTriggerBuffer *move_trigger_buffer;
-extern SpawnTriggerBuffer *spawn_trigger_buffer;
-extern PulseTriggerBuffer *pulse_trigger_buffer;
-extern float move_lock_player_x_delta;
-extern float move_lock_player_y_delta;
-extern float move_step_dt;
+struct RotateTargetState {
+    int obj;
+};
 
-extern Color p1_color;
-extern Color p2_color;
-extern Color glow_color;
+struct RotateTriggerBuffer {
+    bool active;
+    bool restoredFromCheckpoint;
+    bool useCenter;
+    int centerObj;
+    int sourceObj;
+    float totalDegrees;
+    bool lockObjectRotation;
+    int easingType;
+    float easingRate;
+    float seconds;
+    float timeRun;
+    int targetGroup;
+    int targetCount;
+    RotateTargetState *targets;
+};
 
-extern float trigger_dt;
+void freeTriggerBuffers();
+void restorePulseTrigger(int obj, float timeRun);
+
+extern ColorChannel channels[static_cast<int>(ColorChannelIDs::ColChannelNum)];
+extern ColTriggerBuffer colTriggerBuffer[static_cast<int>(ColorChannelIDs::ColChannelNum)];
+extern AlphaTriggerBuffer *alphaTriggerBuffer;
+extern MoveTriggerBuffer *moveTriggerBuffer;
+extern SpawnTriggerBuffer *spawnTriggerBuffer;
+extern PulseTriggerBuffer *pulseTriggerBuffer;
+extern RotateTriggerBuffer *rotateTriggerBuffer;
+extern FollowPlayerYTriggerBuffer *followPlayerYTriggerBuffer;
+extern FollowTriggerBuffer *followTriggerBuffer;
+extern int followTriggerCount;
+extern int followTriggerCapacity;
+RotateTrigger *getRotateTrigger(int obj);
+extern float moveLockPlayerXDelta;
+extern float moveLockPlayerYDelta;
+extern float moveStepDt;
+
+extern Color p1Color;
+extern Color p2Color;
+extern Color glowColor;
+
+extern float triggerDt;
 
 #define BG_TRIGGER 29
 #define GROUND_TRIGGER 30
@@ -163,10 +270,21 @@ extern float trigger_dt;
 #define COL_TRIGGER 899
 #define GROUND_2_TRIGGER 900
 #define MOVE_TRIGGER 901
+#define COUNT_TRIGGER 1611
+#define INSTANT_COUNT_TRIGGER 1811
 #define ALPHA_TRIGGER 1007
 #define TOGGLE_TRIGGER 1049
+#define TOUCH_TRIGGER 1595
 #define PULSE_TRIGGER 1006
 #define SPAWN_TRIGGER 1268
+#define ROTATE_TRIGGER 1346
+#define FOLLOW_TRIGGER 1347
+#define FOLLOW_PLAYER_Y_TRIGGER 1814
+#define STOP_TRIGGER 1616
+#define ON_DEATH_TRIGGER 1812
+
+#define HIDE_PLAYER_TRIGGER 1612
+#define SHOW_PLAYER_TRIGGER 1613
 
 #define TRIGGER_FADE_SIMPLE 22
 #define TRIGGER_FADE_UP 23
@@ -184,36 +302,64 @@ extern float trigger_dt;
 #define GET_G(color) ((color >> 8) & 0xff)
 #define GET_B(color) ((color >> 16) & 0xff)
 
-Color HSV_combine(Color base, HSV hsv);
+#define ON_DEATH_MAX 16
+
+struct OnDeathEntry {
+    int sourceObj;
+    int targetGroup;
+    bool activate;
+    bool multi;
+};
+
+extern OnDeathEntry onDeathEntries[ON_DEATH_MAX];
+extern int onDeathCount;
+
+void runOnDeathTriggers();
+void clearOnDeathTriggers();
+
+Color hsvCombine(Color base, HSV hsv);
 
 #define TRIGGER_AT(pool, type, id) (&((type *)(pool).data)[id])
 
 
-int trigger_pool_add(TriggerPool *pool, size_t element_size);
+int triggerPoolAdd(TriggerPool *pool, size_t elementSize);
 
-float get_group_opacities(int object);
-bool object_can_be_x_moved(int obj);
+float getGroupOpacities(int object);
+bool objectCanBeXMoved(int obj);
 
-void calculate_lbg();
-int get_col_channel_index(int channel);
-int get_col_channel_from_index(int index);
-void init_col_channels();
-void handle_col_channel(int chan);
-void handle_col_triggers(void);
-void handle_copy_channels();
-bool is_position_trigger(int id);
-void handle_triggers(void);
-void upload_to_alpha_buffer(int obj);
-void handle_alpha_triggers(void);
-void upload_to_move_buffer(int obj);
-void handle_move_triggers(void);
-void handle_step_triggers(void);
-void upload_to_spawn_buffer(int obj, bool from_spawn);
-void handle_spawn_triggers(void);
-void upload_to_pulse_buffer(int obj);
-void handle_pulse_triggers(void);
-void run_trigger(int obj, bool from_spawn);
-void upload_color_to_buffer(int channel, u32 color, float seconds);
-void upload_to_buffer(int obj, int channel);
-int convert_one_point_nine_channel(int channel);
-ColTriggerBuffer *get_buffer(int chan);
+void calculateLbg();
+int getColChannelIndex(int channel);
+int getColChannelFromIndex(int index);
+void initColChannels();
+void handleColChannel(int chan);
+void handleColTriggers(void);
+void handleCopyChannels();
+void handleTriggers(void);
+void uploadToAlphaBuffer(int obj);
+void handleAlphaTriggers(void);
+void uploadToMoveBuffer(int obj);
+void handleMoveTriggers(void);
+int getItemCount(int id);
+void addItemCount(int id, int delta);
+void uploadToCountBuffer(int obj);
+void handleCountTriggers(void);
+void uploadToTouchBuffer(int obj);
+void handleTouchTriggers(void);
+void uploadToFollowPlayerYBuffer(int obj);
+void handleFollowPlayerYTriggers(void);
+void uploadToFollowBuffer(int obj);
+void handleFollowTriggers(void);
+void handleStepTriggers(void);
+void uploadToSpawnBuffer(int obj, bool fromSpawn);
+void handleSpawnTriggers(void);
+void toggleGroup(int group, bool activate, bool spawn);
+void spawnGroup(int group);
+void uploadToPulseBuffer(int obj);
+void handlePulseTriggers(void);
+void runTrigger(int obj, bool fromSpawn);
+void uploadColorToBuffer(int channel, u32 color, float seconds);
+void uploadToBuffer(int obj, int channel);
+int convertOnePointNineChannel(int channel);
+ColTriggerBuffer *getBuffer(int chan);
+
+}

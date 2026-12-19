@@ -2,38 +2,43 @@
 
 #include <3ds.h>
 
-enum MainLevelDifficulties {
-    MAIN_DIFF_EASY,
-    MAIN_DIFF_NORMAL,
-    MAIN_DIFF_HARD,
-    MAIN_DIFF_HARDER,
-    MAIN_DIFF_INSANE,
-    MAIN_DIFF_DEMON
+namespace gd3ds
+{
+
+enum class Difficulty {
+    Easy,
+    Normal,
+    Hard,
+    Harder,
+    Insane,
+    Demon
 };
 
-typedef struct SongEntries {
+struct SongEntries {
     const char *title;
     const char *artist;
-} SongEntries;
+};
 
-typedef struct {
-    int level_id;
+struct MainLevelDefinition {
+    int levelID;
     
-    const char *level_name;
-    const char *gmd_path;
-    const char *song_path;
+    const char *levelName;
+    const char *gmdPath;
+    const char *songPath;
 
-    int difficulty;
+    Difficulty difficulty;
     int stars;
-    SongEntries song_data;
-} MainLevelDefinition;
+    SongEntries songData;
+};
 
-typedef struct {
+struct MainLevelPack {
     MainLevelDefinition *levels;
     size_t count;
-} MainLevelPack;
+};
 
-extern const MainLevelPack *current_main_level_pack;
+extern const MainLevelPack *currentMainLevelPack;
 
-extern const MainLevelPack robtop_levels;
-extern const MainLevelPack gdps_levels;
+extern const MainLevelPack robtopLevels;
+extern const MainLevelPack gdpsLevels;
+
+}

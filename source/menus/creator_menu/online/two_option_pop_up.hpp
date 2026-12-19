@@ -1,16 +1,21 @@
 #pragma once
 #include "menus/core/ui_stack.hpp"
 
-typedef struct {
+namespace gd3ds
+{
+
+struct TwoOptionPopupData {
     const char *text;
     const char *title;
-    const char *cancel_text;
-    const char *proceed_text;
-} TwoOptionPopupData;
+    const char *cancelText;
+    const char *proceedText;
+};
 
-extern const UIScreenDefPair two_option_pop_up_def;
-extern const UIScreenDefPair warning_pop_up_def;
-extern const UIScreenDefPair delete_pop_up_def;
-extern const UIScreenDefPair quit_pop_up_def;
-extern const UIScreenDefPair autoupdate_pop_up_def;
-extern const UIScreenDefPair _3d_warning_pop_up_def;
+extern const UIScreenDefPair twoOptionPopUpDef;
+extern const UIScreenDefPair warningPopUpDef;
+extern const UIScreenDefPair deletePopUpDef;
+extern const UIScreenDefPair quitPopUpDef;
+extern const UIScreenDefPair autoupdatePopUpDef;
+extern const UIScreenDefPair threeDWarningPopUpDef;
+
+}

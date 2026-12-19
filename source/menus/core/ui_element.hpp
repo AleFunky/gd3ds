@@ -11,86 +11,89 @@
 #define TAGS_PER_ELEMENT 5
 #define TAG_LENGTH 32
 
-typedef enum {
-    UI_ELEMENT,
-    UI_BUTTON,
-    UI_IMAGE,
-    UI_LABEL,
-    UI_CHECKBOX,
-    UI_WINDOW,
-    UI_TEXTBOX,
-    UI_LIST,
-    UI_DARKEN,
-    UI_ICON,
-    UI_COLOR_BUTTON,
-    UI_WINDOW_BUTTON,
-    UI_PROGRESS_BAR,
-    UI_EXTERNAL_LEVEL_CARD,
-    UI_STATISTIC_CARD,
-    UI_PARTICLE,
-    UI_USE_EFFECT,
-    UI_PALETTE_ICONS,
-    UI_SLIDER,
-    UI_ONLINE_LEVEL_CARD,
-    UI_RECTANGLE,
-} UIElementType;
+namespace gd3ds
+{
 
-typedef struct UIInput UIInput;
-typedef struct UITransform UITransform;
-typedef struct UIElement UIElement;
-typedef struct UIScreen UIScreen;
+enum class UIElementType {
+    UiElement,
+    UiButton,
+    UiImage,
+    UiLabel,
+    UiCheckbox,
+    UiWindow,
+    UiTextbox,
+    UiList,
+    UiDarken,
+    UiIcon,
+    UiColorButton,
+    UiWindowButton,
+    UiProgressBar,
+    UiExternalLevelCard,
+    UiStatisticCard,
+    UiParticle,
+    UiUseEffect,
+    UiPaletteIcons,
+    UiSlider,
+    UiOnlineLevelCard,
+    UiRectangle,
+};
+
+struct UIInput;
+struct UITransform;
+struct UIElement;
+struct UIScreen;
 
 typedef void (*UIActionFn)(UIElement *e, const UIPropertyList *args);
 
-typedef struct UIAction {
+struct UIAction {
     UIActionFn action;
     UIPropertyList args;
-} UIAction;
+};
 
-typedef struct UIActionDef {
+struct UIActionDef {
     const char* name;
     UIActionFn fn;
-} UIActionDef;
+};
 
-typedef struct {
+struct UIActionList {
     const UIActionDef *actions;
-    const size_t action_count;
-} UIActionList;
+    const size_t actionCount;
+};
 
-void ui_element_set_userdata(UIElement *element, void *userdata);
+void uiElementSetUserdata(UIElement *element, void *userdata);
 
-bool ui_element_basic_bound_check(UIElement *e, UIInput *touch, UITransform *transform);
+bool uiElementBasicBoundCheck(UIElement *e, UIInput *touch, UITransform *transform);
 
-UITransform ui_transform_combine(UITransform *parent, UIElement *e);
+UITransform uiTransformCombine(UITransform *parent, UIElement *e);
 
-void ui_update_tree(UIElement *e, UIInput *input, UITransform *parent);
-void ui_draw_tree(UIElement *e, UITransform *parent);
-void ui_destroy_tree(UIElement *e);
+void uiUpdateTree(UIElement *e, UIInput *input, UITransform *parent);
+void uiDrawTree(UIElement *e, UITransform *parent);
+void uiDestroyTree(UIElement *e);
 
 // Premade functions for on "ui_run_func_on_tag"
-void ui_enable_element(UIElement *e);
-void ui_disable_element(UIElement *e);
+void uiEnableElement(UIElement *e);
+void uiDisableElement(UIElement *e);
 
-void ui_element_add_child(UIElement *parent, UIElement *child);
-void ui_element_remove(UIElement *element);
+void uiElementAddChild(UIElement *parent, UIElement *child);
+void uiElementRemove(UIElement *element);
 
-UIElement *ui_get_child_by_type(UIElement *parent, UIElementType type);
+UIElement *uiGetChildByType(UIElement *parent, UIElementType type);
 
-UIActionFn ui_find_action(const UIActionDef* actions, size_t count, const char* name);
+UIActionFn uiFindAction(const UIActionDef* actions, size_t count, const char* name);
 
-void ui_element_apply_default_properties(UIElement *e, UIScreen *screen);
-void ui_element_apply_properties(UIElement *e, UIScreen *screen, const UIPropertyList *props);
+void uiElementApplyDefaultProperties(UIElement *e, UIScreen *screen);
+void uiElementApplyProperties(UIElement *e, UIScreen *screen, const UIPropertyList *props);
 
-void perform_actions(UIElement *e);
+void performActions(UIElement *e);
 
-typedef struct UITransform {
+struct UITransform {
     float x;
     float y;
     float scaleX;
     float scaleY;
-} UITransform;
+};
 
-typedef struct UIInput {
+struct UIInput {
     u32 down;
     u32 held;
     u32 up;
@@ -99,10 +102,10 @@ typedef struct UIInput {
     bool interacted;
     //used for lists
     bool dragging;
-} UIInput;
+};
 
 struct UIElement {
-    UIElementType type = UI_ELEMENT;
+    UIElementType type = UIElementType::UiElement;
 
     float x = 0.0f, y = 0.0f;
     int w = 0, h = 0;
@@ -113,30 +116,30 @@ struct UIElement {
 
     bool enabled = true;
 
-    bool draws_children = false;
+    bool drawsChildren = false;
 
     //array of actions to call
     UIAction *actions = nullptr;
-    size_t action_count = 0;
+    size_t actionCount = 0;
 
     //old version (not as cool)
     UIActionFn action = nullptr;
 
     UIScreen *screen = nullptr;
 
-    UIPropertyList custom_properties = UIPropertyList{};
+    UIPropertyList customProperties = UIPropertyList{};
 
     // Useful for storing data inside an element
     void *userdata = nullptr;
-    void (*userdata_destroy)(void *) = nullptr;
+    void (*userdataDestroy)(void *) = nullptr;
     
     struct UIElement *parent = nullptr;
 
-    struct UIElement *first_child = nullptr;
-    struct UIElement *last_child = nullptr;
+    struct UIElement *firstChild = nullptr;
+    struct UIElement *lastChild = nullptr;
 
-    struct UIElement *next_sibling = nullptr;
-    struct UIElement *prev_sibling = nullptr;
+    struct UIElement *nextSibling = nullptr;
+    struct UIElement *prevSibling = nullptr;
 
     char tag[TAGS_PER_ELEMENT][TAG_LENGTH] = {};
 
@@ -144,33 +147,33 @@ struct UIElement {
     void (*draw)(UIElement*, UITransform *) = nullptr;
     void (*destroy)(UIElement*) = nullptr;
 
-    void (*modify_transform)(UIElement *, UITransform *) = nullptr;
+    void (*modifyTransform)(UIElement *, UITransform *) = nullptr;
     
-    void (*on_enable)(UIElement*) = nullptr;
-    void (*on_disable)(UIElement*) = nullptr;
+    void (*onEnable)(UIElement*) = nullptr;
+    void (*onDisable)(UIElement*) = nullptr;
 };
 
-typedef struct {
+struct ImageData {
     C2D_Sprite sprite;
     C2D_ImageTint tint;
-} ImageData;
+};
 
-typedef struct {
+struct UIImage {
     UIElement base;
 
     ImageData image;
 
     bool useTint;
-} UIImage;
+};
 
-typedef enum ButtonAnimType {
-    BUTTON_ANIM_NORMAL,
-    BUTTON_ANIM_PULL,
+enum class ButtonAnimType {
+    ButtonAnimNormal,
+    ButtonAnimPull,
     //uninmplemented lel
-    BUTTON_ANIM_DARKEN
-} ButtonAnimType;
+    ButtonAnimDarken
+};
 
-typedef struct {
+struct UIButton {
     UIElement base;
 
     ImageData image;
@@ -186,7 +189,7 @@ typedef struct {
     int font;
     char text[64];
 
-    UIActionFn pre_action;
+    UIActionFn preAction;
 
     float textScale;
 
@@ -194,86 +197,86 @@ typedef struct {
     int keyPressTimer;
 
     bool invisible;
-} UIButton;
+};
 
-typedef struct {
+struct UICheckBox {
     UIButton  base;
 
     bool checked;
-} UICheckBox;
+};
 
-typedef struct {
+struct UIWindow {
     UIElement base;
     
     C2D_Image atlas;
 
     u32 color;
     int border;
-} UIWindow;
+};
 
-typedef struct {
+struct UITextbox {
     UIElement base;
 
     C2D_Image atlas;
 
     char title[64];
     char text[128];
-    int character_limit;
+    int characterLimit;
     int border;
-} UITextbox;
+};
 
-typedef struct {
+struct UILabel {
     UIElement base;
     
     char text[1024];
     float alignment;
 
     int font;
-    bool parse_tags;
-} UILabel;
+    bool parseTags;
+};
 
-typedef struct {
+struct UIIcon {
     UIButton base;
 
     int gamemode;
     int index;
-    u32 p1_color;
-    u32 p2_color;
-    u32 glow_color;
+    u32 p1Color;
+    u32 p2Color;
+    u32 glowColor;
 
     bool isSelected;
     bool glow;
-} UIIcon;
+};
 
-typedef struct {
+struct UIColor {
     UIButton base;
 
     int index;
-    int color_index;
+    int colorIndex;
 
     ImageData image;
 
     bool isSelected;
-} UIColor;
+};
 
-typedef struct {
+struct UIWindowButton {
     UIButton base;
 
     C2D_Image atlas;
     u32 color;
     int border;
-} UIWindowButton;
+};
 
-typedef struct {
+struct UIDarken {
     UIElement base;
     
     ImageData image;
 
     float opacity;
     bool fullScreen;
-} UIDarken;
+};
 
-typedef struct {
+struct UIProgressBar {
     UIElement base;
 
     ImageData frame;
@@ -283,13 +286,13 @@ typedef struct {
     int style;
 
     float value;
-    float max_value;
+    float maxValue;
 
-    bool flip_order;
+    bool flipOrder;
     bool useTint;
-} UIProgressBar;
+};
 
-typedef struct {
+struct UIList {
     UIElement base;
 
     int scrollY;
@@ -300,57 +303,57 @@ typedef struct {
 
     int dpadHeldTime;
 
-    u32 background_color;
-} UIList;
+    u32 backgroundColor;
+};
 
-typedef struct {
+struct UIParticle {
     UIElement base;
     
     ParticleSystem particle;
-} UIParticle;
+};
 
-typedef struct {
+struct UIUseEffect {
     UIElement base;
 
     UseEffectPool useEffects;
     //Use effect original positions relative to (0, 0)
     float xPos[MAX_USE_EFFECTS];
     float yPos[MAX_USE_EFFECTS];
-} UIUseEffect;
+};
 
-typedef struct {
+struct UISlider {
     UIElement base;
 
-    float max_value;
+    float maxValue;
     float value;
 
     bool dragging;
 
-    C2D_Sprite track_frame;
+    C2D_Sprite trackFrame;
     C2D_Sprite track;
     C2D_Sprite button;
-} UISlider;
+};
 
-typedef struct {
+struct UIPaletteIcons {
     UIElement base;
 
     float spacing;
-} UIPaletteIcons;
+};
 
-typedef struct {
+struct UIRectangle {
     UIElement base;
 
     u32 color;
-} UIRectangle;
+};
 
-typedef struct {
+struct UISpinner {
     UIImage base;
 
-    float rotation_speed;
+    float rotationSpeed;
     bool blending;
-} UISpinner;
+};
 /*
-typedef struct {
+struct UIExternalLevelCardData {
     
     UIImageData icon;
     UILabelData label;
@@ -359,15 +362,15 @@ typedef struct {
     float button_h;
     char path[256];
     bool swap_color;
-} UIExternalLevelCardData;
+};
 
-typedef struct {
+struct UIStatisticCardData {
     UILabelData stat_name;
     int value;
     bool swap_color;
-} UIStatisticCardData;
+};
 
-typedef struct {
+struct UIOnlineLevelCardData {
     UILabelData name;
     UILabelData creator;
     UILabelData song;
@@ -384,5 +387,7 @@ typedef struct {
     UIImageData downloads_icon;
     UIImageData likes_icon;
     UIImageData length_icon;
-} UIOnlineLevelCardData;
+};
 */
+
+}

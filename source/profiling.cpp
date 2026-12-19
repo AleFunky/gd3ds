@@ -1,6 +1,6 @@
 #include "profiling.hpp"
 #include "3ds/services/hid.h"
-#include <citro3d.h>
+#include "arena.hpp"
 #include "fonts/chatFont.hpp"
 #include "main.hpp"
 #include "math_helpers.hpp"
@@ -8,20 +8,23 @@
 #include "menus/settings_hub/settings.hpp"
 #include "state.hpp"
 
+namespace gd3ds
+{
+
 ProfilerSnapshot snapshot;
-static ProfilerSnapshot internal_snapshot;
+static ProfilerSnapshot internalSnapshot;
 
-typedef enum {
-    PROFILER_PAGE_OVERVIEW,
-    PROFILER_PAGE_RENDER,
-    PROFILER_PAGE_GAMEPLAY,
-    PROFILER_PAGE_PLAYER_CAMERA,
-    PROFILER_PAGE_MISC,
-    PROFILER_PAGE_MEMORY,
-    PROFILER_PAGE_COUNT
-} ProfilerPage;
+enum class ProfilerPage {
+    ProfilerPageOverview,
+    ProfilerPageRender,
+    ProfilerPageGameplay,
+    ProfilerPagePlayerCamera,
+    ProfilerPageMisc,
+    ProfilerPageMemory,
+    ProfilerPageCount
+};
 
-static int current_page = (int)PROFILER_PAGE_OVERVIEW;
+static int currentPage = (int)static_cast<int>(ProfilerPage::ProfilerPageOverview);
 
 #define PROFILER_SCALE 0.8f
 #define PROFILER_ROW_HEIGHT 12.f
@@ -30,138 +33,145 @@ static int current_page = (int)PROFILER_PAGE_OVERVIEW;
 #define PROFILER_SEC_VALUE_X 260.f
 #define PROFILER_START_Y 25.f
 
-typedef enum {
-    PROFILER_VALUE_NONE,
-    PROFILER_VALUE_FLOAT,
-    PROFILER_VALUE_FPS,
-    PROFILER_VALUE_MS_PERCENTAGE,
-    PROFILER_VALUE_INTEGER,
-    PROFILER_VALUE_HEX
-} ProfilerValueType;
+enum class ProfilerValueType {
+    ProfilerValueNone,
+    ProfilerValueFloat,
+    ProfilerValueFps,
+    ProfilerValueMsPercentage,
+    ProfilerValueInteger,
+    ProfilerValueHex
+};
 
-typedef enum {
-    PROFILER_STAT_NONE,
+enum class ProfilerStat {
+    ProfilerStatNone,
 
-    PROFILER_STAT_FRAME,
-    PROFILER_STAT_FPS,
-    PROFILER_STAT_CPU,
-    PROFILER_STAT_GPU,
+    ProfilerStatFrame,
+    ProfilerStatFps,
+    ProfilerStatCpu,
+    ProfilerStatGpu,
 
-    PROFILER_STAT_PHYSICS,
-    PROFILER_STAT_TRIGGERS,
-    PROFILER_STAT_COLLISION,
-    PROFILER_STAT_PARTICLES,
-    PROFILER_STAT_RENDERING,
+    ProfilerStatPhysics,
+    ProfilerStatTriggers,
+    ProfilerStatCollision,
+    ProfilerStatParticles,
+    ProfilerStatRendering,
     
-    PROFILER_STAT_PLAYER,
-    PROFILER_STAT_PLAYER_COLLISION,
-    PROFILER_STAT_PLAYER_HANDLER,
-    PROFILER_STAT_PLAYER_STEP_TRIGGER,
-    PROFILER_STAT_PLAYER_STEPS,
-    PROFILER_STAT_PLAYER_COLLISIONS,
-    PROFILER_STAT_PLAYER_COLLISION_CHECKS,
+    ProfilerStatPlayer,
+    ProfilerStatPlayerCollision,
+    ProfilerStatPlayerHandler,
+    ProfilerStatPlayerStepTrigger,
+    ProfilerStatPlayerSteps,
+    ProfilerStatPlayerCollisions,
+    ProfilerStatPlayerCollisionChecks,
 
-    PROFILER_STAT_RENDER_CREATING,
-    PROFILER_STAT_RENDER_SORTING,
-    PROFILER_STAT_RENDER_TINT,
-    PROFILER_STAT_RENDER_DRAWING,
+    ProfilerStatRenderCreating,
+    ProfilerStatRenderSorting,
+    ProfilerStatRenderTint,
+    ProfilerStatRenderDrawing,
 
-    PROFILER_STAT_OPTIM_COUNT,
-    PROFILER_STAT_OPTIM_IN_CACHE,
+    ProfilerStatOptimCount,
+    ProfilerStatOptimInCache,
 
-    PROFILER_STAT_INPUT_X,
-    PROFILER_STAT_INPUT_Y,
+    ProfilerStatInputX,
+    ProfilerStatInputY,
 
-    PROFILER_STAT_PLAYER_TICK,
-    PROFILER_STAT_PLAYER_X,
-    PROFILER_STAT_PLAYER_Y,
-    PROFILER_STAT_PLAYER_VX,
-    PROFILER_STAT_PLAYER_VY,
+    ProfilerStatPlayerTick,
+    ProfilerStatPlayerX,
+    ProfilerStatPlayerY,
+    ProfilerStatPlayerVx,
+    ProfilerStatPlayerVy,
 
-    PROFILER_STAT_CAMERA_X,
-    PROFILER_STAT_CAMERA_Y,
-    PROFILER_STAT_CAMERA_INTENDED_Y,
+    ProfilerStatCameraX,
+    ProfilerStatCameraY,
+    ProfilerStatCameraIntendedY,
 
-    PROFILER_STAT_LINEAR_FREE,
-    PROFILER_STAT_HEAP_USED,
-    PROFILER_STAT_HEAP_FREE,
-    PROFILER_STAT_HEAP_TOTAL,
-} ProfilerStat;
+    ProfilerStatLinearFree,
+    ProfilerStatHeapUsed,
+    ProfilerStatHeapFree,
+    ProfilerStatHeapTotal,
+    ProfilerStatLevelArenaUsed,
+    ProfilerStatLevelArenaFree,
+    ProfilerStatLevelArenaTotal,
+};
 
-typedef struct {
+struct ProfilerRow {
     const char *label;
     ProfilerStat stat;
-    ProfilerValueType value_type;
-} ProfilerRow;
-
-static const ProfilerRow overview_rows[] = {
-    { "FPS",       PROFILER_STAT_FPS,       PROFILER_VALUE_FPS },
-    { "CPU",       PROFILER_STAT_CPU,       PROFILER_VALUE_MS_PERCENTAGE },
-    { "GPU",       PROFILER_STAT_GPU,       PROFILER_VALUE_MS_PERCENTAGE },
-    {},
-    { "Rendering", PROFILER_STAT_RENDERING, PROFILER_VALUE_MS_PERCENTAGE },
-    { "Physics",   PROFILER_STAT_PHYSICS,   PROFILER_VALUE_MS_PERCENTAGE },
-    { "Triggers",  PROFILER_STAT_TRIGGERS,  PROFILER_VALUE_MS_PERCENTAGE },
+    ProfilerValueType valueType;
 };
 
-static const ProfilerRow render_rows[] = {
-    { "CPU",        PROFILER_STAT_CPU,             PROFILER_VALUE_MS_PERCENTAGE },
-    { "GPU",        PROFILER_STAT_GPU,             PROFILER_VALUE_MS_PERCENTAGE },
+static const ProfilerRow overviewRows[] = {
+    { "FPS",       ProfilerStat::ProfilerStatFps,       ProfilerValueType::ProfilerValueFps },
+    { "CPU",       ProfilerStat::ProfilerStatCpu,       ProfilerValueType::ProfilerValueMsPercentage },
+    { "GPU",       ProfilerStat::ProfilerStatGpu,       ProfilerValueType::ProfilerValueMsPercentage },
     {},
-    { "Rendering",  PROFILER_STAT_RENDERING,       PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Creating", PROFILER_STAT_RENDER_CREATING, PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Sorting",  PROFILER_STAT_RENDER_SORTING,  PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Tinting",  PROFILER_STAT_RENDER_TINT,     PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Drawing",  PROFILER_STAT_RENDER_DRAWING,  PROFILER_VALUE_MS_PERCENTAGE },
+    { "Rendering", ProfilerStat::ProfilerStatRendering, ProfilerValueType::ProfilerValueMsPercentage },
+    { "Physics",   ProfilerStat::ProfilerStatPhysics,   ProfilerValueType::ProfilerValueMsPercentage },
+    { "Triggers",  ProfilerStat::ProfilerStatTriggers,  ProfilerValueType::ProfilerValueMsPercentage },
+};
+
+static const ProfilerRow renderRows[] = {
+    { "CPU",        ProfilerStat::ProfilerStatCpu,             ProfilerValueType::ProfilerValueMsPercentage },
+    { "GPU",        ProfilerStat::ProfilerStatGpu,             ProfilerValueType::ProfilerValueMsPercentage },
     {},
-    { "Particles",  PROFILER_STAT_PARTICLES,       PROFILER_VALUE_MS_PERCENTAGE },
+    { "Rendering",  ProfilerStat::ProfilerStatRendering,       ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Creating", ProfilerStat::ProfilerStatRenderCreating, ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Sorting",  ProfilerStat::ProfilerStatRenderSorting,  ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Tinting",  ProfilerStat::ProfilerStatRenderTint,     ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Drawing",  ProfilerStat::ProfilerStatRenderDrawing,  ProfilerValueType::ProfilerValueMsPercentage },
+    {},
+    { "Particles",  ProfilerStat::ProfilerStatParticles,       ProfilerValueType::ProfilerValueMsPercentage },
     {},
     { "Optim" },
-    { "- Total",    PROFILER_STAT_OPTIM_COUNT,    PROFILER_VALUE_INTEGER},
+    { "- Total",    ProfilerStat::ProfilerStatOptimCount,    ProfilerValueType::ProfilerValueInteger},
 };
 
-static const ProfilerRow gameplay_rows[] = {
-    { "Collisions", PROFILER_STAT_PLAYER_COLLISIONS,       PROFILER_VALUE_INTEGER },
-    { "Checks",     PROFILER_STAT_PLAYER_COLLISION_CHECKS, PROFILER_VALUE_INTEGER },
-    { "Steps",      PROFILER_STAT_PLAYER_STEPS,            PROFILER_VALUE_INTEGER },
+static const ProfilerRow gameplayRows[] = {
+    { "Collisions", ProfilerStat::ProfilerStatPlayerCollisions,       ProfilerValueType::ProfilerValueInteger },
+    { "Checks",     ProfilerStat::ProfilerStatPlayerCollisionChecks, ProfilerValueType::ProfilerValueInteger },
+    { "Steps",      ProfilerStat::ProfilerStatPlayerSteps,            ProfilerValueType::ProfilerValueInteger },
     {},
-    { "Physics",        PROFILER_STAT_PHYSICS,            PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Player",       PROFILER_STAT_PLAYER,             PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Collision",    PROFILER_STAT_PLAYER_COLLISION,   PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Handler",      PROFILER_STAT_PLAYER_HANDLER,     PROFILER_VALUE_MS_PERCENTAGE },
-    { "- Step triggers",PROFILER_STAT_PLAYER_STEP_TRIGGER,PROFILER_VALUE_MS_PERCENTAGE },
+    { "Physics",        ProfilerStat::ProfilerStatPhysics,            ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Player",       ProfilerStat::ProfilerStatPlayer,             ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Collision",    ProfilerStat::ProfilerStatPlayerCollision,   ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Handler",      ProfilerStat::ProfilerStatPlayerHandler,     ProfilerValueType::ProfilerValueMsPercentage },
+    { "- Step triggers",ProfilerStat::ProfilerStatPlayerStepTrigger,ProfilerValueType::ProfilerValueMsPercentage },
     {},
-    { "Triggers",  PROFILER_STAT_TRIGGERS,  PROFILER_VALUE_MS_PERCENTAGE },
+    { "Triggers",  ProfilerStat::ProfilerStatTriggers,  ProfilerValueType::ProfilerValueMsPercentage },
 };
 
-static const ProfilerRow player_camera_rows[] = {
+static const ProfilerRow playerCameraRows[] = {
     { "Player" },
-    { "- X",    PROFILER_STAT_PLAYER_X,  PROFILER_VALUE_FLOAT },
-    { "- Y",    PROFILER_STAT_PLAYER_Y,  PROFILER_VALUE_FLOAT },
-    { "- VX",   PROFILER_STAT_PLAYER_VX, PROFILER_VALUE_FLOAT },
-    { "- VY",   PROFILER_STAT_PLAYER_VY, PROFILER_VALUE_FLOAT },
+    { "- X",    ProfilerStat::ProfilerStatPlayerX,  ProfilerValueType::ProfilerValueFloat },
+    { "- Y",    ProfilerStat::ProfilerStatPlayerY,  ProfilerValueType::ProfilerValueFloat },
+    { "- VX",   ProfilerStat::ProfilerStatPlayerVx, ProfilerValueType::ProfilerValueFloat },
+    { "- VY",   ProfilerStat::ProfilerStatPlayerVy, ProfilerValueType::ProfilerValueFloat },
     {},
     { "Camera" },
-    { "- X",          PROFILER_STAT_CAMERA_X,          PROFILER_VALUE_FLOAT },
-    { "- Y",          PROFILER_STAT_CAMERA_Y,          PROFILER_VALUE_FLOAT },
-    { "- Intended Y", PROFILER_STAT_CAMERA_INTENDED_Y, PROFILER_VALUE_FLOAT }
+    { "- X",          ProfilerStat::ProfilerStatCameraX,          ProfilerValueType::ProfilerValueFloat },
+    { "- Y",          ProfilerStat::ProfilerStatCameraY,          ProfilerValueType::ProfilerValueFloat },
+    { "- Intended Y", ProfilerStat::ProfilerStatCameraIntendedY, ProfilerValueType::ProfilerValueFloat }
 };
 
-static const ProfilerRow misc_rows[] = {
+static const ProfilerRow miscRows[] = {
     { "Input" },
-    { "- X",   PROFILER_STAT_INPUT_X, PROFILER_VALUE_INTEGER },
-    { "- Y",   PROFILER_STAT_INPUT_Y, PROFILER_VALUE_INTEGER }
+    { "- X",   ProfilerStat::ProfilerStatInputX, ProfilerValueType::ProfilerValueInteger },
+    { "- Y",   ProfilerStat::ProfilerStatInputY, ProfilerValueType::ProfilerValueInteger }
 };
 
-static const ProfilerRow memory_rows[] = {
-    { "Linear free", PROFILER_STAT_LINEAR_FREE, PROFILER_VALUE_HEX },
+static const ProfilerRow memoryRows[] = {
+    { "Linear free", ProfilerStat::ProfilerStatLinearFree, ProfilerValueType::ProfilerValueHex },
     {},
-    { "Heap used",   PROFILER_STAT_HEAP_USED,   PROFILER_VALUE_HEX },
-    { "Heap free",   PROFILER_STAT_HEAP_FREE,   PROFILER_VALUE_HEX },
-    { "Heap total",  PROFILER_STAT_HEAP_TOTAL,  PROFILER_VALUE_HEX }
+    { "Heap used",   ProfilerStat::ProfilerStatHeapUsed,   ProfilerValueType::ProfilerValueHex },
+    { "Heap free",   ProfilerStat::ProfilerStatHeapFree,   ProfilerValueType::ProfilerValueHex },
+    { "Heap total",  ProfilerStat::ProfilerStatHeapTotal,  ProfilerValueType::ProfilerValueHex },
+    {},
+    { "Level arena used",   ProfilerStat::ProfilerStatLevelArenaUsed,   ProfilerValueType::ProfilerValueHex },
+    { "Level arena free",   ProfilerStat::ProfilerStatLevelArenaFree,   ProfilerValueType::ProfilerValueHex },
+    { "Level arena total",  ProfilerStat::ProfilerStatLevelArenaTotal,  ProfilerValueType::ProfilerValueHex }
 };
 
-static const char *page_names[PROFILER_PAGE_COUNT] = {
+static const char *pageNames[static_cast<int>(ProfilerPage::ProfilerPageCount)] = {
     "Overview",
     "Render",
     "Gameplay",
@@ -170,233 +180,241 @@ static const char *page_names[PROFILER_PAGE_COUNT] = {
     "Memory",
 };
 
-static void profiler_handle_input(u32 kDown) {
+static void profilerHandleInput(u32 kDown) {
     if (kDown & KEY_LEFT) {
-        if (current_page == PROFILER_PAGE_OVERVIEW) current_page = PROFILER_PAGE_COUNT - 1;
-        else current_page--;
+        if (currentPage == static_cast<int>(ProfilerPage::ProfilerPageOverview)) currentPage = static_cast<int>(ProfilerPage::ProfilerPageCount) - 1;
+        else currentPage--;
     }
 
     if (kDown & KEY_RIGHT) {
-        current_page = (current_page + 1) % PROFILER_PAGE_COUNT;
+        currentPage = (currentPage + 1) % static_cast<int>(ProfilerPage::ProfilerPageCount);
     }
 }
 
-static void draw_page_header(void) {
-    draw_text(
-        &chatFont_fontCharset,
-        &chatFont_sheet,
+static void drawPageHeader(void) {
+    drawText(
+        &chatFontFontCharset,
+        &chatFontSheet,
         0, 10,
         PROFILER_SCALE, PROFILER_SCALE,
         0,
         true,
         "[%d/%d] %s",
-        current_page + 1,
-        PROFILER_PAGE_COUNT,
-        page_names[current_page]
+        currentPage + 1,
+        static_cast<int>(ProfilerPage::ProfilerPageCount),
+        pageNames[currentPage]
     );
 }
 
-static float profiler_stat_value(ProfilerStat stat) {
+static float profilerStatValue(ProfilerStat stat) {
     switch (stat) {
-        case PROFILER_STAT_FRAME: return internal_snapshot.frame_ms;
-        case PROFILER_STAT_FPS: return internal_snapshot.frame_ms > 0 ? 1000.f / internal_snapshot.frame_ms : 0.f;
-        case PROFILER_STAT_CPU: return internal_snapshot.cpu_ms;
-        case PROFILER_STAT_GPU: return internal_snapshot.gpu_ms;
+        case ProfilerStat::ProfilerStatFrame: return internalSnapshot.frameMs;
+        case ProfilerStat::ProfilerStatFps: return internalSnapshot.frameMs > 0 ? 1000.f / internalSnapshot.frameMs : 0.f;
+        case ProfilerStat::ProfilerStatCpu: return internalSnapshot.cpuMs;
+        case ProfilerStat::ProfilerStatGpu: return internalSnapshot.gpuMs;
 
-        case PROFILER_STAT_PHYSICS: return internal_snapshot.physics_ms;
-        case PROFILER_STAT_TRIGGERS: return internal_snapshot.triggers_ms;
-        case PROFILER_STAT_COLLISION: return internal_snapshot.collision_ms;
-        case PROFILER_STAT_PARTICLES: return internal_snapshot.particles_ms;
-        case PROFILER_STAT_RENDERING: return internal_snapshot.rendering_ms;
+        case ProfilerStat::ProfilerStatPhysics: return internalSnapshot.physicsMs;
+        case ProfilerStat::ProfilerStatTriggers: return internalSnapshot.triggersMs;
+        case ProfilerStat::ProfilerStatCollision: return internalSnapshot.collisionMs;
+        case ProfilerStat::ProfilerStatParticles: return internalSnapshot.particlesMs;
+        case ProfilerStat::ProfilerStatRendering: return internalSnapshot.renderingMs;
 
-        case PROFILER_STAT_PLAYER: return internal_snapshot.play_ms;
-        case PROFILER_STAT_PLAYER_COLLISION: return internal_snapshot.collision_ms;
-        case PROFILER_STAT_PLAYER_HANDLER: return internal_snapshot.handler_ms;
-        case PROFILER_STAT_PLAYER_STEP_TRIGGER: return internal_snapshot.step_trigger_ms;
+        case ProfilerStat::ProfilerStatPlayer: return internalSnapshot.playMs;
+        case ProfilerStat::ProfilerStatPlayerCollision: return internalSnapshot.collisionMs;
+        case ProfilerStat::ProfilerStatPlayerHandler: return internalSnapshot.handlerMs;
+        case ProfilerStat::ProfilerStatPlayerStepTrigger: return internalSnapshot.stepTriggerMs;
 
-        case PROFILER_STAT_RENDER_CREATING: return internal_snapshot.creating_ms;
-        case PROFILER_STAT_RENDER_SORTING: return internal_snapshot.sorting_ms;
-        case PROFILER_STAT_RENDER_TINT: return internal_snapshot.tint_ms;
-        case PROFILER_STAT_RENDER_DRAWING: return internal_snapshot.drawing_ms;
+        case ProfilerStat::ProfilerStatRenderCreating: return internalSnapshot.creatingMs;
+        case ProfilerStat::ProfilerStatRenderSorting: return internalSnapshot.sortingMs;
+        case ProfilerStat::ProfilerStatRenderTint: return internalSnapshot.tintMs;
+        case ProfilerStat::ProfilerStatRenderDrawing: return internalSnapshot.drawingMs;
 
-        case PROFILER_STAT_PLAYER_X: return internal_snapshot.ply_pos_x;
-        case PROFILER_STAT_PLAYER_Y: return internal_snapshot.ply_pos_y;
-        case PROFILER_STAT_PLAYER_VX: return internal_snapshot.ply_vel_x;
-        case PROFILER_STAT_PLAYER_VY: return internal_snapshot.ply_vel_y;
+        case ProfilerStat::ProfilerStatPlayerX: return internalSnapshot.plyPosX;
+        case ProfilerStat::ProfilerStatPlayerY: return internalSnapshot.plyPosY;
+        case ProfilerStat::ProfilerStatPlayerVx: return internalSnapshot.plyVelX;
+        case ProfilerStat::ProfilerStatPlayerVy: return internalSnapshot.plyVelY;
         
-        case PROFILER_STAT_CAMERA_X: return internal_snapshot.cam_pos_x;
-        case PROFILER_STAT_CAMERA_Y: return internal_snapshot.cam_pos_y;
-        case PROFILER_STAT_CAMERA_INTENDED_Y: return internal_snapshot.cam_itd_y;
+        case ProfilerStat::ProfilerStatCameraX: return internalSnapshot.camPosX;
+        case ProfilerStat::ProfilerStatCameraY: return internalSnapshot.camPosY;
+        case ProfilerStat::ProfilerStatCameraIntendedY: return internalSnapshot.camItdY;
 
         default: return 0.f;
     }
 }
 
-static unsigned int profiler_stat_integer(ProfilerStat stat) {
+static unsigned int profilerStatInteger(ProfilerStat stat) {
     switch (stat) {
-        case PROFILER_STAT_PLAYER_STEPS: return internal_snapshot.steps;
-        case PROFILER_STAT_PLAYER_COLLISIONS: return internal_snapshot.collisions;
-        case PROFILER_STAT_PLAYER_COLLISION_CHECKS: return internal_snapshot.collision_checks;
+        case ProfilerStat::ProfilerStatPlayerSteps: return internalSnapshot.steps;
+        case ProfilerStat::ProfilerStatPlayerCollisions: return internalSnapshot.collisions;
+        case ProfilerStat::ProfilerStatPlayerCollisionChecks: return internalSnapshot.collisionChecks;
 
-        case PROFILER_STAT_OPTIM_COUNT: return internal_snapshot.draw_count;
+        case ProfilerStat::ProfilerStatOptimCount: return internalSnapshot.drawCount;
 
-        case PROFILER_STAT_INPUT_X: return internal_snapshot.input_x;
-        case PROFILER_STAT_INPUT_Y: return internal_snapshot.input_y;
+        case ProfilerStat::ProfilerStatInputX: return internalSnapshot.inputX;
+        case ProfilerStat::ProfilerStatInputY: return internalSnapshot.inputY;
 
-        case PROFILER_STAT_PLAYER_TICK: return internal_snapshot.tick;
+        case ProfilerStat::ProfilerStatPlayerTick: return internalSnapshot.tick;
 
-        case PROFILER_STAT_LINEAR_FREE: return internal_snapshot.linear_free;
-        case PROFILER_STAT_HEAP_USED: return internal_snapshot.heap_used;
-        case PROFILER_STAT_HEAP_FREE: return internal_snapshot.heap_free;
-        case PROFILER_STAT_HEAP_TOTAL: return internal_snapshot.heap_total;
+        case ProfilerStat::ProfilerStatLinearFree: return internalSnapshot.linearFree;
+        case ProfilerStat::ProfilerStatHeapUsed: return internalSnapshot.heapUsed;
+        case ProfilerStat::ProfilerStatHeapFree: return internalSnapshot.heapFree;
+        case ProfilerStat::ProfilerStatHeapTotal: return internalSnapshot.heapTotal;
+
+        case ProfilerStat::ProfilerStatLevelArenaUsed: return internalSnapshot.levelArenaUsed;
+        case ProfilerStat::ProfilerStatLevelArenaFree: return internalSnapshot.levelArenaFree;
+        case ProfilerStat::ProfilerStatLevelArenaTotal: return internalSnapshot.levelArenaTotal;
         default: return 0;
     }
 }
 
-static void draw_stat_value(const ProfilerRow *row, float y) {
-    switch (row->value_type) {
-        case PROFILER_VALUE_FLOAT:
-            draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_VALUE_X, y,
+static void drawStatValue(const ProfilerRow *row, float y) {
+    switch (row->valueType) {
+        case ProfilerValueType::ProfilerValueFloat:
+            drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_VALUE_X, y,
                 PROFILER_SCALE, PROFILER_SCALE, 1, true, "%.2f",
-                profiler_stat_value(row->stat));
+                profilerStatValue(row->stat));
             break;
-        case PROFILER_VALUE_FPS:
-            draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_VALUE_X, y,
+        case ProfilerValueType::ProfilerValueFps:
+            drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_VALUE_X, y,
                 PROFILER_SCALE, PROFILER_SCALE, 1, true, "%.1f FPS",
-                profiler_stat_value(row->stat));
+                profilerStatValue(row->stat));
             break;
-        case PROFILER_VALUE_MS_PERCENTAGE:
-            draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_VALUE_X, y,
+        case ProfilerValueType::ProfilerValueMsPercentage:
+            drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_VALUE_X, y,
                 PROFILER_SCALE, PROFILER_SCALE, 1, true, "%.2f%%",
-                profiler_stat_value(row->stat) * 6.f);
+                profilerStatValue(row->stat) * 6.f);
             break;
-        case PROFILER_VALUE_INTEGER:
-            draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_VALUE_X, y,
+        case ProfilerValueType::ProfilerValueInteger:
+            drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_VALUE_X, y,
                 PROFILER_SCALE, PROFILER_SCALE, 1, true, "%u",
-                profiler_stat_integer(row->stat));
+                profilerStatInteger(row->stat));
             break;
-        case PROFILER_VALUE_HEX:
-            draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_VALUE_X, y,
+        case ProfilerValueType::ProfilerValueHex:
+            drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_VALUE_X, y,
                 PROFILER_SCALE, PROFILER_SCALE, 1, true, "0x%X",
-                profiler_stat_integer(row->stat));
+                profilerStatInteger(row->stat));
             break;
         default: 
             break;
     }
 }
 
-static void draw_secondary_stat_value(const ProfilerRow *row, float y) {
-    switch (row->value_type) {
-        case PROFILER_VALUE_MS_PERCENTAGE:
-            draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_SEC_VALUE_X, y,
+static void drawSecondaryStatValue(const ProfilerRow *row, float y) {
+    switch (row->valueType) {
+        case ProfilerValueType::ProfilerValueMsPercentage:
+            drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_SEC_VALUE_X, y,
                 PROFILER_SCALE, PROFILER_SCALE, 1, true, "(%.2f ms)",
-                profiler_stat_value(row->stat));
+                profilerStatValue(row->stat));
             break;
         default:
             break;
     }
 }
 
-static void draw_stat_table(const ProfilerRow *rows, unsigned int row_count) {
-    for (unsigned int row_index = 0; row_index < row_count; row_index++) {
-        float y = PROFILER_START_Y + row_index * PROFILER_ROW_HEIGHT;
+static void drawStatTable(const ProfilerRow *rows, unsigned int rowCount) {
+    for (unsigned int rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+        float y = PROFILER_START_Y + rowIndex * PROFILER_ROW_HEIGHT;
 
         // Skip empty
-        if (rows[row_index].label == NULL) {
+        if (rows[rowIndex].label == NULL) {
             continue;
         }
 
-        draw_text(&chatFont_fontCharset, &chatFont_sheet, PROFILER_LABEL_X, y,
-            PROFILER_SCALE, PROFILER_SCALE, 0, true, "%s", rows[row_index].label);
-        draw_stat_value(&rows[row_index], y);
-        draw_secondary_stat_value(&rows[row_index], y);
+        drawText(&chatFontFontCharset, &chatFontSheet, PROFILER_LABEL_X, y,
+            PROFILER_SCALE, PROFILER_SCALE, 0, true, "%s", rows[rowIndex].label);
+        drawStatValue(&rows[rowIndex], y);
+        drawSecondaryStatValue(&rows[rowIndex], y);
     }
 }
 
-static void draw_overview_page() {
-    draw_stat_table(overview_rows, ARRAY_LEN(overview_rows));
+static void drawOverviewPage() {
+    drawStatTable(overviewRows, ARRAY_LEN(overviewRows));
 }
 
-static void draw_render_page() {
-    draw_stat_table(render_rows, ARRAY_LEN(render_rows));
+static void drawRenderPage() {
+    drawStatTable(renderRows, ARRAY_LEN(renderRows));
 }
 
-static void draw_gameplay_page() {
-    draw_stat_table(gameplay_rows, ARRAY_LEN(gameplay_rows));
+static void drawGameplayPage() {
+    drawStatTable(gameplayRows, ARRAY_LEN(gameplayRows));
 }
 
-static void draw_player_camera_page() {
-    draw_stat_table(player_camera_rows, ARRAY_LEN(player_camera_rows));
+static void drawPlayerCameraPage() {
+    drawStatTable(playerCameraRows, ARRAY_LEN(playerCameraRows));
 }
 
-static void draw_misc_page() {
-    draw_stat_table(misc_rows, ARRAY_LEN(misc_rows));
+static void drawMiscPage() {
+    drawStatTable(miscRows, ARRAY_LEN(miscRows));
 }
 
-static void draw_memory_page() {
-    draw_stat_table(memory_rows, ARRAY_LEN(memory_rows));
+static void drawMemoryPage() {
+    drawStatTable(memoryRows, ARRAY_LEN(memoryRows));
 }
 
-void profiler_update(ProfilerUpdateData data) {
-    snapshot.frame_ms = settingsState.vsync ? delta * 1000.f : MAX(delta * 1000.f, C3D_GetDrawingTime());
-    snapshot.cpu_ms = data.processingTime + C3D_GetProcessingTime();
-    snapshot.gpu_ms = C3D_GetDrawingTime();
+void profilerUpdate(ProfilerUpdateData data) {
+    snapshot.frameMs = settingsState.vsync ? delta * 1000.f : MAX(delta * 1000.f, C3D_GetDrawingTime());
+    snapshot.cpuMs = data.processingTime + C3D_GetProcessingTime();
+    snapshot.gpuMs = C3D_GetDrawingTime();
 
     // Physics
     snapshot.steps = data.steps;
     
     // Touch
-    snapshot.input_x = data.touchPos.px;
-    snapshot.input_y = data.touchPos.py;
+    snapshot.inputX = data.touchPos.px;
+    snapshot.inputY = data.touchPos.py;
 
     // Player
     snapshot.tick = state.player.frame;
-    snapshot.ply_pos_x = state.player.x;
-    snapshot.ply_pos_y = state.player.y;
-    snapshot.ply_vel_x = state.player.vel_x * STEPS_DT;
-    snapshot.ply_vel_y = state.player.vel_y * STEPS_DT;
+    snapshot.plyPosX = state.player.x;
+    snapshot.plyPosY = state.player.y;
+    snapshot.plyVelX = state.player.velX * STEPS_DT;
+    snapshot.plyVelY = state.player.velY * STEPS_DT;
 
     // Camera
-    snapshot.cam_pos_x = state.camera_x;
-    snapshot.cam_pos_y = state.camera_y;
-    snapshot.cam_itd_y = state.camera_intended_y;
+    snapshot.camPosX = state.cameraX;
+    snapshot.camPosY = state.cameraY;
+    snapshot.camItdY = state.cameraIntendedY;
     
     // Heap
     struct mallinfo mi = mallinfo();
-    snapshot.linear_free = linearSpaceFree();
-    snapshot.heap_used = mi.uordblks;
-    snapshot.heap_free = envGetHeapSize() - mi.uordblks;
-    snapshot.heap_total = envGetHeapSize();
+    snapshot.linearFree = linearSpaceFree();
+    snapshot.heapUsed = mi.uordblks;
+    snapshot.heapFree = envGetHeapSize() - mi.uordblks;
+    snapshot.heapTotal = envGetHeapSize();
 
-    if (!game_paused) internal_snapshot = snapshot;
+    snapshot.levelArenaUsed = arenaUsed(&levelArena);
+    snapshot.levelArenaFree = arenaAvailable(&levelArena);
+    snapshot.levelArenaTotal = arenaTotal(&levelArena);
 
-    profiler_handle_input(data.kDown);
+    if (!gamePaused) internalSnapshot = snapshot;
+
+    profilerHandleInput(data.kDown);
 }
 
 #define BG_COL (ABGR8(0, 0, 0, 127))
 
-void profiler_draw(void) {
+void profilerDraw(void) {
     C2D_DrawRectangle(0, 0, 0, SCREEN_BOT_WIDTH, SCREEN_HEIGHT, BG_COL, BG_COL, BG_COL, BG_COL);
-    draw_page_header();
+    drawPageHeader();
 
-    switch (current_page) {
-        case PROFILER_PAGE_OVERVIEW:
-            draw_overview_page();
+    switch (currentPage) {
+        case static_cast<int>(ProfilerPage::ProfilerPageOverview):
+            drawOverviewPage();
             break;
-        case PROFILER_PAGE_RENDER:
-            draw_render_page();
+        case static_cast<int>(ProfilerPage::ProfilerPageRender):
+            drawRenderPage();
             break;
-        case PROFILER_PAGE_GAMEPLAY:
-            draw_gameplay_page();
+        case static_cast<int>(ProfilerPage::ProfilerPageGameplay):
+            drawGameplayPage();
             break;
-        case PROFILER_PAGE_PLAYER_CAMERA:
-            draw_player_camera_page();
+        case static_cast<int>(ProfilerPage::ProfilerPagePlayerCamera):
+            drawPlayerCameraPage();
             break;
-        case PROFILER_PAGE_MISC:
-            draw_misc_page();
+        case static_cast<int>(ProfilerPage::ProfilerPageMisc):
+            drawMiscPage();
             break;
-        case PROFILER_PAGE_MEMORY:
-            draw_memory_page();
+        case static_cast<int>(ProfilerPage::ProfilerPageMemory):
+            drawMemoryPage();
             break;
         default:
             break;
@@ -407,3 +425,5 @@ void profiler_draw(void) {
 }
 
 #undef BG_COL
+
+}

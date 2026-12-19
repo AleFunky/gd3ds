@@ -1,3 +1,6 @@
 #pragma once
 
-extern const UIScreenDefPair external_infobox_def;
+namespace gd3ds
+{
+extern const UIScreenDefPair externalInfoboxDef;
+}

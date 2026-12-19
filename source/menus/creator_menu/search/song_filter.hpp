@@ -1,4 +1,7 @@
 #pragma once
 #include "menus/core/ui_stack.hpp"
 
-extern const UIScreenDefPair song_filter_def;
+namespace gd3ds
+{
+extern const UIScreenDefPair songFilterDef;
+}

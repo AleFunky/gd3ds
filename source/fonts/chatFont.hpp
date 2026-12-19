@@ -1,5 +1,11 @@
 #pragma once
 
 #include "text.hpp"
-extern const Glyph chatFont_fontGlyphs[634];
-extern const Charset chatFont_fontCharset;
+
+namespace gd3ds
+{
+
+extern const Glyph chatFontFontGlyphs[634];
+extern const Charset chatFontFontCharset;
+
+}

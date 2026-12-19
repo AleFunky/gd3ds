@@ -1,47 +1,49 @@
 #pragma once
 #include "3ds/types.h"
-#include <deque>
 #include <vector>
 
-enum class LightningType{
-    SIZE_MINI,
-    SIZE_NORMAL,
-    TELEPORT
+namespace gd3ds
+{
+
+enum class LightningType {
+    SizeMini,
+    SizeNormal,
+    Teleport
 };
 
 struct LightningPoint {
     float x;
     float y;
-
-    LightningPoint(float x, float y);
 };
 
 struct LightningSegment {
-    float start_x;
-    float start_y;
-    float end_x;
-    float end_y;
-    u32 color;
-
-    LightningSegment(float start_x, float start_y, float end_x, float end_y, u32 color);
+    float startX;
+    float startY;
+    float endX;
+    float endY;
 };
 
 class Lightning {
+public:
+    Lightning(float startX, float startY, float endX, float endY, LightningType type, int displacement);
+    void updateLightning(float delta);
+    void renderLightning();
+    bool done();
 private:
-    std::vector<LightningSegment> segments;
-    float pulseTime;
+    std::vector<LightningSegment> m_segments;
+    float m_time;
+    u32 m_color;
 
-    std::vector<LightningSegment> generate_lighting_recursive(
+    std::vector<LightningSegment> generateLightingRecursive(
         const std::vector<LightningPoint>& points, 
-        int segment_length, 
+        int segmentLength, 
         LightningType type,
         unsigned long long seed
     );
-public:
-    Lightning(float start_x, float start_y, float end_x, float end_y, LightningType type);
-    void render_lightning();
-    bool done();
 };
 
-extern std::deque<Lightning> lightning_bolts;
-void draw_all_lightning();
+void updateAllLightning(float delta);
+void drawAllLightning();
+void addLightning(float start_x, float start_y, float end_x, float end_y, LightningType type, int displacement);
+void resetLightnings();
+}

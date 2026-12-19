@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include "json-c/json.h"
 #include "level/main_levels.hpp"
 #include "utils/server_utils.hpp"
 
@@ -22,131 +23,142 @@
 #define SAVE_EXTERNAL_KEY "external_levels"
 #define SAVE_SAVED_LEVEL_KEY "saved_levels"
 
-typedef struct LevelData {
-    int level_id;
+namespace gd3ds
+{
+
+struct LevelData {
+    int levelID;
     int attempts;
     int jumps;
-    int normal_progress;
-    int practice_progress;
+    int normalProgress;
+    int practiceProgress;
     int stars;
     bool coin1;
     bool coin2;
     bool coin3;
-} LevelData;
+    bool lowDetail;
+};
 
-bool level_has_rate(const LevelData *data);
+bool levelHasRate(const LevelData *data);
 
-typedef struct SavedLevelDataEntry {
+struct SavedLevelDataEntry {
     char *key;
     int version;
-    SearchEntry search_entry;
-    CreatorEntry creator_entry;
-    SongEntry song_entry;
-    LevelEntry level_entry;
-} SavedLevelDataEntry;
+    SearchEntry searchEntry;
+    CreatorEntry creatorEntry;
+    SongEntry songEntry;
+    LevelEntry levelEntry;
+};
 
-typedef struct SavedLevelDataList {
+struct SavedLevelDataList {
     SavedLevelDataEntry *list;
     size_t capacity;
     size_t count;
-} SavedLevelDataList;
+};
 
-typedef struct LevelDataEntry {
+struct LevelDataEntry {
     char *key;
     LevelData data;
-} LevelDataEntry;
+};
 
-typedef struct LevelDataList {
+struct LevelDataList {
     LevelDataEntry *list;
     size_t capacity;
     size_t count;
-} LevelDataList;
+};
 
-typedef struct ServerFile {
-    LevelDataList online_levels;
-    LevelDataList main_levels;
-    SavedLevelDataList saved_levels;
-} ServerFile;
+struct ServerFile {
+    LevelDataList onlineLevels;
+    LevelDataList mainLevels;
+    SavedLevelDataList savedLevels;
+};
 
-typedef struct ExternalLevelFile {
-    LevelDataList external_levels;  
-} ExternalLevelFile;
+struct ExternalLevelFile {
+    LevelDataList externalLevels;  
+};
 
-typedef enum {
-    LEVEL_LIST_MAIN_LEVELS,
-    LEVEL_LIST_EXTERNAL,
-    LEVEL_LIST_ONLINE,
-} LevelListType;
+enum class LevelListType {
+    LevelListMainLevels,
+    LevelListExternal,
+    LevelListOnline,
+};
 
-typedef enum {
-    SAVE_ROBTOP,
-    SAVE_1P9_GDPS,
-    SAVE_EXTERNAL,
-    SAVE_CONFIG,
-    SAVE_TYPE_COUNT,
-} SaveType;
+enum class SaveType {
+    SaveRobtop,
+    Save1p9Gdps,
+    SaveExternal,
+    SaveConfig,
+    SaveTypeCount,
+};
 
-typedef struct SavingTask {
+enum class SavingError {
+    SaveErrorNone,
+    SaveErrorJsonFail,
+    SaveErrorMakeDataList,
+    SaveErrorDecompress,
+    SaveErrorCompress,
+    SaveErrorOpenFile,
+    SaveErrorWritingFile,
+    SaveErrorRemoveFile,
+    SaveErrorRenameFile,
+    SaveErrorData,
+    SaveErrorMakeSaveDataList,
+    SaveErrorOutofmem,
+};
+
+struct SavingTask {
     struct json_object *root;
+    unsigned char *data;
+    size_t dataLen;
+    SavingError error;
     char file[256];
-    char tmp_file[256];
-    SaveType type;
+    char tmpFile[256];
+    volatile bool ready;
     volatile bool running;
-} SavingTask;
+};
 
-typedef enum {
-    SAVE_ERROR_NONE,
-    SAVE_ERROR_JSON_FAIL,
-    SAVE_ERROR_MAKE_DATA_LIST,
-    SAVE_ERROR_DECOMPRESS,
-    SAVE_ERROR_COMPRESS,
-    SAVE_ERROR_OPEN_FILE,
-    SAVE_ERROR_WRITING_FILE,
-    SAVE_ERROR_REMOVE_FILE,
-    SAVE_ERROR_RENAME_FILE,
-    SAVE_ERROR_DATA,
-    SAVE_ERROR_MAKE_SAVE_DATA_LIST,
-    SAVE_ERROR_OUTOFMEM,
-} SavingError;
+void beginSaving(SaveType type);
+void processSaving();
+bool isSaving();
+void waitForSaving();
 
-void begin_saving(SaveType type);
-bool is_saving();
-void wait_for_saving();
+extern int totalStars;
+extern int totalCoins;
+extern int totalUserCoins;
+extern int totalAttempts;
+extern int totalJumps;
+extern int totalDemons;
+extern int completedMainLevels;
+extern int completedExternalLevels;
+extern int playersDestroyed;
 
-extern int total_stars;
-extern int total_coins;
-extern int total_user_coins;
-extern int total_attempts;
-extern int total_jumps;
-extern int total_demons;
-extern int completed_main_levels;
-extern int completed_external_levels;
-extern int players_destroyed;
+bool loadExternalFile(const char *path, ExternalLevelFile *saveData);
+SavingError saveExternalFile(const char *path, const ExternalLevelFile *saveData);
 
-bool load_external_file(const char *path, ExternalLevelFile *save_data);
-SavingError save_external_file(const char *path, const ExternalLevelFile *save_data);
+bool loadSaveFile(const char *path, ServerFile *saveData);
+SavingError saveSaveFile(const char *path, const ServerFile *saveData);
 
-bool load_save_file(const char *path, ServerFile *save_data);
-SavingError save_save_file(const char *path, const ServerFile *save_data);
+LevelDataEntry *getOrAddLevelToExternalFile(ExternalLevelFile *saveData, const char *key);
+LevelDataEntry *getOrAddLevelToServerFile(ServerFile *saveData, const char *key, LevelListType type);
 
-LevelDataEntry *get_or_add_level_to_external_file(ExternalLevelFile *save_data, const char *key);
-LevelDataEntry *get_or_add_level_to_server_file(ServerFile *save_data, const char *key, LevelListType type);
+extern LevelDataEntry *currentLevelEntry;
+extern LevelListType currentLevelList;
 
-extern LevelDataEntry *current_level_entry;
+bool migrateOldData();
 
-bool migrate_old_data();
+LevelDataEntry *levelDataListFind(LevelDataList *levelData, const char *key);
+LevelDataEntry *getOnlineLevelData(int levelID);
+SavedLevelDataEntry *savedLevelDataListFind(SavedLevelDataList *levelData, const char *key);
+SavedLevelDataEntry *getSavedLevelData(int levelID);
+bool saveLevelToServerFile(ServerFile *saveData, int levelID, const SearchEntry *search, const CreatorEntry *creator, const SongEntry *song);
+void saveCurrentSaveFile(LevelListType type);
 
-LevelDataEntry *level_data_list_find(LevelDataList *level_data, const char *key);
-LevelDataEntry *get_online_level_data(int level_id);
-SavedLevelDataEntry *saved_level_data_list_find(SavedLevelDataList *level_data, const char *key);
-SavedLevelDataEntry *get_saved_level_data(int level_id);
-bool save_level_to_server_file(ServerFile *save_data, int level_id, const SearchEntry *search, const CreatorEntry *creator, const SongEntry *song);
-void save_current_save_file(LevelListType type);
+bool removeSavedLevel(int levelID, bool gdps);
 
-bool remove_saved_level(int level_id, bool gdps);
+bool savedLevelExists(int levelID, bool gdps);
+char *loadSavedLevel(int levelID, bool gdps, size_t *outSize);
+bool saveSavedLevel(int levelID, bool gdps, const char *data);
 
-bool saved_level_exists(int level_id, bool gdps);
-char *load_saved_level(int level_id, bool gdps, size_t *out_size);
-bool save_saved_level(int level_id, bool gdps, const char *data);
+void calculateStats();
 
-void calculate_stats();
+}

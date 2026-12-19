@@ -28,8 +28,13 @@
 #define LVL_COMPLETE_STATE_2_DURATION 0.22f
 #define LVL_COMPLETE_STATE_2_TARGET_SCALE 0.01f
 
-int handle_wall_cutscene(float delta, UIInput *touch);
+namespace gd3ds
+{
 
-void clear_level_complete_popup();
-void handle_level_complete_popup(float delta);
-void draw_level_complete_popup();
+int handleWallCutscene(float delta, UIInput *touch);
+
+void clearLevelCompletePopup();
+void handleLevelCompletePopup(float delta);
+void drawLevelCompletePopup();
+
+}

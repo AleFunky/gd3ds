@@ -2,45 +2,48 @@
 
 #include <stddef.h>
 
-typedef enum {
- ICON_COLOR_WHITE = 0,
- ICON_COLOR_P1,
- ICON_COLOR_P2,
- ICON_COLOR_GLOW
-} IconColorType;
+namespace gd3ds
+{
 
-typedef struct {
+enum class IconColorType {
+ IconColorWhite = 0,
+ IconColorP1,
+ IconColorP2,
+ IconColorGlow
+};
+
+struct IconPart {
  int atlas;
  int texture;
  float x,y;
- float scale_x, scale_y;
- int flip_x, flip_y;
+ float scaleX, scaleY;
+ int flipX, flipY;
  int z;
  float rot;
- IconColorType color_type;
+ IconColorType colorType;
  float opacity;
- int animation_part;
-} IconPart;
+ int animationPart;
+};
 
-typedef struct {
- size_t part_count;
+struct Icon {
+ size_t partCount;
  const IconPart* parts;
-} Icon;
+};
 
-typedef enum {
- GAMEMODE_PLAYER,
- GAMEMODE_SHIP,
- GAMEMODE_BALL,
- GAMEMODE_UFO,
- GAMEMODE_WAVE,
- GAMEMODE_ROBOT,
- GAMEMODE_COUNT
-} IconGamemode;
+enum class IconGamemode {
+ GamemodePlayer,
+ GamemodeShip,
+ GamemodeBall,
+ GamemodeUfo,
+ GamemodeWave,
+ GamemodeRobot,
+ GamemodeSpider,
+ GamemodeCount
+};
 
-#define GAMEMODE_COUNT 6
-#define ICON_GAMEMODE_COUNT 6
+#define ICON_GAMEMODE_COUNT 7
 
-#define TRAIL 6
+#define TRAIL 7
 
 #define ICON_COUNT_PLAYER 486
 #define ICON_COUNT_SHIP 170
@@ -48,6 +51,7 @@ typedef enum {
 #define ICON_COUNT_BIRD 150
 #define ICON_COUNT_DART 97
 #define ICON_COUNT_ROBOT 69
+#define ICON_COUNT_SPIDER 70
 
 #define ATLAS_COUNT_PLAYER 2
 #define ATLAS_COUNT_SHIP 1
@@ -55,6 +59,9 @@ typedef enum {
 #define ATLAS_COUNT_BIRD 1
 #define ATLAS_COUNT_DART 1
 #define ATLAS_COUNT_ROBOT 1
+#define ATLAS_COUNT_SPIDER 1
 #define TRAIL_COUNT 17
 
 extern const Icon* icons[ICON_GAMEMODE_COUNT];
+
+}

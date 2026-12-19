@@ -25,20 +25,24 @@
 #include "menus/settings_hub/info_card.hpp"
 #include "menus/creator_menu/online/two_option_pop_up.hpp"
 
-static int current_page = 0;
+namespace gd3ds
+{
+
+static int currentPage = 0;
 
 SettingState settingsState;
 
 UIList *list;
-UILabel *category_name;
+UILabel *categoryName;
 
-bool request_list_reload = false;
+bool requestListReload = false;
 
-void wide_setting(bool checked);
-void stereo_setting(bool checked);
-void practiceMusicSync_setting(bool checked);
+void wideSetting(bool checked);
+void stereoSetting(bool checked);
+void practiceMusicSyncSetting(bool checked);
+void menuMusicSetting(bool checked);
 
-const char *category_names[] = {
+const char *categoryNames[] = {
     "Graphics",
     "Input",
     "Misc",
@@ -48,14 +52,14 @@ const char *category_names[] = {
 
 // Conditions
 
-bool condition_supports_wide() {
-    u8 model = get_model();
+bool conditionSupportsWide() {
+    u8 model = getModel();
 
-    return model != CFG_MODEL_2DS && !is_citra();
+    return model != CFG_MODEL_2DS && !isCitra();
 }
 
-bool condition_supports_3D() {
-    u8 model = get_model();
+bool conditionSupports3D() {
+    u8 model = getModel();
 
     return model != CFG_MODEL_2DS && model != CFG_MODEL_N2DSXL;
 }
@@ -64,38 +68,38 @@ Setting settings[] = {
     {
         .id = "wideEnabled",
         .label = "800 px res",
-        .additionalInfo = "Doubles the top screen's horizontal\nresolution.",
-        .page = PAGE_GRAPHICS, 
+        .additionalInfo = "Doubles the top screen's horizontal resolution.",
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = false,
         .var = &settingsState.wideEnabled,
         .key = CONFIG_GRAPHICS_PATH "wideEnabled",
 
-        .onChanged = wide_setting,
+        .onChanged = wideSetting,
         
         .disabledForceValue = false,
-        .condition = condition_supports_wide
+        .condition = conditionSupportsWide
     },
     {
         .id = "stereoEnabled",
         .label = "Stereoscopic 3D",
-        .additionalInfo = "Adds depth to the top screen.\nUse the 3D slider, costs some FPS.",
-        .page = PAGE_GRAPHICS, 
+        .additionalInfo = "Adds depth to the top screen. Use the 3D slider, costs some FPS.",
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = false,
         .var = &settingsState.stereoEnabled,
         .key = CONFIG_GRAPHICS_PATH "stereoEnabled",
 
-        .onChanged = stereo_setting,
+        .onChanged = stereoSetting,
 
         .disabledForceValue = false,
-        .condition = condition_supports_3D
+        .condition = conditionSupports3D
     },
     {
         .id = "particlesDisabled",
         .label = "Disable particles",
         .additionalInfo = NULL,
-        .page = PAGE_GRAPHICS, 
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = false,
         .var = &settingsState.particlesDisabled,
@@ -105,7 +109,7 @@ Setting settings[] = {
         .id = "glowEnabled",
         .label = "Enable object glow",
         .additionalInfo = NULL,
-        .page = PAGE_GRAPHICS, 
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = true,
         .var = &settingsState.glowEnabled,
@@ -114,7 +118,7 @@ Setting settings[] = {
     {
         .id = "disableGravityEffect",
         .label = "Disable gravity effect",
-        .page = PAGE_GRAPHICS, 
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = false,
         .var = &settingsState.disableGravityEffect,
@@ -124,7 +128,7 @@ Setting settings[] = {
         .id = "showFpsCounter",
         .label = "FPS counter",
         .additionalInfo = "Displays current FPS in gameplay.",
-        .page = PAGE_GRAPHICS, 
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = false,
         .var = &settingsState.showFpsCounter,
@@ -133,8 +137,8 @@ Setting settings[] = {
     {
         .id = "vsyncEnabled",
         .label = "V-Sync",
-        .additionalInfo = "Prevents screen tearing at the cost\nof some performance.\nCaps FPS at 60.",
-        .page = PAGE_GRAPHICS, 
+        .additionalInfo = "Prevents screen tearing at the cost of some performance. Caps FPS at 60.",
+        .page = SettingPage::PageGraphics,
 
         .defaultValue = true,
         .var = &settingsState.vsync,
@@ -144,7 +148,7 @@ Setting settings[] = {
         .id = "yButton",
         .label = "Y to jump",
         .additionalInfo = "Swaps your jump input to Y.",
-        .page = PAGE_INPUT, 
+        .page = SettingPage::PageInput,
 
         .defaultValue = false,
         .var = &settingsState.yJump,
@@ -154,17 +158,27 @@ Setting settings[] = {
         .id = "touchEffectEverywhere",
         .label = "Global tap effect",
         .additionalInfo = "Plays the tap effect across all menus.",
-        .page = PAGE_INPUT, 
+        .page = SettingPage::PageInput,
 
         .defaultValue = false,
         .var = &settingsState.touchEffectEverywhere,
         .key = CONFIG_INPUT_PATH "touchEffectEverywhere"
     },
     {
+        .id = "gameplayTapEffect",
+        .label = "Gameplay tap effect",
+        .additionalInfo = "Plays the tap effect in gameplay.",
+        .page = SettingPage::PageInput,
+
+        .defaultValue = true,
+        .var = &settingsState.gameplayTapEffect,
+        .key = CONFIG_INPUT_PATH "gameplayTapEffect"
+    },
+    {
         .id = "enableDebugBindings",
         .label = "Enable debug keys",
-        .additionalInfo = "Enables debug key shortcuts.\n(B + L, B + R, X)",
-        .page = PAGE_INPUT,
+        .additionalInfo = "Enables debug key shortcuts. (B + L, B + R, X)",
+        .page = SettingPage::PageInput,
 
         .defaultValue = false,
         .var = &settingsState.enableDebugBindings,
@@ -173,18 +187,18 @@ Setting settings[] = {
     {
         .id = "preciseInput",
         .label = "240Hz input (CBF)",
-        .additionalInfo = "Registers jumps on the exact 240Hz\nphysics tick they were pressed on.\nPrecision is reduced below 30fps.",
-        .page = PAGE_INPUT,
+        .additionalInfo = "Registers jumps on the exact 240Hz physics tick they were pressed on. Precision is reduced below 30fps.",
+        .page = SettingPage::PageInput,
 
         .defaultValue = false,
-        .var = &pi_enabled,
+        .var = &piEnabled,
         .key = CONFIG_INPUT_PATH "preciseInput"
     },
     {
         .id = "hitboxesEnabled",
         .label = "Show hitboxes",
-        .additionalInfo = "Shows object hitboxes while in a level.\nWARNING: AFFECTS PERFOMANCE!",
-        .page = PAGE_MISC, 
+        .additionalInfo = "Shows object hitboxes while in a level. WARNING: AFFECTS PERFOMANCE!",
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.hitboxesEnabled,
@@ -194,7 +208,7 @@ Setting settings[] = {
         .id = "hitboxTrail",
         .label = "Enable hitbox trail",
         .additionalInfo = NULL,
-        .page = PAGE_MISC, 
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.hitboxTrail,
@@ -202,9 +216,9 @@ Setting settings[] = {
     },
     {
         .id = "hitboxesOnDeath",
-        .label = "Show hitboxes\non death",
+        .label = "Show hitboxes on death",
         .additionalInfo = NULL,
-        .page = PAGE_MISC, 
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.hitboxesOnDeath,
@@ -213,8 +227,8 @@ Setting settings[] = {
     {
         .id = "doNot",
         .label = "Do not",
-        .additionalInfo = "Doesn't do anything...\nWell, nothing useful.",
-        .page = PAGE_MISC, 
+        .additionalInfo = "Doesn't do anything... Well, nothing useful.",
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.doNot,
@@ -224,19 +238,41 @@ Setting settings[] = {
         .id = "practiceMusicSync",
         .label = "Practice music sync",
         .additionalInfo = "Plays the level's music in practice mode.",
-        .page = PAGE_MISC, 
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.practiceMusicSync,
         .key = CONFIG_MISC_PATH "practiceMusicSync",
 
-        .onChanged = practiceMusicSync_setting
+        .onChanged = practiceMusicSyncSetting
+    },
+    {
+        .id = "menuMusic",
+        .label = "Menu Music",
+        .additionalInfo = "Toggles the Main Menu Music.",
+        .page = SettingPage::PageMisc,
+
+        .defaultValue = true,
+        .var = &settingsState.menuMusic,
+        .key = CONFIG_MISC_PATH "menuMusic",
+
+        .onChanged = menuMusicSetting
+    },
+    {
+        .id = "fastMenu",
+        .label = "Fast Menu",
+        .additionalInfo = "Makes transitions between menu pages faster.",
+        .page = SettingPage::PageMisc,
+
+        .defaultValue = false,
+        .var = &settingsState.fastMenu,
+        .key = CONFIG_MISC_PATH "fastMenu"
     },
     {
         .id = "skipHighObjWarning",
         .label = "Disable object alert",
-        .additionalInfo = "Disables the high object alert for\ncustom levels.",
-        .page = PAGE_MISC, 
+        .additionalInfo = "Disables the high object alert for custom levels.",
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.skipHighObjWarning,
@@ -245,8 +281,8 @@ Setting settings[] = {
     {
         .id = "skipVersionWarning",
         .label = "Disable version alert",
-        .additionalInfo = "Disables the incompatible\nGeometry Dash version alert for\ncustom levels.",
-        .page = PAGE_MISC, 
+        .additionalInfo = "Disables the incompatible Geometry Dash version alert for custom levels.",
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.skipVersionWarning,
@@ -255,8 +291,8 @@ Setting settings[] = {
     {
         .id = "skipSongWarning",
         .label = "Disable song alert",
-        .additionalInfo = "Disables the missing song alert for\ncustom levels.",
-        .page = PAGE_MISC, 
+        .additionalInfo = "Disables the missing song alert for custom levels.",
+        .page = SettingPage::PageMisc,
 
         .defaultValue = false,
         .var = &settingsState.skipSongWarning,
@@ -266,7 +302,7 @@ Setting settings[] = {
         .id = "showProgressBar",
         .label = "Show progress bar",
         .additionalInfo = NULL,
-        .page = PAGE_GAMEPLAY, 
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.showProgressBar,
@@ -276,7 +312,7 @@ Setting settings[] = {
         .id = "showProgressPercent",
         .label = "Show level percentage",
         .additionalInfo = NULL,
-        .page = PAGE_GAMEPLAY, 
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.showProgressPercent,
@@ -286,7 +322,7 @@ Setting settings[] = {
         .id = "decimalPercent",
         .label = "Accurate percentage",
         .additionalInfo = "Shows level progress with 2 decimals.",
-        .page = PAGE_GAMEPLAY, 
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.decimalPercent,
@@ -295,8 +331,8 @@ Setting settings[] = {
     {
         .id = "ultraDecimalPercent",
         .label = "Ultra percentage",
-        .additionalInfo = "But mom, I want more decimals!!!!\n(Why would you want to use this?)",
-        .page = PAGE_GAMEPLAY, 
+        .additionalInfo = "But mom, I want more decimals!!!! (Why would you want to use this?)",
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.ultraDecimalPercent,
@@ -305,8 +341,8 @@ Setting settings[] = {
     {
         .id = "goldenBest",
         .label = "Golden best",
-        .additionalInfo = "Changes the percentage counter to\nbe gold when you pass\nyour previous best.",
-        .page = PAGE_GAMEPLAY, 
+        .additionalInfo = "Changes the percentage counter to be gold when you pass your previous best.",
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.goldenBest,
@@ -316,7 +352,7 @@ Setting settings[] = {
         .id = "quickRetry",
         .label = "Quick retry",
         .additionalInfo = "Restarts in 0.5 seconds instead of 1.",
-        .page = PAGE_GAMEPLAY, 
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.quickRetry,
@@ -326,7 +362,7 @@ Setting settings[] = {
         .id = "autoCheckpoints",
         .label = "Auto checkpoints",
         .additionalInfo = NULL,
-        .page = PAGE_GAMEPLAY, 
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.autoCheckpoints,
@@ -336,17 +372,37 @@ Setting settings[] = {
         .id = "quickCheckpoints",
         .label = "Quick checkpoints",
         .additionalInfo = "Makes auto checkpoints appear quicker.",
-        .page = PAGE_GAMEPLAY, 
+        .page = SettingPage::PageGameplay,
 
         .defaultValue = false,
         .var = &settingsState.quickCheckpoints,
         .key = CONFIG_GAMEPLAY_PATH "quickCheckpoints"
     },
     {
+        .id = "hidePracticeButtons",
+        .label = "Hide Practice Buttons",
+        .additionalInfo = "Hides the checkpoint buttons shown in practice mode.",
+        .page = SettingPage::PageGameplay,
+
+        .defaultValue = false,
+        .var = &settingsState.hidePracticeButtons,
+        .key = CONFIG_GAMEPLAY_PATH "hidePracticeButtons"
+    },
+    {
+        .id = "swapGameplayScreens",
+        .label = "Switch gameplay to bottom screen",
+        .additionalInfo = NULL,
+        .page = SettingPage::PageGameplay,
+
+        .defaultValue = false,
+        .var = &settingsState.swapGameplayScreens,
+        .key = CONFIG_GAMEPLAY_PATH "swapGameplayScreens"
+    },
+    {
         .id = "defaultMiniIcon",
         .label = "Default mini icon",
-        .additionalInfo = "Uses default player icon in\nmini mode.",
-        .page = PAGE_COSMETIC, 
+        .additionalInfo = "Uses default player icon in mini mode.",
+        .page = SettingPage::PageCosmetic,
 
         .defaultValue = false,
         .var = &settingsState.defaultMiniIcon,
@@ -355,8 +411,8 @@ Setting settings[] = {
     {
         .id = "switchTrailColor",
         .label = "Switch trail color",
-        .additionalInfo = "Makes the player trail use P1\ninstead of P2.",
-        .page = PAGE_COSMETIC, 
+        .additionalInfo = "Makes the player trail use P1 instead of P2.",
+        .page = SettingPage::PageCosmetic,
 
         .defaultValue = false,
         .var = &settingsState.switchTrailColor,
@@ -364,9 +420,9 @@ Setting settings[] = {
     },
     {
         .id = "switchWaveTrailColor",
-        .label = "Switch wave\ntrail color",
-        .additionalInfo = "Makes the wave trail use P1\ninstead of P2.",
-        .page = PAGE_COSMETIC, 
+        .label = "Switch wave trail color",
+        .additionalInfo = "Makes the wave trail use P1 instead of P2.",
+        .page = SettingPage::PageCosmetic,
 
         .defaultValue = false,
         .var = &settingsState.switchWaveTrailColor,
@@ -376,7 +432,7 @@ Setting settings[] = {
         .id = "solidWaveTrail",
         .label = "Solid wave trail",
         .additionalInfo = "Disables blending for the wave trail.",
-        .page = PAGE_COSMETIC, 
+        .page = SettingPage::PageCosmetic,
 
         .defaultValue = false,
         .var = &settingsState.solidWaveTrail,
@@ -386,7 +442,7 @@ Setting settings[] = {
         .id = "noPlayerTrail",
         .label = "Disable player trail",
         .additionalInfo = NULL,
-        .page = PAGE_COSMETIC, 
+        .page = SettingPage::PageCosmetic,
 
         .defaultValue = false,
         .var = &settingsState.noPlayerTrail,
@@ -396,28 +452,42 @@ Setting settings[] = {
         .id = "noWaveTrailBehind",
         .label = "No wave trail behind",
         .additionalInfo = "Disables player trail for the wave.",
-        .page = PAGE_COSMETIC, 
+        .page = SettingPage::PageCosmetic,
 
         .defaultValue = false,
         .var = &settingsState.noWaveTrailBehind,
         .key = CONFIG_COSMETIC_PATH "noWaveTrailBehind"
     },
+    {
+        .id = "dimSecondaryScreen",
+        .label = "Dim secondary screen",
+        .additionalInfo = NULL,
+        .page = SettingPage::PageCosmetic,
+
+        .defaultValue = false,
+        .var = NULL,
+        .key = NULL,
+
+        .buttonIcon = 425,
+        .buttonSheet = 0,
+        .buttonActions = "open_menu[screen=\"dim_screen\" btm_anim=\"zoom\"]"
+    },
 };
 
-typedef struct CheckboxData {
+struct CheckboxData {
     Setting *setting;
-} CheckboxData;
+};
 
-typedef struct InfoButtonData {
+struct InfoButtonData {
     const char *text;
-} InfoButtonData;
+};
 
-UICheckBox *get_setting_checkbox_by_id(const char *id) {
+UICheckBox *getSettingCheckboxByID(const char *id) {
     if (list) {
         // Iterate through list children
-        for (UIElement *rectangle = list->base.first_child; rectangle; rectangle = rectangle->next_sibling) {
+        for (UIElement *rectangle = list->base.firstChild; rectangle; rectangle = rectangle->nextSibling) {
             // Find checkbox in the rectangle
-            UIElement *checkbox = ui_get_child_by_type(rectangle, UI_CHECKBOX);
+            UIElement *checkbox = uiGetChildByType(rectangle, UIElementType::UiCheckbox);
             if (checkbox) {
                 if (checkbox->userdata) {
                     CheckboxData *data = (CheckboxData *)checkbox->userdata;
@@ -435,56 +505,69 @@ UICheckBox *get_setting_checkbox_by_id(const char *id) {
 }
 
 // Wide and 3D both want the whole top screen, so only one of them gets it
-void turn_off_setting(const char *id, bool *var) {
+void turnOffSetting(const char *id, bool *var) {
     *var = false;
 
-    UICheckBox *checkbox = get_setting_checkbox_by_id(id);
+    UICheckBox *checkbox = getSettingCheckboxByID(id);
 
-    if (checkbox) ui_set_checkbox_checked(checkbox, false);
+    if (checkbox) uiSetCheckboxChecked(checkbox, false);
 }
 
-void wide_setting(bool checked) {
-    if (checked) turn_off_setting("stereoEnabled", &settingsState.stereoEnabled);
+void wideSetting(bool checked) {
+    if (checked) turnOffSetting("stereoEnabled", &settingsState.stereoEnabled);
 }
 
-void stereo_setting(bool checked) {
+void stereoSetting(bool checked) {
     if (!checked) return;
-    if (!_3dWarningPassed) {
-        TwoOptionPopupData *_3d_warning_data = (TwoOptionPopupData *)malloc(sizeof(TwoOptionPopupData));
-        if (!_3d_warning_data) return;
+    if (!threeDWarningPassed) {
+        TwoOptionPopupData *threeDWarningData = (TwoOptionPopupData *)malloc(sizeof(TwoOptionPopupData));
+        if (!threeDWarningData) return;
         
-        _3d_warning_data->text = strdup("3D can significantly lower performance.\nAre you sure you want to keep it on?");
-        _3d_warning_data->title = strdup("Disclaimer");
-        _3d_warning_data->proceed_text = strdup("Enable");
-        _3d_warning_data->cancel_text = strdup("Disable");
-        ui_stack_push(&_3d_warning_pop_up_def, ANIM_ZOOM, ANIM_ZOOM, PUSH_NEXT);
-        ui_stack_push_data(_3d_warning_data);
-        _3dWarningPassed = true;
+        threeDWarningData->text = strdup("3D can significantly lower performance. Are you sure you want to keep it on?");
+        threeDWarningData->title = strdup("Disclaimer");
+        threeDWarningData->proceedText = strdup("Enable");
+        threeDWarningData->cancelText = strdup("Disable");
+        uiStackPush(&threeDWarningPopUpDef, UIAnimation::AnimZoom, UIAnimation::AnimZoom, UIStackPushType::PushNext);
+        uiStackPushData(threeDWarningData);
+        threeDWarningPassed = true;
     }
 
     // No 3D on this console, so don't let the box stay ticked
-    if (!stereo_supported()) {
-        turn_off_setting("stereoEnabled", &settingsState.stereoEnabled);
+    if (!stereoSupported()) {
+        turnOffSetting("stereoEnabled", &settingsState.stereoEnabled);
         return;
     }
 
-    turn_off_setting("wideEnabled", &settingsState.wideEnabled);
+    turnOffSetting("wideEnabled", &settingsState.wideEnabled);
 }
 
-void practiceMusicSync_setting(bool checked) {
+void practiceMusicSyncSetting(bool checked) {
     // Enable song
-    if (state.practice_mode) {
-        stop_mp3();
+    if (state.practiceMode) {
+        stopMP3();
         if (checked) {
-            play_level_song(level_info.song_offset + state.player.timeElapsed);
+            playLevelSong(levelInfo.songOffset + state.player.timeElapsed);
         } else {
-            play_practice_song();
+            playPracticeSong();
         }
-        pause_playback_mp3();
+        pausePlaybackMP3();
     }
 }
 
-static void checkbox_action(UIElement *e, const UIPropertyList* args) {
+void menuMusicSetting(bool checked) {
+    if (gameState != static_cast<int>(GameState::StateMenu)) return;
+
+    if (!checked) {
+        if (playingMenuLoop) {
+            stopMP3();
+            playingMenuLoop = false;
+        }
+    } else if (!playingMenuLoop) {
+        playMenuSong();
+    }
+}
+
+static void checkboxAction(UIElement *e, const UIPropertyList* args) {
     CheckboxData *data = (CheckboxData *)e->userdata;
     bool checked = ((UICheckBox *)e)->checked;
     if (data) {
@@ -493,17 +576,17 @@ static void checkbox_action(UIElement *e, const UIPropertyList* args) {
     }
 }
 
-static void set_button_style(UIElement *e) {
+static void setButtonStyle(UIElement *e) {
     UIWindowButton *button = (UIWindowButton *) e;
-    int page = ui_prop_int(&e->custom_properties, "page", 0);
-    ui_window_button_set_style(button, (page == current_page ? 10 : 5));
+    int page = uiPropInt(&e->customProperties, "page", 0);
+    uiWindowButtonSetStyle(button, (page == currentPage ? 10 : 5));
 }
 
-void action_open_info(UIElement *e, const UIPropertyList *args){
-    InfoButtonData *e_data = (InfoButtonData *)e->userdata;
-    if(!e_data) return;
+void actionOpenInfo(UIElement *e, const UIPropertyList *args){
+    InfoButtonData *eData = (InfoButtonData *)e->userdata;
+    if(!eData) return;
 
-    const char *text = e_data->text;
+    const char *text = eData->text;
     if(!text) return;
     
     InfoCardData *data = (InfoCardData *)malloc(sizeof(InfoCardData));
@@ -513,87 +596,101 @@ void action_open_info(UIElement *e, const UIPropertyList *args){
     data->text = text;
     data->copied = false;
 
-    ui_stack_push_data(data);
+    uiStackPushData(data);
 }
 
-void action_category(UIElement *e, const UIPropertyList *args) {
-    current_page = ui_prop_int(&e->custom_properties, "page", 0);
-    request_list_reload = true;
+void actionCategory(UIElement *e, const UIPropertyList *args) {
+    currentPage = uiPropInt(&e->customProperties, "page", 0);
+    requestListReload = true;
 }
 
-static UIActionDef settings_actions[] = {
-    { "open_info", action_open_info },
-    { "category", action_category}
+static UIActionDef settingsActions[] = {
+    { "open_info", actionOpenInfo },
+    { "category", actionCategory}
 };
 
-void create_setting(Setting *setting, int id, UIScreen *s) {
+void createSetting(Setting *setting, int id, UIScreen *s) {
     if (list) {
-        float list_width = list->base.w * 0.5f;
+        float listWidth = list->base.w * 0.5f;
 
-        UIElement *card = (UIElement *) ui_create_rectangle(s);
+        UIElement *card = (UIElement *) uiCreateRectangle(s);
 
         if (card) {
-            ui_rectangle_set_color((UIRectangle *) card, (id & 1 ? C2D_Color32(194,114,62,255) :  C2D_Color32(161,88,48,255)));
-            ui_element_set_size(card, 0, 28);
+            uiRectangleSetColor((UIRectangle *) card, (id & 1 ? C2D_Color32(194,114,62,255) :  C2D_Color32(161,88,48,255)));
+            uiElementSetSize(card, 0, 28);
 
-            UICheckBox *checkbox = ui_create_checkbox(s);
-            if (checkbox) {
-                // Store in the user data
-                CheckboxData *data = (CheckboxData *)malloc(sizeof(*data));
-                data->setting = setting;
+            if (setting->buttonActions) {
+                UIButton *setButton = uiCreateButton(s);
+                if (setButton) {
+                    uiButtonSetImage(setButton, setting->buttonIcon, setting->buttonSheet);
+                    uiElementSetPosition((UIElement *) setButton, -listWidth + 13, 0);
+                    uiElementSetScale((UIElement *) setButton, (32.f * 0.6f) / setButton->base.w);
 
-                ui_element_set_userdata((UIElement *) checkbox, data);
+                    UIElement *setElement = (UIElement *) setButton;
+                    setElement->actions = parseActions(setting->buttonActions, settingsActions, ARRAY_LEN(settingsActions), &setElement->actionCount);
 
-                ui_element_set_position((UIElement *) checkbox, -list_width + 13, 0);
-                ui_element_set_scale((UIElement *) checkbox, 0.6f);
-                ui_element_set_action((UIElement *) checkbox, checkbox_action);
+                    uiElementAddChild(card, (UIElement *) setButton);
+                }
+            } else {
+                UICheckBox *checkbox = uiCreateCheckbox(s);
+                if (checkbox) {
+                    // Store in the user data
+                    CheckboxData *data = (CheckboxData *)malloc(sizeof(*data));
+                    data->setting = setting;
 
-                ui_set_checkbox_checked(checkbox, *setting->var);
-                ui_element_add_child(card, (UIElement *) checkbox);
+                    uiElementSetUserdata((UIElement *) checkbox, data);
+
+                    uiElementSetPosition((UIElement *) checkbox, -listWidth + 13, 0);
+                    uiElementSetScale((UIElement *) checkbox, 0.6f);
+                    uiElementSetAction((UIElement *) checkbox, checkboxAction);
+
+                    uiSetCheckboxChecked(checkbox, *setting->var);
+                    uiElementAddChild(card, (UIElement *) checkbox);
+                }
             }
 
-            UILabel *name = ui_create_label(s);
+            UILabel *name = uiCreateLabel(s);
             if (name) {
                 name->base.w = list->base.w - 60;
-                ui_label_set_text(name, setting->label);
-                ui_element_set_position((UIElement *) name, -list_width + 28, 0);
-                ui_element_set_scale((UIElement *) name, 0.38f);
+                uiLabelSetText(name, setting->label);
+                uiElementSetPosition((UIElement *) name, -listWidth + 28, 0);
+                uiElementSetScale((UIElement *) name, 0.38f);
 
-                ui_element_add_child(card, (UIElement *) name);
+                uiElementAddChild(card, (UIElement *) name);
             }
 
             if (setting->additionalInfo) {
-                UIButton *info = ui_create_button(s);
+                UIButton *info = uiCreateButton(s);
                 if (info) {
                     // Store the text pointer in the user data
                     InfoButtonData *data = (InfoButtonData *)malloc(sizeof(*data));
                     data->text = setting->additionalInfo;
-                    ui_element_set_userdata((UIElement *) info, data);
+                    uiElementSetUserdata((UIElement *) info, data);
 
-                    ui_element_set_position((UIElement *) info, list_width -+ 13, 0);
-                    ui_element_set_scale((UIElement *) info, 0.7f);
-                    info->base.actions = parse_actions(
+                    uiElementSetPosition((UIElement *) info, listWidth -+ 13, 0);
+                    uiElementSetScale((UIElement *) info, 0.7f);
+                    info->base.actions = parseActions(
                         "open_menu[screen=\"info_card\" btm_anim=\"zoom\"],open_info", 
-                        settings_actions, 
-                        ARRAY_LEN(settings_actions), 
-                        &info->base.action_count
+                        settingsActions, 
+                        ARRAY_LEN(settingsActions), 
+                        &info->base.actionCount
                     );
 
-                    ui_button_set_image(info, 90, 0);
+                    uiButtonSetImage(info, 90, 0);
 
-                    ui_element_add_child(card, (UIElement *) info);
+                    uiElementAddChild(card, (UIElement *) info);
                 }
             }
 
-            ui_list_add(list, card);
+            uiListAdd(list, card);
         }
     }
 }
 
-void load_category(SettingPage page, UIScreen *s) {
-    ui_list_reset(list);
-    ui_label_set_text(category_name, category_names[page]);
-    ui_run_func_on_tag(s, "category", set_button_style);
+void loadCategory(SettingPage page, UIScreen *s) {
+    uiListReset(list);
+    uiLabelSetText(categoryName, categoryNames[static_cast<int>(page)]);
+    uiRunFuncOnTag(s, "category", setButtonStyle);
 
     int count = 0;
     for (size_t i = 0; i < ARRAY_LEN(settings); i++) {
@@ -605,41 +702,43 @@ void load_category(SettingPage page, UIScreen *s) {
         }
 
         if (setting->page == page) {
-            create_setting(setting, count, s);
+            createSetting(setting, count, s);
             count++;
         }
     }
 }
 
-static void settings_init(UIScreen *s) {
-    list = (UIList *) ui_get_element_by_tag(s, "list");
-    category_name = (UILabel *) ui_get_element_by_tag(s, "listlabel");
-    current_page = 0;
-    load_category((SettingPage)current_page, s);
+static void settingsInit(UIScreen *s) {
+    list = (UIList *) uiGetElementByTag(s, "list");
+    categoryName = (UILabel *) uiGetElementByTag(s, "listlabel");
+    currentPage = 0;
+    loadCategory((SettingPage)currentPage, s);
 }
 
-static void settings_update(UIScreen *s, UIInput *i) {
-    if (request_list_reload) {
-        load_category((SettingPage)current_page, s);
-        request_list_reload = false;
+static void settingsUpdate(UIScreen *s, UIInput *i) {
+    if (requestListReload) {
+        loadCategory((SettingPage)currentPage, s);
+        requestListReload = false;
     }
 }
 
-static void settings_exit(UIScreen *s) {
-    cfg_save();
+static void settingsExit(UIScreen *s) {
+    cfgSave();
 }
 
 
-extern const UIScreenDefPair settings_def = {
+extern const UIScreenDefPair settingsDef = {
     .name = "settings",
     .btm = {
         .path = "romfs:/menus/settings_hub/settings.txt",
-        .init = settings_init,
-        .update = settings_update,
-        .exit = settings_exit,
-        .action_list = {
-            .actions = settings_actions,
-            .action_count = ARRAY_LEN(settings_actions)
+        .init = settingsInit,
+        .update = settingsUpdate,
+        .exit = settingsExit,
+        .actionList = {
+            .actions = settingsActions,
+            .actionCount = ARRAY_LEN(settingsActions)
         }
     }
 };
+
+}

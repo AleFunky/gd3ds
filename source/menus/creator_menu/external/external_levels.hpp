@@ -1,4 +1,7 @@
 #pragma once
 #include "menus/core/ui_stack.hpp"
 
-extern const UIScreenDefPair external_def;
+namespace gd3ds
+{
+extern const UIScreenDefPair externalDef;
+}

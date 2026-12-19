@@ -21,193 +21,210 @@
 #define SCREEN_HEIGHT_AREA (320.f)
 #define SCREEN_WIDTH_AREA ((SCREEN_HEIGHT_AREA / SCREEN_HEIGHT) * SCREEN_WIDTH)
 #define SCREEN_WIDTH_AREA_BOT ((SCREEN_HEIGHT_AREA / SCREEN_HEIGHT) * SCREEN_BOT_WIDTH)
+#define SCREEN_WIDTH_AREA_GAMEPLAY(swapScreens) ((swapScreens) ? SCREEN_WIDTH_AREA_BOT : SCREEN_WIDTH_AREA)
+#define GAMEPLAY_SCREEN_WIDTH_AREA SCREEN_WIDTH_AREA_GAMEPLAY(settingsState.swapGameplayScreens && !inLevelComplete)
 
 #define SCALE (SCREEN_HEIGHT / SCREEN_HEIGHT_AREA)
 
 
-extern int current_pulserod_ball_image;
+namespace gd3ds
+{
 
-typedef enum {
-    FADE_STATUS_NONE,
-    FADE_STATUS_OUT,
-    FADE_STATUS_IN
-} FadeStatus;
+extern int currentPulserodBallImage;
 
-typedef struct {
+enum class FadeStatus {
+    FadeStatusNone,
+    FadeStatusOut,
+    FadeStatusIn
+};
+
+struct QuadParams {
     C2Di_Quad quadr;
     float tcTopLeft[2], tcTopRight[2], tcBotLeft[2], tcBotRight[2];
-} QuadParams;
+};
 
-typedef struct {
+struct SpriteObject {
     C2D_Sprite spr;
     u32 tint;
     QuadParams params;
     float opacity;
     float rotation;
     int obj;
-    short col_channel;
-    unsigned char col_type;
+    short colChannel;
+    unsigned char colType;
     signed char zlayer;
     unsigned char layer;
     bool blending;
     bool hidden;
-} SpriteObject;
-
-typedef struct {
-    SpriteObject *obj;
-    uint32_t key;
-} SortItem;
-
-enum FadingEffects {
-    FADE_NONE,
-    FADE_SIMPLE,
-    FADE_UP,
-    FADE_DOWN,
-    FADE_RIGHT,
-    FADE_LEFT,
-    FADE_SCALE_IN,
-    FADE_SCALE_OUT,
-    FADE_INWARDS,
-    FADE_OUTWARDS,
-    FADE_CIRCLE_LEFT,
-    FADE_CIRCLE_RIGHT,
-    FADE_UP_SLOW_LEFT,
-    FADE_DOWN_SLOW_LEFT,
-    FADE_UP_SLOW_RIGHT,
-    FADE_DOWN_SLOW_RIGHT,
-    FADE_UP_STATIONARY,
-    FADE_DOWN_STATIONARY,
-    FADE_COUNT
 };
 
-typedef struct {
-    C2D_Sprite parent_template;
-    C2D_Sprite glow_template;
-    int child_count;
-    C2D_Sprite *child_templates;
-} SpriteTemplate;
+struct SortItem {
+    SpriteObject *obj;
+    uint32_t key;
+};
 
-void cache_all_sprites();
-void free_cached_sprites();
-void get_fade_vars(int obj, float x, float *fade_x, float *fade_y, float *fade_scale);
-float obj_edge_fade(float x, int right_edge);
-float get_special_fading_vars(int obj, float fade_val);
+enum class FadingEffects {
+    FadeNone,
+    FadeSimple,
+    FadeUp,
+    FadeDown,
+    FadeRight,
+    FadeLeft,
+    FadeScaleIn,
+    FadeScaleOut,
+    FadeInwards,
+    FadeOutwards,
+    FadeCircleLeft,
+    FadeCircleRight,
+    FadeUpSlowLeft,
+    FadeDownSlowLeft,
+    FadeUpSlowRight,
+    FadeDownSlowRight,
+    FadeUpStationary,
+    FadeDownStationary,
+    FadeCount
+};
 
-extern bool p1_trail;
-extern float p1_trail_timer;
-extern int current_fading_effect;
+struct SpriteTemplate {
+    C2D_Sprite parentTemplate;
+    C2D_Sprite glowTemplate;
+    int childCount;
+    C2D_Sprite *childTemplates;
+};
+
+void cacheAllSprites();
+void freeCachedSprites();
+void getFadeVars(int obj, float x, float *fadeX, float *fadeY, float *fadeScale);
+float objEdgeFade(float x, int rightEdge);
+float getSpecialFadingVars(int obj, float fadeVal);
+
+extern bool p1Trail;
+extern float p1TrailTimer;
+extern int currentFadingEffect;
 
 extern C2D_SpriteSheet spriteSheet;
 extern C2D_SpriteSheet spriteSheet2;
 extern C2D_SpriteSheet spriteSheet3;
+extern C2D_SpriteSheet spriteSheet4;
 extern C2D_SpriteSheet animatedSheet;
+extern C2D_SpriteSheet playerEffectsSheet;
 extern C2D_SpriteSheet glowSheet;
 extern C2D_SpriteSheet bgSheet;
-extern int loaded_bg_sheet;
+extern int loadedBgSheet;
 extern C2D_SpriteSheet groundSheet;
-extern C2D_SpriteSheet cube0Sheet;
-extern C2D_SpriteSheet cube1Sheet;
-extern C2D_SpriteSheet shipSheet;
-extern C2D_SpriteSheet ballSheet;
-extern C2D_SpriteSheet ufoSheet;
-extern C2D_SpriteSheet waveSheet;
-extern C2D_SpriteSheet robotSheet;
 extern C2D_SpriteSheet trailSheet;
 extern C2D_SpriteSheet particleSheet;
+extern C2D_SpriteSheet miscFXSheet;
 
-extern SpriteTemplate sprite_templates[GAME_OBJECT_COUNT];
+#define PLAYER_EFFECTS_FIRE_START 0
+#define PLAYER_EFFECTS_BOOM_START 12
+#define PLAYER_EFFECTS_OUTLINE_START 21
+#define PLAYER_EFFECTS_SPIDER_START 33
+#define PLAYER_EFFECTS_FIRE_BOOST 41
+
+extern SpriteTemplate spriteTemplates[GAME_OBJECT_COUNT];
 
 extern const Color white;
 
-inline float normalize_angle(float a)
+inline float normalizeAngle(float a)
 {
     while (a < 0.0f)   a += 360.0f;
     while (a >= 360.0f) a -= 360.0f;
     return a;
 }
 
-int compare_ids(const void *a, const void *b);
+int compareIds(const void *a, const void *b);
 
-void create_objects();
-void change_blending(bool blending);
-Color get_white_if_black(Color color);
-Color get_p1_if_black(Color color);
-Color get_p2_if_black(Color color);
-void draw_objects();
-void draw_attempt_text();
-void draw_end_wall(float delta);
-void draw_background(float x, float y);
-void draw_ground(float cam_x, float cam_y, float y, bool is_ceiling, int screen_width);
-void update_player_colors();
-void set_player_colors(Color p1, Color p2, Color glow);
+void createObjects();
+void changeBlending(bool blending);
+Color getWhiteIfBlack(Color color);
+Color getP1IfBlack(Color color);
+Color getP2IfBlack(Color color);
+void drawObjects();
+void drawAttemptText();
+void drawEndWall(float delta);
+void drawBackground(float x, float y);
+void drawGround(float camX, float camY, float y, bool isCeiling, int screenWidth);
+void updatePlayerColors();
+void setPlayerColors(Color p1, Color p2, Color glow);
 
-typedef struct {
-    int robot_anim_id;
-    int robot_anim_frame;
-    float robot_anim_timer;
-    int robot_blend_from_anim_id;
-    int robot_blend_from_frame;
-    float robot_blend_from_timer;
-    float robot_blend_fraction;
-} IconParameters;
+struct IconParameters {
+    int animID;
+    int animFrame;
+    float animTimer;
+    int blendFromAnimID;
+    int blendFromFrame;
+    float blendFromTimer;
+    float blendFraction;
+    float robotFireScale;
+};
 
-void spawn_icon_at(
+void spawnIconAt(
     int gamemode,
     int id,
     bool glow,
     float x,
     float y,
     float deg,
-    unsigned char flip_x,
-    unsigned char flip_y,
+    unsigned char flipX,
+    unsigned char flipY,
     float scale,
-    u32 p1_color,
-    u32 p2_color,
-    u32 glow_color,
+    u32 p1Color,
+    u32 p2Color,
+    u32 glowColor,
     IconParameters params
 );
-void spawn_p1_layer_at(
+void spawnP1LayerAt(
     int gamemode,
     int id,
     float x,
     float y,
     float deg,
-    unsigned char flip_x,
-    unsigned char flip_y,
+    unsigned char flipX,
+    unsigned char flipY,
     float scale,
-    u32 p1_color,
+    u32 p1Color,
     IconParameters params
 );
 
-void spawn_glow_layer_at(
+void spawnGlowLayerAt(
     int gamemode,
     int id,
     float x,
     float y,
     float deg,
-    unsigned char flip_x,
-    unsigned char flip_y,
+    unsigned char flipX,
+    unsigned char flipY,
     float scale,
-    u32 glow_color,
+    u32 glowColor,
     IconParameters params
 );
 
-Color get_color_abgr8(u32 color);
+Color getColorAbgr8(u32 color);
 
-const SlotFrames* find_slot_frames(const GameObject* obj, int slot);
-size_t get_child_group(const GameObject* obj, size_t child_index);
-const Animation* get_animation_for_object(int id);
+const SlotFrames* findSlotFrames(const GameObject* obj, int slot);
+size_t getChildGroup(const GameObject* obj, size_t childIndex);
+const Animation* getAnimationForObject(int id);
 
-void handle_mirror_transition();
+void handleMirrorTransition();
 
-void draw_player_effects();
-void draw_post_player_effects();
-void draw_player_graphics();
-int get_coin_texture(int tex, int ticks);
-C2D_SpriteSheet get_sprite_sheet_ex(int index, int *rel_index);
+void drawPlayerEffects();
+void drawPostPlayerEffects();
+void drawPlayerGraphics();
 
-void update_touch_effect(float delta);
-void draw_touch_effect();
+void addDashBoom(float x, float y, float rotation);
+void addGravityDashBoom(float x, float y, float rotation);
+void addSpiderDashEffect(float x, float fromY, float toY, bool upsideDown, Color color);
+void updateSpiderDashEffect(float delta);
+void updateDashBooms(float delta);
+void drawDashBooms(void);
+int getCoinTexture(int tex, int ticks);
+C2D_SpriteSheet getSpriteSheetEx(int index, int *relIndex);
 
-void update_bottom_particles(float delta);
-void draw_bottom_particles();
+void updateTouchEffect(float delta);
+void drawTouchEffect();
+
+void updateBottomParticles(float delta);
+void drawBottomParticles();
+
+}

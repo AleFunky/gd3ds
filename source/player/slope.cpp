@@ -15,61 +15,65 @@
 #include "math_helpers.hpp"
 #include "main.hpp"
 
-const float falls[SPEED_COUNT] = {
+namespace gd3ds
+{
+
+const float falls[static_cast<int>(PlayerSpeeds::SpeedCount)] = {
     226.044054,
     280.422108,
     348.678108,
-    421.200108
+    421.200108,
+    518.400173
 };
 
 #define SLOPE_EPSILON 0.01f
 
 // Count how many slopes is the player touching, in the case the player has an slope, it checks only the slopes with the same orientation
-int get_player_touching_slopes(Player *player) {
+int getPlayerTouchingSlopes(Player *player) {
     int sx = (int)(player->x / SECTION_SIZE);
     int sy = (int)(player->y / SECTION_SIZE);
 
     int count = 0;
-    int slope = player->slope_data.slope_id;
+    int slope = player->slopeData.slopeID;
     
     // Count slopes
     for (int dx = -1; dx <= 1; dx++) {
         for (int dy = -1; dy <= 1; dy++) {
-            Section *sec = get_section(sx + dx, sy + dy);
-            for (int i = 0; i < sec->object_count; i++) {
+            Section *sec = getSection(sx + dx, sy + dy);
+            for (int i = 0; i < sec->objectCount; i++) {
                 int obj = sec->objects[i];
 
                 // Skip invalid objects
-                if (!is_valid_object(objects.id[obj])) continue;
+                if (!isValidObject(objects.id[obj])) continue;
 
-                const ObjectHitbox *hitbox = game_objects[objects.id[obj]].hitbox;
+                const ObjectHitbox *hitbox = gameObjects[objects.id[obj]].hitbox;
 
                 if (!hitbox) continue;
 
-                if (hitbox->collision_type == HITBOX_SOLID && hitbox->type == COLLISION_SLOPE) {
+                if (hitbox->collisionType == static_cast<int>(HitboxType::HitboxSolid) && hitbox->type == static_cast<int>(CollisionShape::CollisionSlope)) {
                     // If touching do stuff
                     bool colliding = intersect(
                         player->x, player->y, player->width + 1, player->height + 1, 0, 
                         objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
                     );
                     
-                    if (colliding && slope_touching(obj, player)) {
+                    if (colliding && slopeTouching(obj, player)) {
                         if (slope >= 0) {
                             // Check if this would be the next slope if the next slope is higher than the current one
                             float diff = objects.y[obj] - objects.y[slope];
                             int orient = objects.orientation[slope];
 
-                            bool would_be_next;
+                            bool wouldBeNext;
 
-                            if (orient == ORIENT_NORMAL_UP || orient == ORIENT_UD_DOWN) {
-                                would_be_next = diff > 0;
+                            if (orient == static_cast<int>(SlopeOrientations::OrientNormalUp) || orient == static_cast<int>(SlopeOrientations::OrientUdDown)) {
+                                wouldBeNext = diff > 0;
                             } else {
-                                would_be_next = diff < 0;
+                                wouldBeNext = diff < 0;
                             }
                         
-                            if ((orient == grav_slope_orient(obj, player) && 
-                                slope_angle(slope, player) == slope_angle(obj, player) &&
-                                would_be_next) ||
+                            if ((orient == gravSlopeOrient(obj, player) && 
+                                slopeAngle(slope, player) == slopeAngle(obj, player) &&
+                                wouldBeNext) ||
                                 slope == obj
                             ) {
                                 count++;
@@ -86,155 +90,159 @@ int get_player_touching_slopes(Player *player) {
     return count;
 }
 
-void clear_slope_data(Player *player) {
-    player->slope_data.slope_id = -1;
-    player->slope_data.elapsed = 0;
-    player->slope_data.snapDown = false;
+void clearSlopeData(Player *player) {
+    player->slopeData.slopeID = -1;
+    player->slopeData.elapsed = 0;
+    player->slopeData.snapDown = false;
 }
 
-void clear_coyote_slope_data(Player *player) {
-    player->coyote_slope.slope_id = -1;
-    player->coyote_slope.elapsed = -1;
-    player->coyote_slope.snapDown = -1;
-    player->slope_slide_coyote_time = 0;
+void clearCoyoteSlopeData(Player *player) {
+    player->coyoteSlope.slopeID = -1;
+    player->coyoteSlope.elapsed = -1;
+    player->coyoteSlope.snapDown = -1;
+    player->slopeSlideCoyoteTime = 0;
 }
 
-int grav_slope_orient(int obj, Player *player) {
+int gravSlopeOrient(int obj, Player *player) {
     int orient = objects.orientation[obj];
 
-    if (player->upside_down) {
+    if (player->upsideDown) {
         // Flip vertically slope orientation
-        if (orient == ORIENT_UD_UP)
-			orient = ORIENT_NORMAL_UP;
-		else if (orient == ORIENT_UD_DOWN)
-			orient = ORIENT_NORMAL_DOWN;
-		else if (orient == ORIENT_NORMAL_UP)
-			orient = ORIENT_UD_UP;
-		else if (orient == ORIENT_NORMAL_DOWN)
-			orient = ORIENT_UD_DOWN;
+        if (orient == static_cast<int>(SlopeOrientations::OrientUdUp))
+			orient = static_cast<int>(SlopeOrientations::OrientNormalUp);
+		else if (orient == static_cast<int>(SlopeOrientations::OrientUdDown))
+			orient = static_cast<int>(SlopeOrientations::OrientNormalDown);
+		else if (orient == static_cast<int>(SlopeOrientations::OrientNormalUp))
+			orient = static_cast<int>(SlopeOrientations::OrientUdUp);
+		else if (orient == static_cast<int>(SlopeOrientations::OrientNormalDown))
+			orient = static_cast<int>(SlopeOrientations::OrientUdDown);
     }
     return orient;
 }
 
-bool is_spike_slope(int obj) {
+bool isSpikeSlope(int obj) {
     switch (objects.id[obj]) {
         case 363:
         case 364:
         case 366:
         case 367:
+        case 1717:
+        case 1718:
+        case 1723:
+        case 1724:
             return true;
     }
     return false;
 }
 
-float slope_angle(int obj, Player *player) {
+float slopeAngle(int obj, Player *player) {
     float angle = atanf((float) objects.height[obj] / objects.width[obj]);
-    int orient = grav_slope_orient(obj, player);
-    if (orient == ORIENT_NORMAL_DOWN || orient == ORIENT_UD_DOWN) {
+    int orient = gravSlopeOrient(obj, player);
+    if (orient == static_cast<int>(SlopeOrientations::OrientNormalDown) || orient == static_cast<int>(SlopeOrientations::OrientUdDown)) {
         angle = -angle;
     }
 
     return angle;
 }
 
-float get_slope_angle(int obj) {
+float getSlopeAngle(int obj) {
     float angle = atanf((float) objects.height[obj] / objects.width[obj]);
     return angle;
 }
 
-float slope_snap_angle(int obj, Player *player) {
-    float angle = slope_angle(obj, player);
+float slopeSnapAngle(int obj, Player *player) {
+    float angle = slopeAngle(obj, player);
     int orient = objects.orientation[obj];
 
-    if (orient == ORIENT_NORMAL_UP) angle = -fabsf(angle);
-    if (orient == ORIENT_NORMAL_DOWN) angle = fabsf(angle);
+    if (orient == static_cast<int>(SlopeOrientations::OrientNormalUp)) angle = -fabsf(angle);
+    if (orient == static_cast<int>(SlopeOrientations::OrientNormalDown)) angle = fabsf(angle);
 
     return angle;
 }
 
-float expected_slope_y(int obj, Player *player) {
-    int flipping = grav_slope_orient(obj, player) >= ORIENT_UD_DOWN;
-    int mult = (player->upside_down ^ flipping) ? -1 : 1;
+float expectedSlopeY(int obj, Player *player) {
+    int flipping = gravSlopeOrient(obj, player) >= static_cast<int>(SlopeOrientations::OrientUdDown);
+    int mult = (player->upsideDown ^ flipping) ? -1 : 1;
     
-    float angle = slope_angle(obj, player);
+    float angle = slopeAngle(obj, player);
     float ydist = mult * (player->height / 2) / cosf(angle);
-    float pos_relative = ((float) objects.height[obj] / objects.width[obj]) * (player->x - obj_getLeft(obj));
+    float posRelative = ((float) objects.height[obj] / objects.width[obj]) * (player->x - objGetLeft(obj));
 
     float y;
     // Get correct slope y depending on combination of player gravity and slope orientation
-    if ((angle > 0) ^ player->upside_down ^ flipping) {
-        y = obj_getBottom(obj) + MIN(pos_relative + ydist, objects.height[obj] + player->height / 2);
+    if ((angle > 0) ^ player->upsideDown ^ flipping) {
+        y = objGetBottom(obj) + MIN(posRelative + ydist, objects.height[obj] + player->height / 2);
     } else {
-        y = obj_getTop(obj) - MIN(pos_relative - ydist, objects.height[obj] + player->height / 2);
+        y = objGetTop(obj) - MIN(posRelative - ydist, objects.height[obj] + player->height / 2);
     }
 
     // Spike slope has bigger hitbox
-    if (is_spike_slope(obj)) {
-        y += (objects.orientation[obj] >= ORIENT_UD_DOWN ? -4 : 4);
+    if (isSpikeSlope(obj)) {
+        y += (objects.orientation[obj] >= static_cast<int>(SlopeOrientations::OrientUdDown) ? -4 : 4);
     }
 
     return y;
 
 }
 
-void slope_snap_y(int obj, Player *player) {
-    int orientation = grav_slope_orient(obj, player);
+void slopeSnapY(int obj, Player *player) {
+    int orientation = gravSlopeOrient(obj, player);
 
     switch (orientation) {
-        case ORIENT_NORMAL_UP: // Normal - up
-            if (player->upside_down) {
-                player->y = MAX(obj_getBottom(obj) - player->height / 2, expected_slope_y(obj, player));
+        case static_cast<int>(SlopeOrientations::OrientNormalUp): // Normal - up
+            if (player->upsideDown) {
+                player->y = MAX(objGetBottom(obj) - player->height / 2, expectedSlopeY(obj, player));
             } else {
-                player->y = MIN(obj_getTop(obj) + player->height / 2, expected_slope_y(obj, player));
+                player->y = MIN(objGetTop(obj) + player->height / 2, expectedSlopeY(obj, player));
             }
 
-            player->time_since_ground = 0;
-            player->on_ground = true;
+            player->timeSinceGround = 0;
+            player->onGround = true;
             
-            if (player->vel_y < 0) {
-                player->vel_y = 0;
+            if (player->velY < 0) {
+                player->velY = 0;
             }
             break;
-        case ORIENT_NORMAL_DOWN: // Normal - down
-            if (player->upside_down) {
-                player->y = MIN(expected_slope_y(obj, player), obj_getTop(obj) + player->height / 2);
+        case static_cast<int>(SlopeOrientations::OrientNormalDown): // Normal - down
+            if (player->upsideDown) {
+                player->y = MIN(expectedSlopeY(obj, player), objGetTop(obj) + player->height / 2);
             } else {
-                player->y = MAX(expected_slope_y(obj, player), obj_getBottom(obj) - player->height / 2);
+                player->y = MAX(expectedSlopeY(obj, player), objGetBottom(obj) - player->height / 2);
             }
             
-            player->time_since_ground = 0;
-            player->on_ground = true;
+            player->timeSinceGround = 0;
+            player->onGround = true;
             
-            if (player->vel_y < 0) {
-                player->vel_y = 0;
+            if (player->velY < 0) {
+                player->velY = 0;
             }
             break;
-        case ORIENT_UD_DOWN: // Upside down - down
-            if (player->upside_down) {
-                player->y = MAX(expected_slope_y(obj, player), obj_getBottom(obj) - player->height / 2);
+        case static_cast<int>(SlopeOrientations::OrientUdDown): // Upside down - down
+            if (player->upsideDown) {
+                player->y = MAX(expectedSlopeY(obj, player), objGetBottom(obj) - player->height / 2);
             } else {
-                player->y = MIN(expected_slope_y(obj, player), obj_getTop(obj) + player->height / 2);
+                player->y = MIN(expectedSlopeY(obj, player), objGetTop(obj) + player->height / 2);
             }
             
-            player->time_since_ground = 0;
-            player->on_ceiling = true;
+            player->timeSinceGround = 0;
+            player->onCeiling = true;
 
-            if (player->vel_y > 0) {
-                player->vel_y = 0;
+            if (player->velY > 0) {
+                player->velY = 0;
             }
             break;
-        case ORIENT_UD_UP: // Upside down - up
-            if (player->upside_down) {
-                player->y = MIN(obj_getTop(obj) + player->height / 2, expected_slope_y(obj, player));
+        case static_cast<int>(SlopeOrientations::OrientUdUp): // Upside down - up
+            if (player->upsideDown) {
+                player->y = MIN(objGetTop(obj) + player->height / 2, expectedSlopeY(obj, player));
             } else {
-                player->y = MAX(obj_getBottom(obj) - player->height / 2, expected_slope_y(obj, player));
+                player->y = MAX(objGetBottom(obj) - player->height / 2, expectedSlopeY(obj, player));
             }
 
-            player->time_since_ground = 0;
-            player->on_ceiling = true;
+            player->timeSinceGround = 0;
+            player->onCeiling = true;
             
-            if (player->vel_y > 0) {
-                player->vel_y = 0;
+            if (player->velY > 0) {
+                player->velY = 0;
             }
             break;
     }
@@ -242,185 +250,183 @@ void slope_snap_y(int obj, Player *player) {
 
 #define SHIP_UFO_EXITING_VEL (508.248f / 4)
 
-void slope_calc(int obj, Player *player) {
-    int orientation = grav_slope_orient(obj, player);
-    if (orientation == ORIENT_NORMAL_UP) { // Normal - up
+static float slopeLaunchVelocity(int obj, Player *player) {
+    float vel = 0.9f * MIN(1.12f / slopeAngle(obj, player), 1.54f) * (objects.height[obj] * playerSpeeds[state.speed] / objects.width[obj]);
+    float time = clampf(10 * (player->timeElapsed - player->slopeData.elapsed), 0.4f, 1.0f);
+
+    if (player->gamemode == static_cast<int>(IconGamemode::GamemodeBall)) vel *= 0.75f;
+    if (player->gamemode == static_cast<int>(IconGamemode::GamemodeShip)) vel *= 0.75f;
+    if (player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo)) vel *= 0.7499f;
+
+    return vel * time;
+}
+
+void slopeCalc(int obj, Player *player) {
+    int orientation = gravSlopeOrient(obj, player);
+    if (orientation == static_cast<int>(SlopeOrientations::OrientNormalUp)) { // Normal - up
         // Make the player start with higher velocity 
-        if ((player->gamemode == GAMEMODE_UFO || player->gamemode == GAMEMODE_SHIP) && player->vel_y < SHIP_UFO_EXITING_VEL && curr_input.holdJump) {
-            player->vel_y = SHIP_UFO_EXITING_VEL; // 2 in gd
+        if ((player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo) || player->gamemode == static_cast<int>(IconGamemode::GamemodeShip)) && player->velY < SHIP_UFO_EXITING_VEL && currInput.holdJump) {
+            player->velY = SHIP_UFO_EXITING_VEL; // 2 in gd
         }
         
         // Handle leaving slope
-        if (!slope_touching(obj, player)) {
-            push_player_action(clear_slope_data);
+        if (!slopeTouching(obj, player)) {
+            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeShip) || player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo)) {
+                float launch = slopeLaunchVelocity(obj, player);
+                if (player->velY < launch) player->newVelY = launch;
+            }
+
+            pushPlayerAction(clearSlopeData);
             return;
         }
 
         // On slope
-        if (gravBottom(player) != obj_gravTop(player, obj))
-            slope_snap_y(obj, player);
-
-        //output_log("Tick %d - NRM player %.2f, obj %.2f slopes %d\n", player->frame, gravBottom(player), obj_gravTop(player, obj), get_player_touching_slopes(player));
+        if (gravBottom(player) != objGravTop(player, obj))
+            slopeSnapY(obj, player);
 
         // Sliding off slope
-        if (gravBottom(player) >= obj_gravTop(player, obj) - SLOPE_EPSILON && get_player_touching_slopes(player) < 2) {
-            float vel = 0.9f * MIN(1.12f / slope_angle(obj, player), 1.54f) * (objects.height[obj] * player_speeds[state.speed] / objects.width[obj]);
-            float time = clampf(10 * (player->timeElapsed - player->slope_data.elapsed), 0.4f, 1.0f);
-            
-            //float orig = vel;
-            if (player->gamemode == GAMEMODE_BALL) {
-                vel *= 0.75f;
-            }
-            
-            if (player->gamemode == GAMEMODE_SHIP) {
-                vel *= 0.75f;
-            }
+        if (gravBottom(player) >= objGravTop(player, obj) - SLOPE_EPSILON && getPlayerTouchingSlopes(player) < 2) {
+            float vel = slopeLaunchVelocity(obj, player);
 
-            if (player->gamemode == GAMEMODE_UFO) {
-                vel *= 0.7499f;
-            }
+            player->inverseRotation = true;
+            player->coyoteSlope = player->slopeData;
+            player->slopeSlideCoyoteTime = 2;
 
-            vel *= time;
-
-            player->inverse_rotation = true;
-            player->coyote_slope = player->slope_data;
-            player->slope_slide_coyote_time = 2;
-
-            player->new_vel_y = vel;// + player->gravity * STEPS_DT;
+            if (player->velY < vel) player->newVelY = vel;
             player->jumped = true;
             
             //output_log("Tick %d - Time %.2f PElapsed %.4f SElapsed %.4f Exit vel %.2f\n", player->frame, time, player->timeElapsed, player->slope_data.elapsed, player->new_vel_y);
             
-            push_player_action(clear_slope_data);
+            pushPlayerAction(clearSlopeData);
         }
-    } else if (orientation == ORIENT_NORMAL_DOWN) { // Normal - down
+    } else if (orientation == static_cast<int>(SlopeOrientations::OrientNormalDown)) { // Normal - down
         // Handle leaving slope
-        if (player->vel_y > 0) {
-            push_player_action(clear_slope_data);
+        if (player->velY > 0) {
+            pushPlayerAction(clearSlopeData);
             return;
         }
 
-        if (gravBottom(player) != obj_gravTop(player, obj) || player->slope_data.snapDown) {
-            slope_snap_y(obj, player);
+        if (gravBottom(player) != objGravTop(player, obj) || player->slopeData.snapDown) {
+            slopeSnapY(obj, player);
         }
 
-        if ((obj_gravTop(player, obj) <= grav(player, player->y) + SLOPE_EPSILON || getLeft(player) - obj_getRight(obj) > 0) && get_player_touching_slopes(player) < 2) {
+        if ((objGravTop(player, obj) <= grav(player, player->y) + SLOPE_EPSILON || getLeft(player) - objGetRight(obj) > 0) && getPlayerTouchingSlopes(player) < 2) {
             float vel = -falls[state.speed] * ((float) objects.height[obj] / objects.width[obj]);
-            player->new_vel_y = vel;
-            player->coyote_slope = player->slope_data;
-            player->slope_slide_coyote_time = 2;
-            push_player_action(clear_slope_data);
+            player->newVelY = vel;
+            player->coyoteSlope = player->slopeData;
+            player->slopeSlideCoyoteTime = 2;
+            pushPlayerAction(clearSlopeData);
         }        
-    } else if (orientation == ORIENT_UD_UP) { // Upside down - up
+    } else if (orientation == static_cast<int>(SlopeOrientations::OrientUdUp)) { // Upside down - up
         // Make the player start with higher velocity 
-        if ((player->gamemode == GAMEMODE_UFO || player->gamemode == GAMEMODE_SHIP) && player->vel_y > -SHIP_UFO_EXITING_VEL && !curr_input.holdJump) {
-            player->vel_y = -SHIP_UFO_EXITING_VEL; // 2 in gd
+        if ((player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo) || player->gamemode == static_cast<int>(IconGamemode::GamemodeShip)) && player->velY > -SHIP_UFO_EXITING_VEL && !currInput.holdJump) {
+            player->velY = -SHIP_UFO_EXITING_VEL; // 2 in gd
         }
 
         // Handle leaving slope
-        if (!slope_touching(obj, player)) {
-            push_player_action(clear_slope_data);
+        if (!slopeTouching(obj, player)) {
+            pushPlayerAction(clearSlopeData);
             return;
         }
         
-        bool gravSnap = (player->ceiling_inv_time > 0) || (player->gravObj_id >= 0 && GET_HITBOX_COUNTER(player->gravObj_id) == 1);
+        bool gravSnap = (player->ceilingInvTime > 0) || (player->gravObjID >= 0 && GET_HITBOX_COUNTER(player->gravObjID) == 1);
         
-        if (player->gamemode == GAMEMODE_PLAYER && !gravSnap) {
-            if (grav(player, player->y - SLOPE_HEAD_TOLERANCE) > grav(player, expected_slope_y(obj, player))) {
-                kill_player(DEATH_SLOPE);
+        if (player->gamemode == static_cast<int>(IconGamemode::GamemodePlayer) && !gravSnap && !player->allowHeadHit) {
+            if (grav(player, player->y - SLOPE_HEAD_TOLERANCE) > grav(player, expectedSlopeY(obj, player))) {
+                killPlayer(DeathReason::DeathSlope);
             }
             return;
         }
 
         // On slope
-        if (gravBottom(player) != obj_gravTop(player, obj))
-            slope_snap_y(obj, player);
+        if (gravBottom(player) != objGravTop(player, obj))
+            slopeSnapY(obj, player);
 
         //output_log("Tick %d - UD player %f, obj %f slopes %d\n", player->frame, gravTop(player), obj_gravBottom(player, obj), get_player_touching_slopes(player));
 
         // Sliding off slope
-        if (gravTop(player) <= obj_gravBottom(player, obj) + SLOPE_EPSILON && get_player_touching_slopes(player) < 2) {
+        if (gravTop(player) <= objGravBottom(player, obj) + SLOPE_EPSILON && getPlayerTouchingSlopes(player) < 2) {
             //output_log("Tick %d - player %.2f, obj %.2f slopes %d\n", player->frame, gravTop(player), obj_gravBottom(player, obj), get_player_touching_slopes(player));
-            float vel = 0.9f * MIN(1.12f / slope_angle(obj, player), 1.54f) * (objects.height[obj] * player_speeds[state.speed] / objects.width[obj]);
-            float time = clampf(10 * (player->timeElapsed - player->slope_data.elapsed), 0.4f, 1.0f);
+            float vel = 0.9f * MIN(1.12f / slopeAngle(obj, player), 1.54f) * (objects.height[obj] * playerSpeeds[state.speed] / objects.width[obj]);
+            float time = clampf(10 * (player->timeElapsed - player->slopeData.elapsed), 0.4f, 1.0f);
             
             //float orig = vel;
-            if (player->gamemode == GAMEMODE_BALL) {
+            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeBall)) {
                 vel *= 0.75f;
             }
             
-            if (player->gamemode == GAMEMODE_SHIP) {
+            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeShip)) {
                 vel *= 0.75f;
             }
 
-            if (player->gamemode == GAMEMODE_UFO) {
+            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo)) {
                 vel *= 0.7499f;
             }
 
             vel *= time;
             
-            player->inverse_rotation = true;
-            player->coyote_slope = player->slope_data;
-            player->slope_slide_coyote_time = 2;
-            push_player_action(clear_slope_data);
+            player->inverseRotation = true;
+            player->coyoteSlope = player->slopeData;
+            player->slopeSlideCoyoteTime = 2;
+            pushPlayerAction(clearSlopeData);
             
-            player->new_vel_y = -vel;
+            player->newVelY = -vel;
 
             //output_log("Tick %d - Time %.2f PElapsed %.2f SElapsed %.2f Exit vel %.2f\n", player->frame, time, player->timeElapsed, player->slope_data.elapsed, player->new_vel_y);
         }
-    } else if (orientation == ORIENT_UD_DOWN) { // Upside down - down
+    } else if (orientation == static_cast<int>(SlopeOrientations::OrientUdDown)) { // Upside down - down
         // Handle leaving slope
-        if (player->vel_y < 0) {
-            push_player_action(clear_slope_data);
+        if (player->velY < 0) {
+            pushPlayerAction(clearSlopeData);
             return;
         }
         
-        bool gravSnap = (player->ceiling_inv_time > 0) || (player->gravObj_id >= 0 && GET_HITBOX_COUNTER(player->gravObj_id) == 1);
+        bool gravSnap = (player->ceilingInvTime > 0) || (player->gravObjID >= 0 && GET_HITBOX_COUNTER(player->gravObjID) == 1);
         
-        if (player->gamemode == GAMEMODE_PLAYER && !gravSnap) {
-            if (grav(player, player->y - SLOPE_HEAD_TOLERANCE) > grav(player, expected_slope_y(obj, player))) {
-                kill_player(DEATH_SLOPE);
+        if (player->gamemode == static_cast<int>(IconGamemode::GamemodePlayer) && !gravSnap && !player->allowHeadHit) {
+            if (grav(player, player->y - SLOPE_HEAD_TOLERANCE) > grav(player, expectedSlopeY(obj, player))) {
+                killPlayer(DeathReason::DeathSlope);
             }
             return;
         }
 
         // On slope
-        if (gravBottom(player) != obj_gravTop(player, obj) || player->slope_data.snapDown) {
-            slope_snap_y(obj, player);
+        if (gravBottom(player) != objGravTop(player, obj) || player->slopeData.snapDown) {
+            slopeSnapY(obj, player);
         }
 
         // Sliding off
-        if ((obj_gravTop(player, obj) <= grav(player, player->y) - SLOPE_EPSILON || getLeft(player) - obj_getRight(obj) > 0) && get_player_touching_slopes(player) < 2) {
+        if ((objGravTop(player, obj) <= grav(player, player->y) - SLOPE_EPSILON || getLeft(player) - objGetRight(obj) > 0) && getPlayerTouchingSlopes(player) < 2) {
             float vel = falls[state.speed] * ((float) objects.height[obj] / objects.width[obj]);
-            player->new_vel_y = vel;
-            player->coyote_slope = player->slope_data;
-            player->slope_slide_coyote_time = 2;
-            push_player_action(clear_slope_data);
+            player->newVelY = vel;
+            player->coyoteSlope = player->slopeData;
+            player->slopeSlideCoyoteTime = 2;
+            pushPlayerAction(clearSlopeData);
         }
     }
 }
 
 
-bool player_circle_touches_slope(int obj, Player *player) {
+bool playerCircleTouchesSlope(int obj, Player *player) {
     float x1, y1, x2, y2;
     int orientation = objects.orientation[obj];
 
     float hw = objects.width[obj] / 2.f, hh = objects.height[obj] / 2.f;
 
-    float player_radius = (player->width - 4) / 2;
+    float playerRadius = (player->width - 4) / 2;
 
     // Collide with hipotenuse
     switch (orientation) {
-        case ORIENT_NORMAL_UP:
-        case ORIENT_UD_DOWN: {
+        case static_cast<int>(SlopeOrientations::OrientNormalUp):
+        case static_cast<int>(SlopeOrientations::OrientUdDown): {
             x1 = objects.x[obj] - hw;
             y1 = objects.y[obj] - hh;
             x2 = objects.x[obj] + hw;
             y2 = objects.y[obj] + hh;
             break;
         }
-        case ORIENT_NORMAL_DOWN:
-        case ORIENT_UD_UP: {
+        case static_cast<int>(SlopeOrientations::OrientNormalDown):
+        case static_cast<int>(SlopeOrientations::OrientUdUp): {
             x1 = objects.x[obj] + hw;
             y1 = objects.y[obj] - hh;
             x2 = objects.x[obj] - hw;
@@ -432,19 +438,19 @@ bool player_circle_touches_slope(int obj, Player *player) {
             break;
         }
     }
-    bool collided_hipo = circle_rect_collision(player->x, player->y, player_radius, x1, y1, x2, y2);
+    bool collidedHipo = circleRectCollision(player->x, player->y, playerRadius, x1, y1, x2, y2);
 
     // Collide with vertical
     switch (orientation) {
-        case ORIENT_NORMAL_UP:
-        case ORIENT_UD_UP:
+        case static_cast<int>(SlopeOrientations::OrientNormalUp):
+        case static_cast<int>(SlopeOrientations::OrientUdUp):
             x1 = objects.x[obj] + hw;
             y1 = objects.y[obj] - hh;
             x2 = objects.x[obj] + hw;
             y2 = objects.y[obj]  + hh;
             break;
-        case ORIENT_NORMAL_DOWN:
-        case ORIENT_UD_DOWN:
+        case static_cast<int>(SlopeOrientations::OrientNormalDown):
+        case static_cast<int>(SlopeOrientations::OrientUdDown):
             x1 = objects.x[obj] - hw;
             y1 = objects.y[obj]  - hh;
             x2 = objects.x[obj] - hw;
@@ -455,19 +461,19 @@ bool player_circle_touches_slope(int obj, Player *player) {
             break;
     }
     
-    bool collided_vertical = circle_rect_collision(player->x, player->y, player_radius, x1, y1, x2, y2);
+    bool collidedVertical = circleRectCollision(player->x, player->y, playerRadius, x1, y1, x2, y2);
 
     // Collide with horizontal
     switch (orientation) {
-        case ORIENT_NORMAL_UP:
-        case ORIENT_NORMAL_DOWN:
+        case static_cast<int>(SlopeOrientations::OrientNormalUp):
+        case static_cast<int>(SlopeOrientations::OrientNormalDown):
             x1 = objects.x[obj] + hw;
             y1 = objects.y[obj]  - hh;
             x2 = objects.x[obj] - hw;
             y2 = objects.y[obj]  - hh;
             break;
-        case ORIENT_UD_DOWN:
-        case ORIENT_UD_UP:
+        case static_cast<int>(SlopeOrientations::OrientUdDown):
+        case static_cast<int>(SlopeOrientations::OrientUdUp):
             x1 = objects.x[obj] + hw;
             y1 = objects.y[obj]  + hh;
             x2 = objects.x[obj] - hw;
@@ -478,61 +484,63 @@ bool player_circle_touches_slope(int obj, Player *player) {
             break;
     }
     
-    bool collided_horizontal = circle_rect_collision(player->x, player->y, player_radius, x1, y1, x2, y2);
+    bool collidedHorizontal = circleRectCollision(player->x, player->y, playerRadius, x1, y1, x2, y2);
 
-    return collided_vertical | collided_hipo | collided_horizontal;
+    return collidedVertical | collidedHipo | collidedHorizontal;
 }
 
-void slope_collide(int obj, Player *player) {
-    if (potential_slopes[state.current_player] < MAX_COLLIDED_OBJECTS) {
-        potential_slopes_buffer[state.current_player][potential_slopes[state.current_player]++] = obj;
+void slopeCollide(int obj, Player *player) {
+    if (potentialSlopes[state.currentPlayer] < MAX_COLLIDED_OBJECTS) {
+        potentialSlopesBuffer[state.currentPlayer][potentialSlopes[state.currentPlayer]++] = obj;
     }
 
-    bool hasSlope = state.old_player.slope_data.slope_id >= 0;
+    bool hasSlope = state.oldPlayer.slopeData.slopeID >= 0;
 
-    if (objects.orientation[obj] < 2 && expected_slope_y(obj, player) + (hasSlope ? 3 : 0) <= player->y)
+    if (objects.orientation[obj] < 2 && expectedSlopeY(obj, player) + (hasSlope ? 3 : 0) <= player->y)
 		return;
-	else if (objects.orientation[obj] >= 2 && expected_slope_y(obj, player) - (hasSlope ? 3 : 0) >= player->y)
+	else if (objects.orientation[obj] >= 2 && expectedSlopeY(obj, player) - (hasSlope ? 3 : 0) >= player->y)
 		return;
     
-    int clip = (player->gamemode == GAMEMODE_SHIP || player->gamemode == GAMEMODE_UFO) ? 7 : 10;
-    int orient = grav_slope_orient(obj, player);  
-    int mult = orient >= ORIENT_UD_DOWN ? -1 : 1;
+    int clip = (player->gamemode == static_cast<int>(IconGamemode::GamemodeShip) || player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo)) ? 7 : 10;
+    int orient = gravSlopeOrient(obj, player);  
+    int mult = orient >= static_cast<int>(SlopeOrientations::OrientUdDown) ? -1 : 1;
 
-    InternalHitbox internal = player->internal_hitbox;
+    InternalHitbox internal = player->internalHitbox;
 
-    bool gravSnap = (player->ceiling_inv_time > 0) || (player->gravObj_id >= 0 && GET_HITBOX_COUNTER(player->gravObj_id) == 1);
+    bool gravSnap = (player->ceilingInvTime > 0) || (player->gravObjID >= 0 && GET_HITBOX_COUNTER(player->gravObjID) == 1);
 
     // Check if player inside slope
-    if (orient == ORIENT_NORMAL_UP || orient == ORIENT_UD_UP) {
+    if (
+        !(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player)) &&
+        (orient == static_cast<int>(SlopeOrientations::OrientNormalUp) || orient == static_cast<int>(SlopeOrientations::OrientUdUp))) {
         bool internalCollidingSlope = intersect(
             player->x, player->y, internal.width, internal.height, 0, 
-            obj_getRight(obj), objects.y[obj] , 1, objects.height[obj], 0
+            objGetRight(obj), objects.y[obj] , 1, objects.height[obj], 0
         );
 
         // Die if so
-        if (internalCollidingSlope) kill_player(DEATH_SLOPE);
+        if (internalCollidingSlope) killPlayer(DeathReason::DeathSlope);
     }
 
     // Normal slope - resting on bottom
     if (
-        state.old_player.slope_data.slope_id < 0 &&
-        orient < ORIENT_UD_DOWN && 
-        gravTop(player) - obj_gravBottom(player, obj) <= clip + 5 * !player->mini // Remove extra if mini
+        state.oldPlayer.slopeData.slopeID < 0 &&
+        orient < static_cast<int>(SlopeOrientations::OrientUdDown) &&
+        gravTop(player) - objGravBottom(player, obj) <= clip + 5 * !player->mini // Remove extra if mini
     ) {
-        if (player->gamemode != GAMEMODE_WAVE && ((player->gamemode != GAMEMODE_PLAYER && (player->vel_y >= 0)) || gravSnap)) {
-            player->vel_y = 0;
-            player->collided_block = obj;
-            if (!gravSnap) player->on_ceiling = true;
-            player->time_since_ground = 0;
-            player->y = grav(player, obj_gravBottom(player, obj)) - grav(player, player->height / 2);
-        } else {
-            bool internalCollidingSlope = intersect_exclusive(
+        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && ((player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && (player->velY >= 0)) || gravSnap)) {
+            player->velY = 0;
+            player->collidedBlock = obj;
+            if (!gravSnap) player->onCeiling = true;
+            player->timeSinceGround = 0;
+            player->y = grav(player, objGravBottom(player, obj)) - grav(player, player->height / 2);
+        } else if (!(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player))) {
+            bool internalCollidingSlope = intersectExclusive(
                 player->x, player->y, internal.width, internal.height, 0, 
                 objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
             );
 
-            if (internalCollidingSlope) kill_player(DEATH_SLOPE);
+            if (internalCollidingSlope) killPlayer(DeathReason::DeathSlope);
         }
 
         return;
@@ -540,22 +548,22 @@ void slope_collide(int obj, Player *player) {
 
     // Upside down slope - resting on top
     if (
-        state.old_player.slope_data.slope_id < 0 &&
-        orient >= ORIENT_UD_DOWN && 
-        obj_gravTop(player, obj) - gravBottom(player) <= clip + 5 * !player->mini // Remove extra if mini
+        state.oldPlayer.slopeData.slopeID < 0 &&
+        orient >= static_cast<int>(SlopeOrientations::OrientUdDown) &&
+        objGravTop(player, obj) - gravBottom(player) <= clip + 5 * !player->mini // Remove extra if mini
     ) {
-        if (player->gamemode != GAMEMODE_WAVE && player->vel_y <= 0) {
-            player->vel_y = 0;
-            if (!gravSnap) player->on_ground = true;
-            player->time_since_ground = 0;
-            player->y = grav(player, obj_gravTop(player, obj)) + grav(player, player->height / 2);
-        } else {
-            bool internalCollidingSlope = intersect_exclusive(
+        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && player->velY <= 0) {
+            player->velY = 0;
+            if (!gravSnap) player->onGround = true;
+            player->timeSinceGround = 0;
+            player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
+        } else if (!(player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player))) {
+            bool internalCollidingSlope = intersectExclusive(
                 player->x, player->y, internal.width, internal.height, 0, 
                 objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
             );
 
-            if (internalCollidingSlope) kill_player(DEATH_SLOPE);
+            if (internalCollidingSlope) killPlayer(DeathReason::DeathSlope);
         }
         
         return;
@@ -563,122 +571,122 @@ void slope_collide(int obj, Player *player) {
 
     // Left side collision
     if (
-        state.old_player.slope_data.slope_id < 0 && 
-        (orient == ORIENT_NORMAL_DOWN || orient == ORIENT_UD_DOWN) && 
-        player->x - obj_getLeft(obj) < 0
+        state.oldPlayer.slopeData.slopeID < 0 && 
+        (orient == static_cast<int>(SlopeOrientations::OrientNormalDown) || orient == static_cast<int>(SlopeOrientations::OrientUdDown)) &&
+        player->x - objGetLeft(obj) < 0
     ) {
         // Going from the left
-        if (obj_gravTop(player, obj) - gravBottom(player) > clip) {
-            bool internalCollidingSlope = intersect_exclusive(
+        if (objGravTop(player, obj) - gravBottom(player) > clip) {
+            bool internalCollidingSlope = intersectExclusive(
                 player->x, player->y, internal.width, internal.height, 0, 
                 objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
             );
 
-            if (internalCollidingSlope) kill_player(DEATH_SLOPE);
+            if (internalCollidingSlope) killPlayer(DeathReason::DeathSlope);
             return;
         }
         
         // Touching slope before center is in slope
-        if (player->gamemode != GAMEMODE_WAVE && player->vel_y * mult <= 0) {
-            if (orient == ORIENT_NORMAL_DOWN) {
-                player->y = grav(player, obj_gravTop(player, obj)) + grav(player, player->height / 2);
+        if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && player->velY * mult <= 0) {
+            if (orient == static_cast<int>(SlopeOrientations::OrientNormalDown)) {
+                player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
             } else {
-                player->y = grav(player, obj_gravBottom(player, obj)) - grav(player, player->height / 2);
+                player->y = grav(player, objGravBottom(player, obj)) - grav(player, player->height / 2);
             }
-            player->on_ground = true;
-            player->inverse_rotation = false;
+            player->onGround = true;
+            player->inverseRotation = false;
             return;
         }
     }
 
-    if (!gravSnap && player->gamemode == GAMEMODE_PLAYER && grav_slope_orient(obj, player) >= 2 && !player_circle_touches_slope(obj, player)) return;
+    if (!gravSnap && player->gamemode == static_cast<int>(IconGamemode::GamemodePlayer) && gravSlopeOrient(obj, player) >= 2 && !playerCircleTouchesSlope(obj, player)) return;
 
-    bool colliding = intersect_exclusive(
+    bool colliding = intersectExclusive(
         player->x, player->y, player->width, player->height, 0, 
         objects.x[obj], objects.y[obj], objects.width[obj], objects.height[obj], 0
     );
 
-    int slope = player->slope_data.slope_id;
+    int slope = player->slopeData.slopeID;
     //output_log("Tick %d - dir %d oldDir %d touching %d colliding %d \n", player->frame, orient, (slope >= 0 ? grav_slope_orient(slope, player) : -1), slope_touching(obj, player), colliding);
 
     // Check if this would be the next slope if the next slope is higher than the current one
     
     
-    bool would_be_next = true;
+    bool wouldBeNext = true;
     if (slope >= 0) {
         float diff = objects.y[obj] - objects.y[slope];
         int orient = objects.orientation[slope];
 
 
-        if (orient == ORIENT_NORMAL_UP || orient == ORIENT_UD_DOWN) {
-            would_be_next = diff > 0;
+        if (orient == static_cast<int>(SlopeOrientations::OrientNormalUp) || orient == static_cast<int>(SlopeOrientations::OrientUdDown)) {
+            wouldBeNext = diff > 0;
         } else {
-            would_be_next = diff < 0;
+            wouldBeNext = diff < 0;
         }
     }
     
     // Check if going from going down to up
-    bool up_to_down = slope >= 0 && grav_slope_orient(slope, player) != grav_slope_orient(obj, player) && 
+    bool upToDown = slope >= 0 && gravSlopeOrient(slope, player) != gravSlopeOrient(obj, player) && 
     (
-        (grav_slope_orient(slope, player) == ORIENT_NORMAL_DOWN && grav_slope_orient(obj, player) == ORIENT_NORMAL_UP) ||
-        (grav_slope_orient(slope, player) == ORIENT_UD_DOWN && grav_slope_orient(obj, player) == ORIENT_UD_UP)
+        (gravSlopeOrient(slope, player) == static_cast<int>(SlopeOrientations::OrientNormalDown) && gravSlopeOrient(obj, player) == static_cast<int>(SlopeOrientations::OrientNormalUp)) ||
+        (gravSlopeOrient(slope, player) == static_cast<int>(SlopeOrientations::OrientUdDown) && gravSlopeOrient(obj, player) == static_cast<int>(SlopeOrientations::OrientUdUp))
     );
 
-    if ((slope < 0 || grav_slope_orient(slope, player) == grav_slope_orient(obj, player) || up_to_down) && slope_touching(obj, player) && colliding && obj_gravTop(player, obj) - gravBottom(player) > 2 && (up_to_down || would_be_next)
+    if ((slope < 0 || gravSlopeOrient(slope, player) == gravSlopeOrient(obj, player) || upToDown) && slopeTouching(obj, player) && colliding && objGravTop(player, obj) - gravBottom(player) > 2 && (upToDown || wouldBeNext)
     ) {
-        if (slope >= 0 && slope_angle(obj, player) < slope_angle(slope, player)) return;
+        if (slope >= 0 && slopeAngle(obj, player) < slopeAngle(slope, player)) return;
         
-        int oldOrient = grav_slope_orient(obj, &state.old_player);
-        float oldVel = (oldOrient == ORIENT_NORMAL_DOWN || oldOrient == ORIENT_UD_DOWN) ? grav(player, state.old_player.delta_y) : (state.old_player.vel_y * STEPS_DT);
+        int oldOrient = gravSlopeOrient(obj, &state.oldPlayer);
+        float oldVel = (oldOrient == static_cast<int>(SlopeOrientations::OrientNormalDown) || oldOrient == static_cast<int>(SlopeOrientations::OrientUdDown)) ? grav(player, state.oldPlayer.deltaY) : (state.oldPlayer.velY * STEPS_DT);
 
-        float angle = atanf(oldVel / (player_speeds[state.speed] * STEPS_DT));
-        if (oldOrient >= ORIENT_UD_DOWN) angle = -angle;
+        float angle = atanf(oldVel / (playerSpeeds[state.speed] * STEPS_DT));
+        if (oldOrient >= static_cast<int>(SlopeOrientations::OrientUdDown)) angle = -angle;
 
-        bool hasSlope = state.old_player.slope_data.slope_id >= 0;
+        bool hasSlope = state.oldPlayer.slopeData.slopeID >= 0;
 
         // Check if the old slope and this slope have the same orientation, if not, then the player doesn't have an slope
         if (hasSlope && slope >= 0) {
-            hasSlope = objects.orientation[state.old_player.slope_data.slope_id] == objects.orientation[slope];
+            hasSlope = objects.orientation[state.oldPlayer.slopeData.slopeID] == objects.orientation[slope];
         }
 
-        bool projectedHit = (orient == ORIENT_NORMAL_DOWN || orient == ORIENT_UD_DOWN) ? (angle * 5.f <= slope_angle(obj, player)) : (angle <= slope_angle(obj, player));
+        bool projectedHit = (orient == static_cast<int>(SlopeOrientations::OrientNormalDown) || orient == static_cast<int>(SlopeOrientations::OrientUdDown)) ? (angle * 5.f <= slopeAngle(obj, player)) : (angle <= slopeAngle(obj, player));
         bool clip = true;//slope_touching(obj, player);
-        bool snapDown = (orient == ORIENT_NORMAL_DOWN || orient == ORIENT_UD_DOWN) && player->vel_y * mult > 0 && player->x - obj_getLeft(obj) > 0;
+        bool snapDown = (orient == static_cast<int>(SlopeOrientations::OrientNormalDown) || orient == static_cast<int>(SlopeOrientations::OrientUdDown)) && player->velY * mult > 0 && player->x - objGetLeft(obj) > 0;
 
         //output_log("Tick %d - dir %d oldDir %d proyectedHit %d clip %d snapDown %d angle %f slope_angle %f\n", player->frame, orient, (slope >= 0 ? grav_slope_orient(slope, player) : -1), projectedHit, clip, snapDown, angle, slope_angle(obj, player));
 
         if ((projectedHit && clip) || snapDown) {
             // If wave, just die, nothing else, wave hates slopes
-            if (player->gamemode == GAMEMODE_WAVE) {
-                kill_player(DEATH_SLOPE);
+            if (player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && !allowWaveSlide(player)) {
+                killPlayer(DeathReason::DeathSlope);
                 return;
             }
 
-            if (orient >= ORIENT_UD_DOWN) player->on_ceiling = true;
+            if (orient >= static_cast<int>(SlopeOrientations::OrientUdDown)) player->onCeiling = true;
             else {
-                player->collided_block = obj;
-                player->on_ground = true;
-                player_non_flying_landing(player);
+                player->collidedBlock = obj;
+                player->onGround = true;
+                playerNonFlyingLanding(player);
             }
             
-            player->inverse_rotation = false;
-            player->slope_data.slope_id = obj;
+            player->inverseRotation = false;
+            player->slopeData.slopeID = obj;
             //slope_snap_y(obj, player);
 
-            if (is_spike_slope(obj)) {
-                kill_player(DEATH_SLOPE);
+            if (isSpikeSlope(obj)) {
+                killPlayer(DeathReason::DeathSlope);
             }
 
             // If player is on an slope that goes down, and is in the top corner, snap down
             if (snapDown && !hasSlope) {
-                if (orient == ORIENT_NORMAL_DOWN && player->vel_y <= 0) {
-                    player->y = grav(player, obj_gravTop(player, obj)) + grav(player, player->height / 2);
-                    player->slope_data.snapDown = true;
-                    player->vel_y = 0;
-                } else if (orient == ORIENT_UD_DOWN && player->vel_y >= 0) {
-                    player->y = grav(player, obj_gravBottom(player, obj)) - grav(player, player->height / 2);
-                    player->slope_data.snapDown = true;
-                    player->vel_y = 0;
+                if (orient == static_cast<int>(SlopeOrientations::OrientNormalDown) && player->velY <= 0) {
+                    player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
+                    player->slopeData.snapDown = true;
+                    player->velY = 0;
+                } else if (orient == static_cast<int>(SlopeOrientations::OrientUdDown) && player->velY >= 0) {
+                    player->y = grav(player, objGravBottom(player, obj)) - grav(player, player->height / 2);
+                    player->slopeData.snapDown = true;
+                    player->velY = 0;
                 }
             }
 
@@ -687,50 +695,52 @@ void slope_collide(int obj, Player *player) {
             //}
 
             // If the player wasn't on an slope, initialize the time elapsed
-            if (!player->slope_data.elapsed) {
-                Player *other_player = (state.current_player == 0 ? &state.player2 : &state.player);
+            if (!player->slopeData.elapsed) {
+                Player *otherPlayer = (state.currentPlayer == 0 ? &state.player2 : &state.player);
 
                 // Make both times synced if close enough
-                if (state.dual && other_player->slope_data.slope_id >= 0 && fabsf(player->timeElapsed - other_player->slope_data.elapsed) < 0.10) {
-                    player->slope_data.elapsed = other_player->slope_data.elapsed;
+                if (state.dual && otherPlayer->slopeData.slopeID >= 0 && fabsf(player->timeElapsed - otherPlayer->slopeData.elapsed) < 0.10) {
+                    player->slopeData.elapsed = otherPlayer->slopeData.elapsed;
                 } else {
-                    player->slope_data.elapsed = state.old_player.timeElapsed;
+                    player->slopeData.elapsed = state.oldPlayer.timeElapsed;
                 }
             }
             //output_log("elapsed %.2f\n", player->slope_data.elapsed);
 
-            slope_calc(obj, player);
+            slopeCalc(obj, player);
         } 
     }
 }
 
-bool slope_touching(int obj, Player *player) {
-    bool hasSlope = state.old_player.slope_data.slope_id >= 0;
+bool slopeTouching(int obj, Player *player) {
+    bool hasSlope = state.oldPlayer.slopeData.slopeID >= 0;
 
     // If player is on slope, add a bit of hitbox
     if (hasSlope) {
-        int mult = grav_slope_orient(state.old_player.slope_data.slope_id, player) >= ORIENT_UD_DOWN ? -1 : 1;
-        hasSlope = hasSlope && player->vel_y * mult <= 0;
+        int mult = gravSlopeOrient(state.oldPlayer.slopeData.slopeID, player) >= static_cast<int>(SlopeOrientations::OrientUdDown) ? -1 : 1;
+        hasSlope = hasSlope && player->velY * mult <= 0;
     }
     
-    float deg = RadToDeg(fabsf(slope_angle(obj, player)));
-    float snap_height = 20 * (deg / 45);
+    float deg = RadToDeg(fabsf(slopeAngle(obj, player)));
+    float snapHeight = 20 * (deg / 45);
     float min = hasSlope ? -3 : 0;
     
-    if (obj_getRight(obj) < getLeft(player)) return false;
+    if (objGetRight(obj) < getLeft(player)) return false;
 
-    switch (grav_slope_orient(obj, player)) {
-        case ORIENT_NORMAL_UP:
-        case ORIENT_NORMAL_DOWN: {
-            float diff = grav(player, expected_slope_y(obj, player)) - grav(player, player->y);
-            return diff >= min && diff <= snap_height;
+    switch (gravSlopeOrient(obj, player)) {
+        case static_cast<int>(SlopeOrientations::OrientNormalUp):
+        case static_cast<int>(SlopeOrientations::OrientNormalDown): {
+            float diff = grav(player, expectedSlopeY(obj, player)) - grav(player, player->y);
+            return diff >= min && diff <= snapHeight;
         }
-        case ORIENT_UD_UP:
-        case ORIENT_UD_DOWN: {
-            float diff_ud = grav(player, player->y) - grav(player, expected_slope_y(obj, player));  
-            return diff_ud >= min && diff_ud <= snap_height;
+        case static_cast<int>(SlopeOrientations::OrientUdUp):
+        case static_cast<int>(SlopeOrientations::OrientUdDown): {
+            float diffUd = grav(player, player->y) - grav(player, expectedSlopeY(obj, player));  
+            return diffUd >= min && diffUd <= snapHeight;
         }
         default:
             return false;
     }
+}
+
 }

@@ -1,3 +1,6 @@
 #pragma once
 
-extern const UIScreenDefPair length_filter_def;
+namespace gd3ds
+{
+extern const UIScreenDefPair lengthFilterDef;
+}

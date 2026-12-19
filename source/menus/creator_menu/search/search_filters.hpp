@@ -1,5 +1,9 @@
 #pragma once
 
-void reset_search_filters();
+namespace gd3ds
+{
 
-extern const UIScreenDefPair search_filters_def;
+void resetSearchFilters();
+extern const UIScreenDefPair searchFiltersDef;
+
+}

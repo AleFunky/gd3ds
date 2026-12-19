@@ -4,7 +4,12 @@
 
 #include <stdbool.h>
 
-typedef struct GroupNode {
+namespace gd3ds
+{
+
+struct Matrix2x2;
+
+struct GroupNode {
     float alpha;
     bool toggled;
     int *objects;
@@ -12,20 +17,28 @@ typedef struct GroupNode {
     int capacity;
 
     int *combinations;
-    int combination_count;
-    int combination_capacity;
-} GroupNode;
+    int combinationCount;
+    int combinationCapacity;
 
-bool build_group_combinations(void);
-void begin_group_combination_move_step(void);
-void add_move_to_group_combinations(int group, float delta_x, float delta_y);
-void apply_group_combination_move(void);
-void flush_group_combination_visual_moves(void);
-void discard_group_combination_visual_moves(void);
+    int collisionObjectCount;
+};
 
-void clear_groups(void);
-GroupNode *get_group(int g);
-void add_to_group(int obj, int g);
-void reset_group_data(int g);
+bool buildGroupCombinations(void);
+void beginGroupCombinationMoveStep(void);
+void addMoveToGroupCombinations(int group, float deltaX, float deltaY);
+void applyGroupCombinationMove(void);
+void beginGroupCombinationRotationStep(void);
+bool addRotationToGroupCombinations(int group, const struct Matrix2x2 *matrix, float pivotX, float pivotY);
+void applyGroupCombinationRotation(void);
+void getGroupObjectPosition(int object, float *x, float *y);
+void flushGroupCombinationVisualMoves(void);
+void discardGroupCombinationVisualMoves(void);
 
-void sort_group(int g);
+void clearGroups(void);
+GroupNode *getGroup(int g);
+void addToGroup(int obj, int g);
+void resetGroupData(int g);
+
+void sortGroup(int g);
+
+}

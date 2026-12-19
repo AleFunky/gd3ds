@@ -2,16 +2,21 @@
 #include "utils/network.hpp"
 #include "menus/core/ui_stack.hpp"
 
-void enable_demons(UIScreen *s);
-void disable_demons(UIScreen *s);
+namespace gd3ds
+{
 
-void update_difficulty_tints(UIScreen *s);
+void enableDemons(UIScreen *s);
+void disableDemons(UIScreen *s);
 
-extern bool search_needs_refresh;
+void updateDifficultyTints(UIScreen *s);
+
+extern bool searchNeedsRefresh;
 extern bool gdps;
 
-bool user_coins_counter_visible(void);
+bool userCoinsCounterVisible(void);
 
 extern SearchFilters filters;
 
-extern const UIScreenDefPair search_menu_def;
+extern const UIScreenDefPair searchMenuDef;
+
+}

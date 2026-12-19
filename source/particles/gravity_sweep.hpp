@@ -2,7 +2,8 @@
 #include <citro2d.h>
 #include "3ds/types.h"
 
-extern C2D_SpriteSheet gravLineSheet;
+namespace gd3ds
+{
 
 struct GravityLine {
     float x;
@@ -13,16 +14,21 @@ struct GravityLine {
 };
 
 class GravitySweep {
-    GravityLine lines[22];
-    float time;
-    bool down;
 public:
     GravitySweep(bool down);
 
-    void start_sweep();
-    void render_sweep();
+    void updateSweepTimer(float delta);
+    void startSweep();
+    void renderSweep();
     bool done();
+private:
+    GravityLine m_lines[22];
+    float m_time;
+    bool m_down;
 };
 
-void start_gravity_sweep(bool down);
-void draw_gravity_sweeps();
+void startGravitySweep(bool down);
+void updateGravitySweeps(float delta);
+void drawGravitySweeps();
+void resetGravitySweeps();
+}

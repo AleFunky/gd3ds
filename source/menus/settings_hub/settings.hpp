@@ -2,15 +2,18 @@
 #include "menus/core/ui_screen.hpp"
 #include <3ds.h>
 
-typedef enum {
-    PAGE_GRAPHICS,
-    PAGE_INPUT,
-    PAGE_MISC,
-    PAGE_GAMEPLAY,
-    PAGE_COSMETIC
-} SettingPage;
+namespace gd3ds
+{
 
-typedef struct {
+enum class SettingPage {
+    PageGraphics,
+    PageInput,
+    PageMisc,
+    PageGameplay,
+    PageCosmetic
+};
+
+struct Setting {
     const char *id;      
     const char *label;          // Setting name
     const char *additionalInfo; // Extra info popup message
@@ -25,15 +28,20 @@ typedef struct {
 
     bool disabledForceValue; // Value that will be forced upon the condition failing
     bool (*condition)();
-} Setting;
 
-typedef struct {
+    int buttonIcon;
+    int buttonSheet;
+    const char *buttonActions;
+};
+
+struct SettingState {
     bool wideEnabled;
     bool stereoEnabled;
     bool particlesDisabled;
     bool glowEnabled;
     bool yJump;
     bool touchEffectEverywhere;
+    bool gameplayTapEffect;
     bool enableDebugBindings;
     bool hitboxesEnabled;
     bool hitboxTrail;
@@ -51,8 +59,11 @@ typedef struct {
     bool noWaveTrailBehind;
     bool doNot;
     bool practiceMusicSync;
+    bool menuMusic;
+    bool fastMenu;
     bool autoCheckpoints;
     bool quickCheckpoints;
+    bool hidePracticeButtons;
     bool skipHighObjWarning;
     bool skipVersionWarning;
     bool skipSongWarning;
@@ -60,12 +71,15 @@ typedef struct {
     bool disableGravityEffect;
     bool showFpsCounter;
     bool goldenBest;
-} SettingState;
+    bool swapGameplayScreens;
+};
 
-extern Setting settings[33];
+extern Setting settings[39];
 extern SettingState settingsState;
 
-extern const UIScreenDefPair settings_def;
+extern const UIScreenDefPair settingsDef;
 
-bool condition_supports_3D();
-void turn_off_setting(const char *id, bool *var);
+bool conditionSupports3D();
+void turnOffSetting(const char *id, bool *var);
+
+}

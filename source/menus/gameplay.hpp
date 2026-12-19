@@ -11,8 +11,13 @@
 #define COIN_BIG_USER_ID 417
 #define COIN_BIG_USER_SCALE 0.325f
 
-void reset_coins();
-void unpause_game();
-void pause_game();
+namespace gd3ds
+{
 
-extern const UIScreenDefPair gameplay_def;
+void resetCoins();
+void unpauseGame();
+void pauseGame();
+
+extern const UIScreenDefPair gameplayDef;
+
+}

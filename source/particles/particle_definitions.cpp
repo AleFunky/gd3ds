@@ -1,38 +1,42 @@
 #include "particle_definitions.hpp"
 
+namespace gd3ds
+{
+
 extern const ParticleDefenitionName particleDefNames[PARTICLE_DEF_COUNT] = {
-    { "drag_effect", &drag_effect },
-    { "ring_effect", &ring_effect },
-    { "portal_effect_01", &portal_effect_01 },
-    { "bump_effect", &bump_effect },
-    { "portal_effect_08", &portal_effect_08 },
-    { "land_effect", &land_effect },
-    { "glass_destroy_01", &glass_destroy_01 },
-    { "glitter_effect", &glitter_effect },
-    { "level_complete_01", &level_complete_01 },
-    { "ship_drag_effect", &ship_drag_effect },
-    { "speed_effect_fast", &speed_effect_fast },
-    { "speed_effect_normal", &speed_effect_normal },
-    { "speed_effect_slow", &speed_effect_slow },
-    { "speed_effect_vfast", &speed_effect_vfast },
+    { "drag_effect", &dragEffect },
+    { "ring_effect", &ringEffect },
+    { "portal_effect_01", &portalEffect01 },
+    { "bump_effect", &bumpEffect },
+    { "portal_effect_08", &portalEffect08 },
+    { "land_effect", &landEffect },
+    { "glass_destroy_01", &glassDestroy01 },
+    { "glitter_effect", &glitterEffect },
+    { "level_complete_01", &levelComplete01 },
+    { "ship_drag_effect", &shipDragEffect },
+    { "speed_effect_fast", &speedEffectFast },
+    { "speed_effect_normal", &speedEffectNormal },
+    { "speed_effect_slow", &speedEffectSlow },
+    { "speed_effect_vfast", &speedEffectVfast },
+    { "speed_effect_fastest", &speedEffectFastest },
     { "firework", &firework },
-    { "explode_effect", &explode_effect },
-    { "coin_effect", &coin_effect },
-    { "coin_pickup_effect", &coin_pickup_effect },
-    { "burst_effect", &burst_effect },
-    { "boost_01_effect", &boost_01_effect },
-    { "boost_02_effect", &boost_02_effect },
-    { "boost_03_effect", &boost_03_effect },
-    { "boost_04_effect", &boost_04_effect },
-    { "end_effect_portal", &end_effect_portal },
-    { "ship_effect", &ship_effect },
-    { "ship_fire_effect", &ship_fire_effect },
-    { "touch_explosion_effect", &touch_explosion_effect },
-    { "touch_drag_effect", &touch_drag_effect },
-    { "star_effect", &star_effect }
+    { "explode_effect", &explodeEffect },
+    { "coin_effect", &coinEffect },
+    { "coin_pickup_effect", &coinPickupEffect },
+    { "burst_effect", &burstEffect },
+    { "boost_01_effect", &boost01Effect },
+    { "boost_02_effect", &boost02Effect },
+    { "boost_03_effect", &boost03Effect },
+    { "boost_04_effect", &boost04Effect },
+    { "end_effect_portal", &endEffectPortal },
+    { "ship_effect", &shipEffect },
+    { "ship_fire_effect", &shipFireEffect },
+    { "touch_explosion_effect", &touchExplosionEffect },
+    { "touch_drag_effect", &touchDragEffect },
+    { "star_effect", &starEffect }
 };
 
-extern const ParticleDefinition drag_effect = {
+extern const ParticleDefinition dragEffect = {
     .angle = 90,
     .angleVariance = 45,
     .blendFuncDestination = 1,
@@ -83,10 +87,10 @@ extern const ParticleDefinition drag_effect = {
     .startParticleSizeVariance = 3,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition ring_effect = {
+extern const ParticleDefinition ringEffect = {
     .angle = 0.0f,
     .angleVariance = 360.0f,
     .blendFuncDestination = 1,
@@ -137,10 +141,10 @@ extern const ParticleDefinition ring_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition portal_effect_01 = {
+extern const ParticleDefinition portalEffect01 = {
     .angle = 0.0f,
     .angleVariance = 95.0f,
     .blendFuncDestination = 1,
@@ -191,10 +195,10 @@ extern const ParticleDefinition portal_effect_01 = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition bump_effect = {
+extern const ParticleDefinition bumpEffect = {
     .angle = 90.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -245,10 +249,10 @@ extern const ParticleDefinition bump_effect = {
     .startParticleSizeVariance = 1.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition portal_effect_08 = {
+extern const ParticleDefinition portalEffect08 = {
     .angle = 0.0f,
     .angleVariance = 360.0f,
     .blendFuncDestination = 1,
@@ -299,10 +303,10 @@ extern const ParticleDefinition portal_effect_08 = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 100.0f,
     .tangentialAcceleration = -100.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition land_effect = {
+extern const ParticleDefinition landEffect = {
     .angle = 90.0f,
     .angleVariance = 60,
     .blendFuncDestination = 1,
@@ -353,10 +357,10 @@ extern const ParticleDefinition land_effect = {
     .startParticleSizeVariance = 3,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition glass_destroy_01 = {
+extern const ParticleDefinition glassDestroy01 = {
     .angle = 90.0f,
     .angleVariance = 90.0f,
     .blendFuncDestination = 1,
@@ -407,10 +411,10 @@ extern const ParticleDefinition glass_destroy_01 = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition glitter_effect = {
+extern const ParticleDefinition glitterEffect = {
     .angle = 270.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -461,10 +465,10 @@ extern const ParticleDefinition glitter_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition level_complete_01 = {
+extern const ParticleDefinition levelComplete01 = {
     .angle = 270.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -515,10 +519,10 @@ extern const ParticleDefinition level_complete_01 = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition ship_drag_effect = {
+extern const ParticleDefinition shipDragEffect = {
     .angle = 110.0f,
     .angleVariance = 45.0f,
     .blendFuncDestination = 1,
@@ -569,10 +573,10 @@ extern const ParticleDefinition ship_drag_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition speed_effect_fast = {
+extern const ParticleDefinition speedEffectFast = {
     .angle = 180.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -623,10 +627,10 @@ extern const ParticleDefinition speed_effect_fast = {
     .startParticleSizeVariance = 1.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition speed_effect_normal = {
+extern const ParticleDefinition speedEffectNormal = {
     .angle = 180.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -677,10 +681,10 @@ extern const ParticleDefinition speed_effect_normal = {
     .startParticleSizeVariance = 1.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition speed_effect_slow = {
+extern const ParticleDefinition speedEffectSlow = {
     .angle = 180.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -731,10 +735,10 @@ extern const ParticleDefinition speed_effect_slow = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition speed_effect_vfast = {
+extern const ParticleDefinition speedEffectVfast = {
     .angle = 180.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -785,10 +789,64 @@ extern const ParticleDefinition speed_effect_vfast = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition firework = {
+const ParticleDefinition speedEffectFastest = {
+    .angle = 180.0f,
+    .angleVariance = 0.0f,
+    .blendFuncDestination = 1,
+    .blendFuncSource = 770,
+    .duration = 0.5f,
+    .emitterType = 0,
+    .finishColorAlpha = 0.0f,
+    .finishColorBlue = 0.25490198f,
+    .finishColorGreen = 0.25490198f,
+    .finishColorRed = 1.0f,
+    .finishColorVarianceAlpha = 0.0f,
+    .finishColorVarianceBlue = 0.0f,
+    .finishColorVarianceGreen = 0.0f,
+    .finishColorVarianceRed = 0.0f,
+    .finishParticleSize = 0.0f,
+    .finishParticleSizeVariance = 0.0f,
+    .gravityx = 0.0f,
+    .gravityy = 0.0f,
+    .maxParticles = 50.0f,
+    .maxRadius = 40.0f,
+    .maxRadiusVariance = 20.0f,
+    .minRadius = 0.0f,
+    .particleLifespan = 1.0f,
+    .particleLifespanVariance = 0.800000011920929f,
+    .radialAccelVariance = 0.0f,
+    .radialAcceleration = 100.0f,
+    .rotatePerSecond = 0.0f,
+    .rotatePerSecondVariance = 0.0f,
+    .rotationEnd = 0.0f,
+    .rotationEndVariance = 0.0f,
+    .rotationStart = 0.0f,
+    .rotationStartVariance = 0.0f,
+    .sourcePositionVariancex = 10.0f,
+    .sourcePositionVariancey = 160.0f,
+    .sourcePositionx = 471.8299560546875f,
+    .sourcePositiony = 173.6026153564453f,
+    .speed = 1000.0f,
+    .speedVariance = 150.0f,
+    .startColorAlpha = 1.0f,
+    .startColorBlue = 0.25490198f,
+    .startColorGreen = 0.25490198f,
+    .startColorRed = 1.0f,
+    .startColorVarianceAlpha = 0.2000000029802322f,
+    .startColorVarianceBlue = 0.1000000014901161f,
+    .startColorVarianceGreen = 0.0f,
+    .startColorVarianceRed = 0.0f,
+    .startParticleSize = 5.0f,
+    .startParticleSizeVariance = 2.0f,
+    .tangentialAccelVariance = 0.0f,
+    .tangentialAcceleration = 0.0f,
+    .textureFileName = TextureFileName::TextureSquarePng
+};
+
+const ParticleDefinition firework = {
     .angle = 0.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -839,10 +897,10 @@ extern const ParticleDefinition firework = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition explode_effect = {
+extern const ParticleDefinition explodeEffect = {
     .angle = 0.0f,
     .angleVariance = 360.0f,
     .blendFuncDestination = 1,
@@ -893,10 +951,10 @@ extern const ParticleDefinition explode_effect = {
     .startParticleSizeVariance = 5.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition coin_effect = {
+extern const ParticleDefinition coinEffect = {
     .angle = 270.0f,
     .angleVariance = 0.0f,
     .blendFuncDestination = 1,
@@ -947,10 +1005,10 @@ extern const ParticleDefinition coin_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition coin_pickup_effect = {
+extern const ParticleDefinition coinPickupEffect = {
     .angle = 0.0f,
     .angleVariance = 360.0f,
     .blendFuncDestination = 1,
@@ -1001,10 +1059,10 @@ extern const ParticleDefinition coin_pickup_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition burst_effect = {
+extern const ParticleDefinition burstEffect = {
     .angle = 330.0f,
     .angleVariance = 45.0f,
     .blendFuncDestination = 1,
@@ -1055,10 +1113,10 @@ extern const ParticleDefinition burst_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 957.03125f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition boost_01_effect = {
+extern const ParticleDefinition boost01Effect = {
     .angle = 0.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -1109,10 +1167,10 @@ extern const ParticleDefinition boost_01_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition boost_02_effect = {
+extern const ParticleDefinition boost02Effect = {
     .angle = 0.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -1163,10 +1221,10 @@ extern const ParticleDefinition boost_02_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition boost_03_effect = {
+extern const ParticleDefinition boost03Effect = {
     .angle = 0.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -1217,10 +1275,10 @@ extern const ParticleDefinition boost_03_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition boost_04_effect = {
+extern const ParticleDefinition boost04Effect = {
     .angle = 0.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -1271,10 +1329,10 @@ extern const ParticleDefinition boost_04_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition end_effect_portal = {
+extern const ParticleDefinition endEffectPortal = {
     .angle = 0.0f,
     .angleVariance = 95.0f,
     .blendFuncDestination = 1,
@@ -1325,10 +1383,10 @@ extern const ParticleDefinition end_effect_portal = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition ship_effect = {
+extern const ParticleDefinition shipEffect = {
     .angle = -90,
     .angleVariance = -45,
     .blendFuncDestination = 1,
@@ -1379,10 +1437,10 @@ extern const ParticleDefinition ship_effect = {
     .startParticleSizeVariance = 3,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition ship_fire_effect = {
+extern const ParticleDefinition shipFireEffect = {
     .angle = 90,
     .angleVariance = 45,
     .blendFuncDestination = 1,
@@ -1433,10 +1491,10 @@ extern const ParticleDefinition ship_fire_effect = {
     .startParticleSizeVariance = 2,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition touch_drag_effect = {
+extern const ParticleDefinition touchDragEffect = {
     .angle = 0,
     .angleVariance = 180,
     .blendFuncDestination = 1,
@@ -1487,10 +1545,10 @@ extern const ParticleDefinition touch_drag_effect = {
     .startParticleSizeVariance = 1,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition touch_explosion_effect = {
+extern const ParticleDefinition touchExplosionEffect = {
     .angle = 0.0f,
     .angleVariance = 360.0f,
     .blendFuncDestination = 1,
@@ -1541,10 +1599,10 @@ extern const ParticleDefinition touch_explosion_effect = {
     .startParticleSizeVariance = 4.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
-extern const ParticleDefinition star_effect = {
+extern const ParticleDefinition starEffect = {
     .angle = 270.0f,
     .angleVariance = 180.0f,
     .blendFuncDestination = 1,
@@ -1595,11 +1653,11 @@ extern const ParticleDefinition star_effect = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 0.0f,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
 
 
-extern const ParticleDefinition burst_effect2 = {
+extern const ParticleDefinition burstEffect2 = {
     .angle = 330.0f,
     .angleVariance = 45.0f,
     .blendFuncDestination = 1,
@@ -1650,5 +1708,7 @@ extern const ParticleDefinition burst_effect2 = {
     .startParticleSizeVariance = 2.0f,
     .tangentialAccelVariance = 600,
     .tangentialAcceleration = 0.0f,
-    .textureFileName = TEXTURE_SQUARE_PNG,
+    .textureFileName = TextureFileName::TextureSquarePng
 };
+
+}
