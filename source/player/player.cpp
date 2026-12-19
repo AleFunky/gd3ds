@@ -370,6 +370,12 @@ float getBallRotationSpeed(Player *player) {
     return 120 / speed;
 }
 
+static void shipSetBufferingEnd(Player *player) {
+    if (player->bufferingState != static_cast<int>(BufferingState::BufferEnd)) {
+        player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
+    }
+}
+
 void shipGamemode(Player *player) {
     float scale = (player->mini) ? 0.6f : 1.f;
 
@@ -440,11 +446,12 @@ void shipGamemode(Player *player) {
         if (!currInput.holdJump && !legacyFalling) shipMod = 1.2f;
         float boost = (currInput.holdJump && legacyFalling) ? 0.5f : 0.4f;
         player->gravity = -shipMod * boost * (player->mini ? 3287.186216f : 2794.108284f);
-        if (currInput.holdJump) player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
+        if (currInput.holdJump) 
+            shipSetBufferingEnd(player);
     } else if (state.dual) {
         // Make both dual players symmetric by using inverted ship gravity
         if (currInput.holdJump) {
-            player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
+            shipSetBufferingEnd(player);
             if (player->velY <= -velocityThresholds[state.speed])
                 player->gravity = player->mini ? 1643.5872f : 1397.0491f;
             else
@@ -457,7 +464,7 @@ void shipGamemode(Player *player) {
         }
     } else {
         if (currInput.holdJump) {
-            player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
+            shipSetBufferingEnd(player);
             if (player->velY <= grav(player, velocityThresholds[state.speed]))
                 player->gravity = player->mini ? 1643.5872f : 1397.0491f;
             else
