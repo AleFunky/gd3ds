@@ -215,6 +215,7 @@ void drawPlayerGraphics();
 void addDashBoom(float x, float y, float rotation);
 void addGravityDashBoom(float x, float y, float rotation);
 void addSpiderDashEffect(float x, float fromY, float toY, bool upsideDown, Color color);
+void updateSpiderDashEffect(float delta);
 void updateDashBooms(float delta);
 void drawDashBooms(void);
 int getCoinTexture(int tex, int ticks);

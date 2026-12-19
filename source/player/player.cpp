@@ -1023,6 +1023,7 @@ void spiderTestJump(Player *player, bool isRetry) {
     player->inverseRotation = false;
     player->snapRotation = true;
     player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
+    player->holdingJumpCancelled = true;
 
     Color dashColor = getWhiteIfBlack(state.currentPlayer == 1 ? p1Color : p2Color);
     addSpiderDashEffect(player->x, oldY, landY, player->upsideDown, dashColor);

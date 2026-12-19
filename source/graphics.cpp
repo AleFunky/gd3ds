@@ -2263,7 +2263,7 @@ void addSpiderDashEffect(float x, float fromY, float toY, bool upsideDown, Color
     fx->startFrame = state.player.frame;
 }
 
-static void drawSpiderDashEffects(void) {
+void updateSpiderDashEffect(float delta) {
     static unsigned int lastFrame = 0;
 
     if (!playerEffectsSheet) return;
@@ -2278,7 +2278,9 @@ static void drawSpiderDashEffects(void) {
         }
         lastFrame = frameCounter;
     }
+}
 
+static void drawSpiderDashEffects(void) {
     for (int i = 0; i < MAX_SPIDER_DASH_FX; i++) {
         SpiderDashEffect *fx = &spiderDashEffects[i];
         if (!fx->active) continue;

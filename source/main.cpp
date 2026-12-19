@@ -1534,6 +1534,8 @@ void gameLoop() {
             motionTrailUpdate(&trailP2, delta);
             motionTrailUpdateWaveTrail(&waveTrailP2, delta);
             updateP1Trail(&state.player2, 1);
+
+            updateSpiderDashEffect(delta);
             
             // If not dual, fade the p2 wave trial
             if (!state.dual) {
