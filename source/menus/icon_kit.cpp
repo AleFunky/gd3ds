@@ -140,6 +140,9 @@ static void setTrailIndex(UIElement *e) {
         e->enabled = true;
         uiIconSetSelected((UIIcon *) e, *currentIcons[gamemodePage] == newIndex);
         uiIconSetGamemodeIndex((UIIcon *) e, gamemodePage, newIndex);
+
+        uiElementSetScale(e, .8f);
+
         iconCounter++;
     } else {
         e->enabled = false;
