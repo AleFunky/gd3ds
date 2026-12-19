@@ -1006,6 +1006,7 @@ void uploadToTouchBuffer(int obj) {
     if (!buffer) return;
 
     buffer->sourceObj = obj;
+    buffer->active = true;
 }
 
 static bool touchToggleValue(TouchTrigger *trigger) {
@@ -1036,6 +1037,7 @@ void handleTouchTriggers(void) {
     int total = touchTriggerCount;
     for (int i = 0; i < total; i++) {
         TouchTriggerBuffer buffer = touchTriggerBuffer[i];
+        if (!buffer.active) continue;
 
         TouchTrigger *trigger = getTouchTrigger(buffer.sourceObj);
         if (!trigger) continue;
@@ -1070,6 +1072,15 @@ void handleTouchTriggers(void) {
             toggleGroup(trigger->targetGroup, !buffer.applied, true);
         }
     }
+
+    int count = 0;
+    for (int slot = 0; slot < touchTriggerCount; slot++) {
+        if (!touchTriggerBuffer[slot].active) continue;
+        if (count != slot) touchTriggerBuffer[count] = touchTriggerBuffer[slot];
+        count++;
+    }
+
+    touchTriggerCount = count;
 }
 
 void handleFollowPlayerYTriggers(void) {
@@ -1864,6 +1875,12 @@ static void stopActions(int group) {
 
     for (int i = 0; i < spawnTriggerCount; i++) {
         SpawnTriggerBuffer *buffer = &spawnTriggerBuffer[i];
+        if (!buffer->active || !objectInGroup(buffer->sourceObj, group)) continue;
+        buffer->active = false;
+    }
+
+    for (int i = 0; i < touchTriggerCount; i++) {
+        TouchTriggerBuffer *buffer = &touchTriggerBuffer[i];
         if (!buffer->active || !objectInGroup(buffer->sourceObj, group)) continue;
         buffer->active = false;
     }

@@ -110,6 +110,7 @@ struct CountTriggerBuffer {
 };
 
 struct TouchTriggerBuffer {
+    bool active;
     bool applied;
     unsigned char heldMask;
     int sourceObj;
