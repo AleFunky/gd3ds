@@ -847,8 +847,8 @@ static int spiderCollect(float minX, float minY, float maxX, float maxY, int *ou
     int solidMinY = (int)floorf(minY / SECTION_SIZE);
     int solidMaxY = (int)floorf(maxY / SECTION_SIZE);
 
-    for (int sy = solidMinY; sy <= solidMaxY; sy++) {
-        for (int sx = solidMinX; sx <= solidMaxX; sx++) {
+    for (int sy = solidMinY - 1; sy <= solidMaxY + 1; sy++) {
+        for (int sx = solidMinX - 1; sx <= solidMaxX + 1; sx++) {
             Section *sec = getSection(sx, sy);
 
             for (int i = 0; i < sec->objectCount; i++) {
@@ -907,17 +907,15 @@ void spiderTestJump(Player *player, bool isRetry) {
     float playerBottom = player->y - playerHeight * 0.5f;
     float playerTop = player->y + playerHeight * 0.5f;
 
-    float min_teleport = MAX(state.groundY, player->y - 3000.0f);
-    float max_teleport = MIN(state.ceilingY, player->y + 3000.0f);
+    float min_teleport = state.groundY;
+    float max_teleport = state.ceilingY;
 
     float tolerance = 2.0f;
 
     float solidMinY = !player->upsideDown ? (playerTop - tolerance) : min_teleport;
     float solidMaxY = !player->upsideDown ? max_teleport : (playerBottom + tolerance);
 
-    bool goingLeft = state.mirrorMult < 0;
-
-    float solidMinX = goingLeft ? (playerLeft - playerWidth * 0.5f - 1.0f) : (playerLeft + playerWidth * 0.5f);
+    float solidMinX = playerLeft + playerWidth * 0.5f;
     float solidMaxX = solidMinX + (playerWidth * 0.5f + 1.0f);
 
     float hazardMinX = playerLeft;
@@ -969,11 +967,7 @@ void spiderTestJump(Player *player, bool isRetry) {
             if ((!player->upsideDown && landY < player->y - 10.0f) ||
                 (player->upsideDown && landY > player->y + 10.0f)) continue;
 
-            if (!goingLeft) {
-                if (objGetLeft(obj) <= player->x) break;
-            } else {
-                if (objGetRight(obj) >= player->x) break;
-            }
+            if (objGetLeft(obj) <= player->x) break;
 
             bool hit = false;
 
