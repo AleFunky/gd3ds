@@ -440,11 +440,11 @@ void shipGamemode(Player *player) {
         if (!currInput.holdJump && !legacyFalling) shipMod = 1.2f;
         float boost = (currInput.holdJump && legacyFalling) ? 0.5f : 0.4f;
         player->gravity = -shipMod * boost * (player->mini ? 3287.186216f : 2794.108284f);
-        if (currInput.holdJump) player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
+        if (currInput.holdJump) player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
     } else if (state.dual) {
         // Make both dual players symmetric by using inverted ship gravity
         if (currInput.holdJump) {
-            player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
+            player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
             if (player->velY <= -velocityThresholds[state.speed])
                 player->gravity = player->mini ? 1643.5872f : 1397.0491f;
             else
@@ -457,7 +457,7 @@ void shipGamemode(Player *player) {
         }
     } else {
         if (currInput.holdJump) {
-            player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
+            player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
             if (player->velY <= grav(player, velocityThresholds[state.speed]))
                 player->gravity = player->mini ? 1643.5872f : 1397.0491f;
             else
@@ -667,7 +667,7 @@ void waveGamemode(Player *player) {
  
     if (gameState == static_cast<int>(GameState::StateGame) && player->cutsceneTimer == 0 && !state.mirroring) waveTrail->opacity = 1.f;
 
-    if (player->bufferingState == static_cast<int>(BufferingState::BufferReady)) player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
+    if (player->bufferingState == static_cast<int>(BufferingState::BufferReady)) player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
 
     bool input = (currInput.holdJump);
     player->gravity = 0;

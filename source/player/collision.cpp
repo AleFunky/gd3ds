@@ -327,6 +327,14 @@ void doBallReflection() {
     }
 }
 
+static void transitionOrbBuffer(Player *player) {
+    if (state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeShip) || state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeWave)) {
+        if (player->bufferingState == static_cast<int>(BufferingState::BufferEndExpectTransition)) {
+            player->bufferingState = static_cast<int>(BufferingState::BufferReady);
+        }
+    }
+}
+
 void setDualBounds() {
     int height = MAX(dualGamemodeHeights[state.player.gamemode],
                  dualGamemodeHeights[state.player2.gamemode]);
@@ -1178,6 +1186,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     pseudoCheckpointExists = false;
                     flipOtherPlayer(state.currentPlayer ^ 1);
                     updateRotationDirection(player);
+
+                    transitionOrbBuffer(player);
                 }
 
                 if (state.dual) {
@@ -1217,6 +1227,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                         effect->def.colorG = 100 / 255.f;
                         effect->def.colorB = 0 / 255.f;
                     }
+
+                    transitionOrbBuffer(player);
                 }
 
                 if (state.dual) {
@@ -1257,6 +1269,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                         effect->def.colorG = 50 / 255.f;
                         effect->def.colorB = 50 / 255.f;
                     }
+
+                    transitionOrbBuffer(player);
                 }
 
                 if (state.dual) {
@@ -1392,9 +1406,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     setCheckpointTimer(0);
                     pseudoCheckpointExists = false;
 
-                    if (currInput.holdJump && state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeShip)) {
-                        player->bufferingState = static_cast<int>(BufferingState::BufferReady);
-                    }
+                    transitionOrbBuffer(player);
 
                     player->inverseRotation = false;
                     player->snapRotation = true;
@@ -1436,10 +1448,8 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     player->inverseRotation = false;
                     player->rotation = 0;
                     flipOtherPlayer(state.currentPlayer ^ 1);
-
-                    if (state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeShip) || state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeWave)) {
-                        player->bufferingState = static_cast<int>(BufferingState::BufferReady);
-                    }
+                    
+                    transitionOrbBuffer(player);
 
                     UseEffect *effect = addUseEffect(objects.x[obj], objects.y[obj], obj, &portalUseEffect, getUseEffectArrayPtr(GFX_TOP));
                     if (effect) {

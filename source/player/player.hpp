@@ -221,7 +221,8 @@ struct PlayerAction {
 enum class BufferingState {
     BufferNone,
     BufferReady,
-    BufferEnd
+    BufferEnd,
+    BufferEndExpectTransition,
 };
 
 enum class PlayerSpeeds {
