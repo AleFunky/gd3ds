@@ -139,6 +139,8 @@ extern bool inLevelComplete;
 extern float accumulator;
 extern bool fixedDt;
 
+extern bool isLevelStart;
+
 void allocateParticles();
 void freeParticles();
 void initParticles(Color p1Color, Color p2Color);

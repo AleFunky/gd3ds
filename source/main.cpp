@@ -123,6 +123,8 @@ const char *cheatNames[static_cast<int>(Cheats::CheatCount)] = {
 float accumulator = 0.f;
 bool fixedDt = true;
 
+bool isLevelStart = false;
+
 #define TARGET_FPS 60
 #define PI_SUBSTEP_BUCKETS (STEPS_HZ / TARGET_FPS)
 
@@ -1059,6 +1061,7 @@ void gameLoop() {
         pausePlaybackMP3();
     }
 
+    isLevelStart = true;
     bool beingFaded = true;
     float levelStartDelay = 1.f;
 
@@ -1196,9 +1199,11 @@ void gameLoop() {
                 }
                 accumulator += physicsDelta;
                 
+                isLevelStart = false;
                 if (levelStartDelay > 0.f) {
                     levelStartDelay -= delta;
                     accumulator = 0.f;
+                    isLevelStart = true;
                 }
 
                 lastSteps = steps;

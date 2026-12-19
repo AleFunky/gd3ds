@@ -232,7 +232,7 @@ void unpauseGame() {
     if (piEnabled) {
         syncPreciseInput(true);
     }
-    if (state.deathTimer <= 0 && (songLoaded || state.practiceMode)) {
+    if (state.deathTimer <= 0 && (songLoaded || state.practiceMode) && !isLevelStart) {
         unpausePlaybackMP3();
     }
     uiRunFuncOnTag(screenTop, "coin_1", uiDisableElement);
