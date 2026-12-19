@@ -2902,6 +2902,7 @@ static void generateOrangePortals(int orangeStart);
 void setColorChannels(void);
 void loadOnlineLevelInfo(char *levelString);
 void loadLevelInfo(char *data, char *levelString);
+void loadGMDInfo(char *gmd);
 
 static int loadLevelStream(const LevelStreamInput *input, char *gmdData, bool online) {
     LevelStreamScan scan = {0};
@@ -3293,8 +3294,10 @@ void loadLevelInfo(char *data, char *levelString) {
 
     // why the hell is this a tertiary 
     levelInfo.lowDetail = currentLevelEntry ? currentLevelEntry->data.lowDetail : false;
+}
 
-    char *gmdSongID = extractGMDKey((const char *) data, "k8", "i");
+void loadGMDInfo(char *gmd) {
+    char *gmdSongID = extractGMDKey((const char *) gmd, "k8", "i");
     if (!gmdSongID) {
         levelInfo.songID = 0; // Stereo Madness
     } else {
@@ -3302,7 +3305,7 @@ void loadLevelInfo(char *data, char *levelString) {
         free(gmdSongID);
     }
 
-    char *gmdCustomSongID = extractGMDKey((const char *) data, "k45", "i");
+    char *gmdCustomSongID = extractGMDKey((const char *) gmd, "k45", "i");
     if (!gmdCustomSongID) {
         levelInfo.customSongID = -1;
     } else {
@@ -3310,7 +3313,7 @@ void loadLevelInfo(char *data, char *levelString) {
         free(gmdCustomSongID);
     }
 
-    char *levelNameData = extractGMDKey((const char *) data, "k2", "s");
+    char *levelNameData = extractGMDKey((const char *) gmd, "k2", "s");
     if (levelNameData) {
         snprintf(levelInfo.levelName, sizeof(levelInfo.levelName), "%s", levelNameData);
         free(levelNameData);
@@ -3318,7 +3321,7 @@ void loadLevelInfo(char *data, char *levelString) {
         snprintf(levelInfo.levelName, sizeof(levelInfo.levelName), "%s", defaultName);
     }
 
-    char *creatorNameData = extractGMDKey((const char *) data, "k5", "s");
+    char *creatorNameData = extractGMDKey((const char *) gmd, "k5", "s");
     if (creatorNameData) {
         snprintf(levelInfo.creatorName, sizeof(levelInfo.creatorName), "%s", creatorNameData);
         free(creatorNameData);
@@ -3358,6 +3361,8 @@ int loadLevel(const char *path) {
             return static_cast<int>(LevelLoadError::LoadOutOfMemory);
         }
     }
+    
+    loadGMDInfo(level);
 
     char *k4End = NULL;
     char *b64 = extractGMDKeyInPlace(level, "k4", "s", &k4End);
