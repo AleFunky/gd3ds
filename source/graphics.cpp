@@ -724,10 +724,8 @@ float getObjectPulse(float amplitude, int id, int layer) {
 }
 
 int getColorType(const GameObject *gameObj, int obj, int colType) {
-    // Check for the presence of 1.9 color channel
-    if (objects.v1p9ColChannel[obj]) {
-        colType = static_cast<int>(ColorType::ColorTypeBase);
-    } else {
+    // Check for the lack of presence of 1.9 color channel
+    if (!objects.v1p9ColChannel[obj]) {
         if (colType == static_cast<int>(ColorType::ColorTypeDetail)) {
             if (!objHasMain(gameObj)) {
                 colType = gameObj->swapBaseDetail ? static_cast<int>(ColorType::ColorTypeBase) : static_cast<int>(ColorType::ColorTypeOnlyDetail);
