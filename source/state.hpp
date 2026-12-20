@@ -109,8 +109,8 @@ struct ShakeData {
 };
 
 struct GamePlayState {
-    float unmodCamX;
-    float unmodCamY;
+    float trueCameraX;
+    float trueCameraY;
 
     float cameraX;
     float cameraY;

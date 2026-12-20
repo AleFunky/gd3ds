@@ -60,12 +60,12 @@ u32 userCoinIconTint(bool collected, bool hasRate) {
 
 void setCameraX(float x) {
     state.cameraX = x;
-    state.unmodCamX = x;
+    state.trueCameraX = x;
 }
 
 void setCameraY(float y) {
     state.cameraY = y;
-    state.unmodCamY = y;
+    state.trueCameraY = y;
 }
 
 static bool isBoundedGamemode(Player* player){
@@ -75,8 +75,8 @@ static bool isBoundedGamemode(Player* player){
 void updateCamera() {
     Player *player = &state.player;
     float playerCameraXOffset = settingsState.swapGameplayScreens ? PLAYER_CAMERA_X_OFFSET_BOT : PLAYER_CAMERA_X_OFFSET;
-    state.oldCameraX = state.cameraX;
-    state.oldCameraY = state.cameraY;
+    state.oldCameraX = state.trueCameraX;
+    state.oldCameraY = state.trueCameraY;
 
     float playableHeight = state.ceilingY - state.groundY;
     float calcHeight = 0;
@@ -87,12 +87,12 @@ void updateCamera() {
     state.groundYGfx = easeOut(state.groundYGfx, calcHeight, 0.02f);
 
     if (levelInfo.wallY == 0) {
-        if (state.cameraX + SCREEN_WIDTH_AREA >= levelInfo.wallX - (4.5f * 30.f)) {
+        if (state.trueCameraX + SCREEN_WIDTH_AREA >= levelInfo.wallX - (4.5f * 30.f)) {
             levelInfo.wallY = MAX(state.cameraYMiddle, 60 + ((SCREEN_HEIGHT_AREA / 2) - LEVEL_Y_OFFSET));
         }
     }
 
-    float camera_x_right = state.cameraX + SCREEN_WIDTH_AREA;
+    float camera_x_right = state.trueCameraX + SCREEN_WIDTH_AREA;
 
     // Cap at camera_x
     if (levelInfo.wallY > 0 && (camera_x_right >= levelInfo.wallX - CAMERA_X_WALL_OFFSET)) {
@@ -106,7 +106,7 @@ void updateCamera() {
 
     if (levelInfo.wallY > 0 && (camera_x_right >= levelInfo.wallX - CAMERA_X_WALL_OFFSET)) {
         if (state.cameraWallTimer == 0) {
-            state.cameraWallInitialY = state.cameraY;
+            state.cameraWallInitialY = state.trueCameraY;
         }
 
         float finalCameraXWall = levelInfo.wallX - (SCREEN_WIDTH_AREA);
@@ -116,7 +116,7 @@ void updateCamera() {
         setCameraY(easeValue(EaseTypes::EaseInOut, state.cameraWallInitialY, finalCameraYWall, state.cameraWallTimer, CAMERA_WALL_ANIM_DURATION, 2.0f));
         state.cameraWallTimer += delta;
     } else { 
-        float camY = state.cameraY;
+        float camY = state.trueCameraY;
 
         float targetY = camY;
 
@@ -153,7 +153,7 @@ void updateCamera() {
         setCameraX(player->x - playerCameraXOffset/SCALE);
         
         if (state.currentData.attempts == 1) {
-            if (state.cameraX < FIRST_ATTEMPT_CAMERA_OFFSET) {
+            if (state.trueCameraX < FIRST_ATTEMPT_CAMERA_OFFSET) {
                 setCameraX(FIRST_ATTEMPT_CAMERA_OFFSET);
             }
         }
@@ -164,8 +164,8 @@ void updateCamera() {
         }
     }
     
-    state.cameraXMiddle = state.cameraX + (SCREEN_WIDTH_AREA / 2);
-    state.cameraYMiddle = state.cameraY + (SCREEN_HEIGHT_AREA / 2) - LEVEL_Y_OFFSET;
+    state.cameraXMiddle = state.trueCameraX + (SCREEN_WIDTH_AREA / 2);
+    state.cameraYMiddle = state.trueCameraY + (SCREEN_HEIGHT_AREA / 2) - LEVEL_Y_OFFSET;
 }
 
 void setHitboxSize(Player *player, int gamemode) {
@@ -715,15 +715,15 @@ void startShake(float duration, float strength) {
 
 void handleShake(float delta) {
     if (state.shakeData.active) {
-        state.cameraX = state.unmodCamX + state.shakeData.strength * randomFloat(-1, 1);
-        state.cameraY = state.unmodCamY + state.shakeData.strength * randomFloat(-1, 1);
+        state.cameraX = state.trueCameraX + state.shakeData.strength * randomFloat(-1, 1);
+        state.cameraY = state.trueCameraY + state.shakeData.strength * randomFloat(-1, 1);
         state.shakeData.timer -= delta;
 
         // End of shake
         if (state.shakeData.timer < 0) {
             state.shakeData.active = false;
-            state.cameraX = state.unmodCamX;
-            state.cameraY = state.unmodCamY;
+            state.cameraX = state.trueCameraX;
+            state.cameraY = state.trueCameraY;
         }
     }
 }
