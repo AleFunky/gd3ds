@@ -68,7 +68,11 @@ void setCameraY(float y) {
     state.unmodCamY = y;
 }
 
-void runCamera() {
+static bool isBoundedGamemode(Player* player){
+    return (player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && player->gamemode != static_cast<int>(IconGamemode::GamemodeRobot)) || state.dual;
+}
+
+void updateCamera() {
     Player *player = &state.player;
     float playerCameraXOffset = settingsState.swapGameplayScreens ? PLAYER_CAMERA_X_OFFSET_BOT : PLAYER_CAMERA_X_OFFSET;
     state.oldCameraX = state.cameraX;
@@ -77,7 +81,7 @@ void runCamera() {
     float playableHeight = state.ceilingY - state.groundY;
     float calcHeight = 0;
 
-    if ((player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && player->gamemode != static_cast<int>(IconGamemode::GamemodeRobot)) || state.dual) {
+    if (isBoundedGamemode(player)) {
         calcHeight = (SCREEN_HEIGHT_AREA - playableHeight) / 2;
     }
     state.groundYGfx = easeOut(state.groundYGfx, calcHeight, 0.02f);
@@ -110,13 +114,13 @@ void runCamera() {
 
         setCameraX(easeValue(EaseTypes::EaseInOut, finalCameraXWall - CAMERA_X_WALL_OFFSET, finalCameraXWall, state.cameraWallTimer, CAMERA_WALL_ANIM_DURATION, 2.0f));
         setCameraY(easeValue(EaseTypes::EaseInOut, state.cameraWallInitialY, finalCameraYWall, state.cameraWallTimer, CAMERA_WALL_ANIM_DURATION, 2.0f));
-        state.cameraWallTimer += STEPS_DT;
+        state.cameraWallTimer += delta;
     } else { 
         float camY = state.cameraY;
 
         float targetY = camY;
 
-        if ((player->gamemode == static_cast<int>(IconGamemode::GamemodePlayer) || player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) && !state.dual) {
+        if (!isBoundedGamemode(player)) {
             float playerY = player->y;
 
             float upsideDownOffset = (player->upsideDown ? -30.f : 0);
@@ -154,9 +158,9 @@ void runCamera() {
             }
         }
 
-        if (state.currentData.attempts > 1 || player->x - playerCameraXOffset/SCALE >= FIRST_ATTEMPT_CAMERA_OFFSET) {
-            state.groundX += player->velX * STEPS_DT * state.mirrorSpeedFactor;
-            state.backgroundX += player->velX * STEPS_DT * state.mirrorSpeedFactor;
+        if ((state.currentData.attempts > 1 || player->x - playerCameraXOffset/SCALE >= FIRST_ATTEMPT_CAMERA_OFFSET) && !state.dead) {
+            state.groundX += player->velX * delta * state.mirrorSpeedFactor;
+            state.backgroundX += player->velX * delta * state.mirrorSpeedFactor;
         }
     }
     
@@ -340,7 +344,7 @@ void initLevelBounds() {
         setupDual();
         setDualBounds();
     }
-    runCamera();
+    updateCamera();
 
     // Set camera vertical pos
     state.cameraY = state.cameraIntendedY;
@@ -523,7 +527,7 @@ void handleBgFlash() {
             break;
         
         case FlashState::FlashFirstLight:
-            data->timer -= STEPS_DT;
+            data->timer -= delta;
             if (data->timer <= 0) {
                 data->state = FlashState::FlashUnlighted;
                 data->timer = FLASH_TIME_2;
@@ -531,7 +535,7 @@ void handleBgFlash() {
             }
             break;
         case FlashState::FlashUnlighted:
-            data->timer -= STEPS_DT;
+            data->timer -= delta;
             if (data->timer <= 0) {
                 data->state = FlashState::FlashSecondLight;
                 data->timer = FLASH_TIME_2;
@@ -539,7 +543,7 @@ void handleBgFlash() {
             }
             break;
         case FlashState::FlashSecondLight:
-            data->timer -= STEPS_DT;
+            data->timer -= delta;
             if (data->timer <= 0) {
                 // End flash
                 data->state = FlashState::FlashNone;

@@ -216,7 +216,7 @@ void setGamemode(Player *player, int gamemode);
 void setMini(Player *player, bool mini);
 void firstLoadInitVariables();
 void initVariables();
-void runCamera();
+void updateCamera();
 
 void handleDeath(Player *player, bool pauseSong);
 

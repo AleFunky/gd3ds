@@ -1303,8 +1303,6 @@ void gameLoop() {
                     float stepTriggerTime = (endStepTriggers - startStepTriggers) / (CPU_TICKS_PER_MSEC);
                     snapshot.stepTriggerMs += stepTriggerTime;
 
-                    runCamera();
-                    handleBgFlash();
                     handleRespawnEffect();
 
                     u64 endPhysics = svcGetSystemTick();
@@ -1411,6 +1409,9 @@ void gameLoop() {
                     continue;
                 }
             }
+
+            updateCamera();
+            handleBgFlash();
 
             handlePracticeMode();
             handleShake(delta);
