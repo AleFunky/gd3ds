@@ -1006,7 +1006,7 @@ void spawnObjectAt(
 
             vo->obj = objGame;
             vo->layer = i + 2;
-            vo->colType = obj->colorType;
+            vo->colType = c->colorType;
             vo->swapBaseDetail = obj->swapBaseDetail;
             vo->opacity = c->opacity;
             vo->colChannel = getColorChannel(c->colorType, objGame, obj);
