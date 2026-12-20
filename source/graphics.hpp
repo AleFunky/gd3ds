@@ -54,6 +54,7 @@ struct SpriteObject {
     unsigned char colType;
     signed char zlayer;
     unsigned char layer;
+    bool swapBaseDetail;
     bool blending;
     bool hidden;
 };

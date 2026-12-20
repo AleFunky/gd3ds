@@ -23,8 +23,8 @@ enum class ColorType {
    ColorTypeDetail,
    ColorTypeBlack,
    ColorTypeWhite,
-   ColorTypeGlow,
-   ColorTypeOnlyDetail,};
+   ColorTypeGlow
+};
 
 enum class HitboxType {
    HitboxSpecial = 0,

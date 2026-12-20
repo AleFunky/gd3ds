@@ -1391,6 +1391,15 @@ void handleSpawnTriggers(void) {
     }
 }
 
+// Helper to decide if the pulse trigger should pulse the main color channel
+static bool pulseTargetsMain(const PulseTriggerBuffer *buffer, int objIdx) {
+    bool both = !buffer->mainOnly && !buffer->detailOnly;
+    if (both) return true;
+    if (!buffer->mainOnly) return false;
+
+    return gameObjects[objects.id[objIdx]].colorType != static_cast<int>(ColorType::ColorTypeDetail);
+}
+
 static void pulseRegister(PulseTriggerBuffer *buffer, PulseTrigger *trigger) {
     int channel = trigger->targetGroup;
 
@@ -1426,7 +1435,7 @@ static void pulseRegister(PulseTriggerBuffer *buffer, PulseTrigger *trigger) {
 
         for (int i = 0; i < p->count; i++) {
             int objIdx = p->objects[i];
-            if (both || buffer->mainOnly) {
+            if (pulseTargetsMain(buffer, objIdx)) {
                 objects.numMainPulses[objIdx]++;
                 objects.mainBeingPulsed[objIdx] = true;
             }
@@ -1541,12 +1550,13 @@ void handlePulseTriggers(void) {
         PulseTriggerBuffer *buffer = &pulseTriggerBuffer[gi];
         if (!buffer->active || buffer->pulseTargetType != PULSE_TARGET_GROUP) continue;
         bool both = !buffer->mainOnly && !buffer->detailOnly;
+
         GroupNode *p = getGroup(buffer->targetGroup);
         if (!p) continue;
         for (int i = 0; i < p->count; i++) {
             int objIdx = p->objects[i];
             if (objIdx < 0 || objIdx >= objects.count) continue;
-            if (both || buffer->mainOnly) {
+            if (pulseTargetsMain(buffer, objIdx)) {
                 objects.mainColor[objIdx] = objects.mainNonPulseColor[objIdx];
                 objects.mainBeingPulsed[objIdx] = true;
             }
@@ -1580,7 +1590,7 @@ void handlePulseTriggers(void) {
         for (int i = 0; i < p->count; i++) {
             int objIdx = p->objects[i];
             if (objIdx < 0 || objIdx >= objects.count) continue;
-            if (both || buffer->mainOnly) {
+            if (pulseTargetsMain(buffer, objIdx)) {
                 Color target = buffer->color;
                 if (buffer->pulseMode == PULSE_MODE_HSV && buffer->copiedColorID == 0) {
                     target = hsvCombine(objects.mainColor[objIdx], buffer->copiedHSV);
@@ -1622,7 +1632,7 @@ void handlePulseTriggers(void) {
                 for (int i = 0; i < count; i++) {
                     int objIdx = p->objects[i];
                     if (objIdx < 0 || objIdx >= objects.count) continue;
-                    if (both || buffer->mainOnly) {
+                    if (pulseTargetsMain(buffer, objIdx)) {
                         objects.numMainPulses[objIdx]--;
                         if (!objects.numMainPulses[objIdx]) {
                             objects.mainBeingPulsed[objIdx] = false;

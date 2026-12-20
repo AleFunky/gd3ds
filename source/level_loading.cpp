@@ -2182,16 +2182,8 @@ int parseGdObject(char *objStr, char *objEnd, int obj, int capacity) {
         const GameObject *gameObject = &gameObjects[objects.id[obj]];
 
         // Get proper color channels
-        if (gameObject->swapBaseDetail) {
-            if (!objHasMain(gameObject)) {
-                if (!objects.colChannel[obj]) objects.colChannel[obj] = gameObject->baseColor;
-            } else {
-                if (!objects.detailColChannel[obj]) objects.detailColChannel[obj] = gameObject->baseColor;
-            }
-        } else {
-            if (!objects.colChannel[obj]) objects.colChannel[obj] = gameObject->baseColor;
-            if (!objects.detailColChannel[obj]) objects.detailColChannel[obj] = gameObject->detailColor ? gameObject->detailColor : 1;
-        }
+        if (!objects.colChannel[obj]) objects.colChannel[obj] = gameObject->baseColor;
+        if (!objects.detailColChannel[obj]) objects.detailColChannel[obj] = gameObject->detailColor ? gameObject->detailColor : 1;
 
         // Give each object its own random value
         objects.random[obj] = rand();

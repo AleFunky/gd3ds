@@ -356,52 +356,6 @@ bool objectFades(int obj) {
 
 int getGlowChannel(int obj);
 
-inline int getColorChannel(int colType, int obj, const GameObject *gameObj) {
-    int objID = objects.id[obj];
-    int colChannel = gameObj->baseColor;
-    if (colType == static_cast<int>(ColorType::ColorTypeGlow)) {
-        colChannel = getGlowChannel(obj);
-        if (colChannel != static_cast<int>(ColorChannelIDs::ChannelObjBlending)) return colChannel;
-    } 
-    
-    // Check for the presence of 1.9 color channel
-    if (objects.v1p9ColChannel[obj]) {
-        // If pulserods, use base instead of detail
-        if (objID >= 15 && objID <= 17) {
-            if (colType != static_cast<int>(ColorType::ColorTypeDetail)) colChannel = objects.v1p9ColChannel[obj];
-        } else {
-            if (colType == static_cast<int>(ColorType::ColorTypeDetail)) colChannel = objects.v1p9ColChannel[obj];
-        }
-    } else {
-        // 2.0 color channels
-        if (objects.colChannel[obj]) {
-            if (colType != static_cast<int>(ColorType::ColorTypeDetail)) {
-                colChannel = objects.colChannel[obj];
-            } else if (!objHasMain(gameObj)) {
-                colChannel = objects.colChannel[obj];
-            }
-        }
-
-        if (objects.detailColChannel[obj]) {
-            if (colType == static_cast<int>(ColorType::ColorTypeDetail)) {
-                if (objHasMain(gameObj)) {
-                    colChannel = objects.detailColChannel[obj];
-                }
-            }
-        }
-
-        
-        // Pulserods can have obj channel but be p1
-        if (objID >= 15 && objID <= 17) {
-            if (colType == static_cast<int>(ColorType::ColorTypeBase) && colChannel == static_cast<int>(ColorChannelIDs::ChannelObj)) {
-                colChannel = static_cast<int>(ColorChannelIDs::ChannelP1);
-            }
-        }
-    }
-
-    return colChannel;
-}
-
 // Baby's first reverse engineered function
 
 float getFadingObjFade(int obj, float rightEdge, float *glowOut) {
@@ -723,16 +677,33 @@ float getObjectPulse(float amplitude, int id, int layer) {
     return 1.0f;
 }
 
-int getColorType(const GameObject *gameObj, int obj, int colType) {
-    // Check for the lack of presence of 1.9 color channel
-    if (!objects.v1p9ColChannel[obj]) {
-        if (colType == static_cast<int>(ColorType::ColorTypeDetail)) {
-            if (!objHasMain(gameObj)) {
-                colType = gameObj->swapBaseDetail ? static_cast<int>(ColorType::ColorTypeBase) : static_cast<int>(ColorType::ColorTypeOnlyDetail);
-            }
+inline int getColorChannel(int colType, int obj, const GameObject *gameObj) {
+    int objID = objects.id[obj];
+    int colChannel = gameObj->baseColor;
+    if (colType == static_cast<int>(ColorType::ColorTypeGlow)) {
+        colChannel = getGlowChannel(obj);
+        if (colChannel != static_cast<int>(ColorChannelIDs::ChannelObjBlending)) return colChannel;
+        else return objects.colChannel[obj];
+    } 
+
+    if (objects.v1p9ColChannel[obj]) {
+        // If pulserods, use base instead of detail
+        if (objID >= 15 && objID <= 17) {
+            if (colType != static_cast<int>(ColorType::ColorTypeDetail)) return objects.v1p9ColChannel[obj];
+        } else {
+            if (colType == static_cast<int>(ColorType::ColorTypeDetail)) return objects.v1p9ColChannel[obj];
         }
     }
-    return colType;
+
+    if (colType == static_cast<int>(ColorType::ColorTypeBase) ||
+        (gameObj->swapBaseDetail && colType == static_cast<int>(ColorType::ColorTypeDetail))
+    ) {
+        return objects.colChannel[obj];
+    } else if (colType == static_cast<int>(ColorType::ColorTypeDetail)) {
+        return objects.detailColChannel[obj];
+    }
+
+    return colChannel;
 }
 
 void spawnObjectAt(
@@ -831,7 +802,8 @@ void spawnObjectAt(
 
             vo->obj = objGame;
             vo->layer = 0;
-            vo->colType = getColorType(obj, objGame, obj->colorType);
+            vo->colType = obj->colorType;
+            vo->swapBaseDetail = obj->swapBaseDetail;
             vo->opacity = obj->opacity;
             vo->colChannel = getColorChannel(obj->colorType, objGame, obj);
             calcQuadParams(vo);
@@ -896,7 +868,8 @@ void spawnObjectAt(
 
         vo->obj = objGame;
         vo->layer = 0;
-        vo->colType = getColorType(obj, objGame, obj->colorType);
+        vo->colType = obj->colorType;
+        vo->swapBaseDetail = obj->swapBaseDetail;
         vo->opacity = obj->opacity;
         vo->colChannel = getColorChannel(obj->colorType, objGame, obj);
         calcQuadParams(vo);
@@ -926,6 +899,7 @@ void spawnObjectAt(
         vo->colType = static_cast<int>(ColorType::ColorTypeGlow);
         vo->opacity = obj->opacity;
         vo->blending = true;
+        vo->swapBaseDetail = false;
         vo->colChannel = getColorChannel(static_cast<int>(ColorType::ColorTypeGlow), objGame, obj);
         calcQuadParams(vo);
         viewableObjectsPtr[spriteCount] = vo;
@@ -1032,7 +1006,8 @@ void spawnObjectAt(
 
             vo->obj = objGame;
             vo->layer = i + 2;
-            vo->colType = getColorType(obj, objGame, c->colorType);
+            vo->colType = obj->colorType;
+            vo->swapBaseDetail = obj->swapBaseDetail;
             vo->opacity = c->opacity;
             vo->colChannel = getColorChannel(c->colorType, objGame, obj);
             calcQuadParams(vo);
@@ -1767,12 +1742,14 @@ void updateTints() {
             } else {
                 col = channels[getColChannelIndex(colChannel)];
             }
-            
+
+            bool isBase = obj->colType != static_cast<int>(ColorType::ColorTypeDetail) || (obj->swapBaseDetail && obj->colType == static_cast<int>(ColorType::ColorTypeDetail));
+            bool isDetail = obj->colType == static_cast<int>(ColorType::ColorTypeDetail);
             
             int gameObject = obj->obj;
 
             // Apply hsv
-            if (obj->colType != static_cast<int>(ColorType::ColorTypeDetail)) {
+            if (isBase) {
                 if (objects.mainColHSVEnabled[gameObject]) {
                     col.color = applyHSVToColor(col.color, gameObject, true, colChannel);
                 }
@@ -1795,9 +1772,7 @@ void updateTints() {
                     break;
             }
 
-            bool detail = obj->colType == static_cast<int>(ColorType::ColorTypeDetail) || obj->colType == static_cast<int>(ColorType::ColorTypeOnlyDetail);
-
-            if (!detail) {
+            if (isBase) {
                 objects.mainNonPulseColor[gameObject] = col.color;
                 if (objects.numMainPulses[gameObject] == 0) {
                     objects.mainColor[gameObject] = col.color;
@@ -1809,9 +1784,9 @@ void updateTints() {
                 }
             }   
 
-            if (!detail && objects.mainBeingPulsed[gameObject] && colChannel >= 0) {
+            if (isBase && objects.mainBeingPulsed[gameObject] && colChannel >= 0) {
                 col.color = objects.mainColor[gameObject];
-            } else if (detail && objects.detailBeingPulsed[gameObject] && colChannel >= 0) {
+            } else if (isDetail && objects.detailBeingPulsed[gameObject] && colChannel >= 0) {
                 col.color = objects.detailColor[gameObject];
                 if (colChannel == static_cast<int>(ColorChannelIDs::ChannelLighter) && objects.mainBeingPulsed[gameObject]) {
                     col.color = hsvCombine(col.color, lighterHSV);
