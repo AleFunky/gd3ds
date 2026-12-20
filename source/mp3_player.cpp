@@ -299,11 +299,11 @@ void audioThread(void *const file) {
     while (!quit && !skip) {
         for (int i = 0; i < NUM_BUFS; i++) {
             ndspWaveBuf *buf = &waveBuf[i];
+            
+            LightLock_Lock(&decoderLock);
 
             if (buf->status == NDSP_WBUF_DONE || buf->status == NDSP_WBUF_FREE) {
-                LightLock_Lock(&decoderLock);
                 size_t read = decodeMP3(buf->data_pcm16);
-                LightLock_Unlock(&decoderLock);
 
                 if (read > 0) {
                     size_t frames = read / (sizeof(int16_t) * channelsMP3());
@@ -329,6 +329,8 @@ void audioThread(void *const file) {
 
                 ndspChnWaveBufAdd(MUSIC_CHANNEL, buf);
             }
+            
+            LightLock_Unlock(&decoderLock);
         }
 
         // Handle song end
@@ -403,6 +405,7 @@ void seekMP3(float time) {
         
         LightLock_Lock(&decoderLock);
         // Flush old audio
+        ndspChnWaveBufClear(MUSIC_CHANNEL);
         ndspChnReset(MUSIC_CHANNEL);
         ndspSetOutputMode(NDSP_OUTPUT_STEREO);
         ndspChnSetInterp(MUSIC_CHANNEL, NDSP_INTERP_POLYPHASE);
@@ -415,6 +418,7 @@ void seekMP3(float time) {
         for (int i = 0; i < NUM_BUFS; i++) {
             memset(&waveBuf[i], 0, sizeof(ndspWaveBuf));
             waveBuf[i].data_vaddr = pcmSlot(i);
+            waveBuf[i].status = NDSP_WBUF_FREE;
         }
         LightLock_Unlock(&decoderLock);
         ndspChnSetPaused(MUSIC_CHANNEL, oldstate); //once the seeking is done, playback can continue.
