@@ -694,6 +694,13 @@ inline int getColorChannel(int colType, int obj, const GameObject *gameObj) {
             if (colType == static_cast<int>(ColorType::ColorTypeDetail)) return objects.v1p9ColChannel[obj];
         }
     }
+    
+    // Pulserods handling
+    if (objID >= 15 && objID <= 17) {
+        if (colType == static_cast<int>(ColorType::ColorTypeBase) && objects.colChannel[obj] == static_cast<int>(ColorChannelIDs::ChannelObj)) {
+            return static_cast<int>(ColorChannelIDs::ChannelP1);
+        }
+    }
 
     if (colType == static_cast<int>(ColorType::ColorTypeBase) ||
         (gameObj->swapBaseDetail && colType == static_cast<int>(ColorType::ColorTypeDetail))
@@ -1006,7 +1013,7 @@ void spawnObjectAt(
 
             vo->obj = objGame;
             vo->layer = i + 2;
-            vo->colType = obj->colorType;
+            vo->colType = c->colorType;
             vo->swapBaseDetail = obj->swapBaseDetail;
             vo->opacity = c->opacity;
             vo->colChannel = getColorChannel(c->colorType, objGame, obj);
