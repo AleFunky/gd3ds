@@ -1512,7 +1512,8 @@ static void savingThread(void *arg) {
 
 static void configSavingThread(void *arg) {
     SavingTask *task = (SavingTask *)arg;
-    task->error = configSave(&cfg);
+    task->error = configGetSave(task, &cfg);
+    json_object_put(task->root);
     task->root = NULL;
     task->ready = true;
 }
@@ -1567,7 +1568,7 @@ void beginSaving(SaveType type) {
         tasks[static_cast<int>(type)].running = true;
     
         savingThreads[static_cast<int>(type)] = threadCreate(
-            (type == SaveType::SaveConfig) ? configSavingThread: savingThread,
+            (type == SaveType::SaveConfig) ? configSavingThread : savingThread,
             &tasks[static_cast<int>(type)],
             32 * 1024,
             priority,

@@ -173,8 +173,8 @@ void cfgInit() {
     filters.customSong  = configGetBool(&cfg, CONFIG_FILTERS_PATH "customSelected", false);
     filters.mainSong    = configGetInt(&cfg, CONFIG_FILTERS_PATH "normalId", 0);
     strncpy(filters.customSongQuery, configGetString(&cfg, CONFIG_FILTERS_PATH "songId", ""), sizeof(filters.customSongQuery) - 1);
-
-    configSave(&cfg);
+    
+    beginSaving(SaveType::SaveConfig);
 }
 
 void cfgSave() {

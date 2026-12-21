@@ -1,6 +1,7 @@
 #include "json_config.hpp"
 #include "main.hpp"
 #include "save/saving.hpp"
+#include "utils/folders.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -94,18 +95,24 @@ int configLoad(Config* cfg, const char* path) {
     return 1;
 }
 
-SavingError configSave(Config* cfg) {
-    const char* json = json_object_to_json_string_ext(
-        cfg->root,
-        JSON_C_TO_STRING_PRETTY
-    );
+SavingError configGetSave(SavingTask *task, Config* cfg) {
+    const char* json = json_object_to_json_string_ext(cfg->root, JSON_C_TO_STRING_PRETTY);
+    if (!json) {
+        return SavingError::SaveErrorOutofmem;
+    }
 
-    FILE* f = fopen(cfg->path, "w");
-    if (!f) return SavingError::SaveErrorOpenFile;
+    char tmpPath[250];
+    snprintf(tmpPath, sizeof(tmpPath), "%s", cfg->path);
+    strncpy(task->file, tmpPath, sizeof(task->file));
+    stripExtension(tmpPath);
+    snprintf(task->tmpFile, sizeof(task->tmpFile), "%s.tmp", tmpPath);
 
-    fputs(json, f);
-    if (fclose(f) != 0) return SavingError::SaveErrorWritingFile;
-    
+    task->dataLen = strlen(json);
+    task->data = reinterpret_cast<unsigned char *>(const_cast<char *>(strdup(json))); // This sucks balls bro
+    if (!task->data) {
+        return SavingError::SaveErrorOutofmem;
+    }
+
     return SavingError::SaveErrorNone;
 }
 

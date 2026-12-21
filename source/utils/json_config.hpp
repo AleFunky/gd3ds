@@ -34,11 +34,11 @@ namespace gd3ds
 
 struct Config {
     struct json_object* root;
-    char path[256];
+    char path[250];
 };
 
 int configLoad(Config* cfg, const char* path);
-SavingError configSave(Config* cfg);
+SavingError configGetSave(SavingTask *task, Config* cfg);
 void configFree(Config* cfg);
 
 const char* configGetString(Config* cfg, const char* path, const char* def);
