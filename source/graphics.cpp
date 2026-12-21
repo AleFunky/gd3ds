@@ -1745,12 +1745,11 @@ void updateTints() {
                     col.color = hsvCombine(col.color, objects.mainColHSV[obj->obj]);
                 }
                 col.blending = false;
-                // TODO: pulse interaction
             } else {
                 col = channels[getColChannelIndex(colChannel)];
             }
 
-            bool isBase = obj->colType != static_cast<int>(ColorType::ColorTypeDetail) || (obj->swapBaseDetail && obj->colType == static_cast<int>(ColorType::ColorTypeDetail));
+            bool isBase = (obj->colType == static_cast<int>(ColorType::ColorTypeBase) || obj->colType == static_cast<int>(ColorType::ColorTypeWhite)) || (obj->swapBaseDetail && obj->colType == static_cast<int>(ColorType::ColorTypeDetail));
             bool isDetail = obj->colType == static_cast<int>(ColorType::ColorTypeDetail);
             
             int gameObject = obj->obj;
