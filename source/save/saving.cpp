@@ -1554,11 +1554,6 @@ void waitForSaving() {
 }
 
 void beginSaving(SaveType type) {
-    /*if () {
-        configSave(&cfg);
-        return;
-    }*/
-
     if (!tasks[static_cast<int>(type)].running) {
         int32_t priority = 0x30;
         svcGetThreadPriority(&priority, CUR_THREAD_HANDLE);
