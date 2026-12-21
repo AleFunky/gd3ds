@@ -347,7 +347,7 @@ void initLevelBounds() {
     updateCamera();
 
     // Set camera vertical pos
-    state.cameraY = state.cameraIntendedY;
+    setCameraY(state.cameraIntendedY);
     state.cameraYMiddle = state.cameraY + ((SCREEN_HEIGHT_AREA / 2) - LEVEL_Y_OFFSET);
 
     float playableHeight = state.ceilingY - state.groundY;
@@ -372,8 +372,8 @@ void firstLoadInitVariables() {
     state.backgroundX = 0;
     state.groundX = 0;
     
-    state.cameraX = 0;
-    state.cameraY = 0;
+    setCameraX(0);
+    setCameraY(0);
     currentFadingEffect = static_cast<int>(FadingEffects::FadeSimple);
 
     slowSpeedParticlesTimer = 0;

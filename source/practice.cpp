@@ -758,8 +758,8 @@ void restoreCheckpoint() {
     CheckpointData *check = &checkpoints[checkpointPointer];
     discardGroupCombinationVisualMoves();
 
-    state.cameraX = check->cameraX;
-    state.cameraY = check->cameraY;
+    setCameraX(check->cameraX);
+    setCameraY(check->cameraY);
 
     state.player = check->p1;
     state.player2 = check->p2;
