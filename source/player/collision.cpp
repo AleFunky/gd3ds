@@ -1874,7 +1874,7 @@ static void finishMovingContact(Player *player) {
     player->lastPlatformVelocity = reset ? 0.f : player->platformVelocity;
 }
 
-void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
+void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox, float velY) {
     InternalHitbox internal = player->internalHitbox;
 
     float clip = (player->gamemode == static_cast<int>(IconGamemode::GamemodeShip) || player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo)) ? 7 : 10;
@@ -1910,11 +1910,11 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
 
             bool dartSlide = player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player) &&
                 objects.id[obj] != BREAKABLE_BLOCK &&
-                ((((objGravTop(player, obj) - gravBottom(player) <= clip) || movingSupport) && player->velY <= fmaxf(objectRawVel, 0)) ||
-                ((gravTop(player) - objGravBottom(player, obj) <= clip) && player->velY >= objectRawVel));
+                ((((objGravTop(player, obj) - gravBottom(player) <= clip) || movingSupport) && velY <= fmaxf(objectRawVel, 0)) ||
+                ((gravTop(player) - objGravBottom(player, obj) <= clip) && velY >= objectRawVel));
 
-            bool landFace = ((objGravTop(player, obj) - gravBottom(player) <= clip) || movingSupport) && player->velY <= fmaxf(objectRawVel, 0);
-            bool ceilFace = (gravTop(player) - objGravBottom(player, obj) <= clip) && player->velY >= objectRawVel;
+            bool landFace = ((objGravTop(player, obj) - gravBottom(player) <= clip) || movingSupport) && velY <= fmaxf(objectRawVel, 0);
+            bool ceilFace = (gravTop(player) - objGravBottom(player, obj) <= clip) && velY >= objectRawVel;
             float snapGap = landFace ? (objGravTop(player, obj) - gravBottom(player)) : (gravTop(player) - objGravBottom(player, obj));
             bool snapGrace = modeSnap && (landFace || ceilFace) && snapGap > 0.f && snapGap <= player->height / 2;
 
@@ -1972,7 +1972,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
             }
 
             // Check snap for player bottom
-            if ((objGravTop(player, obj) - bottom <= clip || movingSupport) && player->velY <= fmaxf(objectRawVel, 0) && (player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player))) {
+            if ((objGravTop(player, obj) - bottom <= clip || movingSupport) && velY <= fmaxf(objectRawVel, 0) && (player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player))) {
                 player->y = grav(player, objGravTop(player, obj)) + grav(player, player->height / 2);
                 if (player->velY <= 0) player->velY = 0;
                 player->onGround = true;
@@ -2005,7 +2005,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox) {
                 }
                 // Behave normally
                 if ((player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && player->gamemode != static_cast<int>(IconGamemode::GamemodeRobot) && player->gamemode != static_cast<int>(IconGamemode::GamemodeSpider)) || gravSnap || player->allowHeadHit) {
-                    if (((gravTop(player) - objGravBottom(player, obj) <= clip && player->velY >= objectRawVel) || gravSnap)) {
+                    if (((gravTop(player) - objGravBottom(player, obj) <= clip && velY >= objectRawVel) || gravSnap)) {
                         if (!gravSnap) player->onCeiling = true;
                         else player->velY = 0;
                         player->inverseRotation = false;
@@ -2038,7 +2038,7 @@ void handleMovingBlock(Player *player, int obj) {
         player->y += objects.y[obj] - objects.lastY[obj];
 }
 
-void collideWithObj(Player *player, int obj) {
+void collideWithObj(Player *player, int obj, float velY) {
     int objID = objects.id[obj];
     const ObjectHitbox *hitbox = gameObjects[objID].hitbox;
 
@@ -2067,7 +2067,7 @@ void collideWithObj(Player *player, int obj) {
             player->x, player->y, player->width, player->height, 0, 
             x, y, objects.width[obj]
         )) {
-            handleCollision(player, obj, hitbox);
+            handleCollision(player, obj, hitbox, velY);
             SET_COLLIDED(obj, true);
             snapshot.collisions++;
         } else {
@@ -2097,7 +2097,7 @@ void collideWithObj(Player *player, int obj) {
         }
 
         if (checkColl) {
-            handleCollision(player, obj, hitbox);
+            handleCollision(player, obj, hitbox, velY);
             SET_COLLIDED(obj, true);
             snapshot.collisions++;
         } else {
@@ -2175,7 +2175,7 @@ void collideWithObjects(Player *player) {
                         hazardBuffer[hazardCount++] = obj;
                     }
                 } else { // HITBOX_SPECIAL
-                    collideWithObj(player, obj);
+                    collideWithObj(player, obj, player->velY);
                 }
             }
         }
@@ -2186,9 +2186,10 @@ void collideWithObjects(Player *player) {
     }
 
     // Check blocks
+    float blockVelY = player->velY;
     for (int i = 0; i < blockCount; i++) {
         int obj = blockBuffer[i];
-        collideWithObj(player, obj);
+        collideWithObj(player, obj, blockVelY);
     }
     potentialSlopes[state.currentPlayer] = 0;
 
@@ -2203,7 +2204,7 @@ void collideWithObjects(Player *player) {
     // Check hazards (spikes, saws)
     for (int i = 0; i < hazardCount; i++) {
         int obj = hazardBuffer[i];
-        collideWithObj(player, obj);
+        collideWithObj(player, obj, player->velY);
     }
 
     player->touchingSlope = false;

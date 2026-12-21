@@ -526,6 +526,7 @@ void slopeCollide(int obj, Player *player) {
     if (
         state.oldPlayer.slopeData.slopeID < 0 &&
         orient < static_cast<int>(SlopeOrientations::OrientUdDown) &&
+        gravBottom(player) <= objGravBottom(player, obj) &&
         gravTop(player) - objGravBottom(player, obj) <= clip + 5 * !player->mini // Remove extra if mini
     ) {
         if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && ((player->gamemode != static_cast<int>(IconGamemode::GamemodePlayer) && (player->velY >= 0)) || gravSnap)) {
@@ -550,6 +551,7 @@ void slopeCollide(int obj, Player *player) {
     if (
         state.oldPlayer.slopeData.slopeID < 0 &&
         orient >= static_cast<int>(SlopeOrientations::OrientUdDown) &&
+        gravTop(player) >= objGravTop(player, obj) &&
         objGravTop(player, obj) - gravBottom(player) <= clip + 5 * !player->mini // Remove extra if mini
     ) {
         if ((player->gamemode != static_cast<int>(IconGamemode::GamemodeWave) || allowWaveSlide(player)) && player->velY <= 0) {
