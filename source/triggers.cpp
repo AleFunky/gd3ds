@@ -1087,23 +1087,34 @@ void handleFollowPlayerYTriggers(void) {
     if (triggerDt <= 0.f) return;
     if (followPlayerYTriggerCount == 0) return;
 
-    beginGroupCombinationMoveStep();
+    float usedDt = triggerDt * 60.f;
 
     for (int slot = 0; slot < followPlayerYTriggerCount; slot++) {
         FollowPlayerYTriggerBuffer *buffer = &followPlayerYTriggerBuffer[slot];
         if (!buffer->active) continue;
         float target = playerFollowYOld(&state.player, buffer->delay) + buffer->offset;
-        float delta = (target - buffer->groupY) * buffer->speed;
-        if (buffer->maxSpeed > 0.f) {
-            float maxDelta = buffer->maxSpeed * triggerDt;
-            if (delta > maxDelta) delta = maxDelta;
-            else if (delta < -maxDelta) delta = -maxDelta;
-        }
-        buffer->groupY += delta;
-        addMoveToGroupCombinations(buffer->targetGroup, 0.f, delta);
-    }
+        GroupNode *p = getGroup(buffer->targetGroup);
+        
+        // This trigger moves every object independent of the structure of the group, so it cant be optimized
+        for (int i = 0; i < p->count; i++) {
+            int object = p->objects[i];
+            objects.lastY[object] = objects.y[object];
 
-    applyGroupCombinationMove();
+            float delta = (target - objects.y[object]) * buffer->speed * usedDt;
+            if (buffer->maxSpeed > 0.f) {
+                float maxDelta = buffer->maxSpeed * usedDt;
+                if (delta > maxDelta) delta = maxDelta;
+                else if (delta < -maxDelta) delta = -maxDelta;
+            }
+
+            int oldSy = objects.sectionY[object];
+
+            if (delta != 0.f) objects.y[object] += delta;
+
+            if ((int)(objects.y[object] / SECTION_SIZE) != oldSy)
+                updateObjectSection(object);
+        } 
+    }
 
     int count = 0;
     for (int slot = 0; slot < followPlayerYTriggerCount; slot++) {
