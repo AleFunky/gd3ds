@@ -138,7 +138,7 @@ void updateCamera() {
             targetY = 0;
         }
         
-        camY += (targetY - camY) / (10 / 0.25f);
+        camY += (targetY - camY) / (10 / (60 * delta));
         
         if (camY < 0) {
             camY = 0;
