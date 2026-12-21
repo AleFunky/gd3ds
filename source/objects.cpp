@@ -7036,7 +7036,7 @@ const GameObject gameObjects[GAME_OBJECT_COUNT] = {
 /* Object 1612 */ { -1, -1, 0.00, 0.00, 5, 2, 0, 0, static_cast<int>(ColorType::ColorTypeWhite), 0, static_cast<int>(AnimationType::AnimationNone), 1.00, 0, NULL, 0, NULL, 0, NULL, 0, NULL, NULL },
 /* Object 1613 */ { -1, -1, 0.00, 0.00, 5, 2, 0, 0, static_cast<int>(ColorType::ColorTypeWhite), 0, static_cast<int>(AnimationType::AnimationNone), 1.00, 0, NULL, 0, NULL, 0, NULL, 0, NULL, NULL },
 /* Object 1614 */ { 2505, -1, 0.00, 0.00, 5, 9, 1, 1010, static_cast<int>(ColorType::ColorTypeBase), 0, static_cast<int>(AnimationType::AnimationFrameSwap), 1.00, 2, children1614, 0, NULL, 4, swapFrames1614, 3, slotFrames1614, hitboxCollectable },
-/* Object 1615 */ { -1, -1, 0.00, 0.00, 5, 1, 1, 0, static_cast<int>(ColorType::ColorTypeDetail), 0, static_cast<int>(AnimationType::AnimationNone), 1.00, 0, NULL, 0, NULL, 0, NULL, 0, NULL, NULL },
+/* Object 1615 */ { -1, -1, 0.00, 0.00, 5, 1, 1, 0, static_cast<int>(ColorType::ColorTypeDetail), 1, static_cast<int>(AnimationType::AnimationNone), 1.00, 0, NULL, 0, NULL, 0, NULL, 0, NULL, NULL },
 /* Object 1616 */ { -1, -1, 0.00, 0.00, 5, 2, 0, 0, static_cast<int>(ColorType::ColorTypeWhite), 0, static_cast<int>(AnimationType::AnimationNone), 1.00, 0, NULL, 0, NULL, 0, NULL, 0, NULL, NULL },
 /* Object 1617 */ { 1606, -1, 0.00, 0.00, 1, -7, 1004, 1012, static_cast<int>(ColorType::ColorTypeBase), 0, static_cast<int>(AnimationType::AnimationNone), 1.00, 1, children1617, 0, NULL, 0, NULL, 0, NULL, NULL },
 /* Object 1618 */ { 2270, -1, 0.00, 0.00, 3, 9, 1011, 0, static_cast<int>(ColorType::ColorTypeDetail), 1, static_cast<int>(AnimationType::AnimationFrameSwap), 1.00, 0, NULL, 0, NULL, 7, swapFrames1618, 1, slotFrames1618, NULL },
