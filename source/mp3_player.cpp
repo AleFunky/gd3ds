@@ -318,7 +318,9 @@ void audioThread(void *const file) {
                 // Check for the end of song
                 if (read == 0) {
                     if (looping) {
+                        LightLock_Unlock(&decoderLock);
                         seekMP3(0);
+                        LightLock_Lock(&decoderLock);
                     } else {
                         lastbuf = true;
                         continue;
