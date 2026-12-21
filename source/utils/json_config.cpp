@@ -1,5 +1,6 @@
 #include "json_config.hpp"
 #include "main.hpp"
+#include "save/saving.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -93,17 +94,19 @@ int configLoad(Config* cfg, const char* path) {
     return 1;
 }
 
-void configSave(Config* cfg) {
+SavingError configSave(Config* cfg) {
     const char* json = json_object_to_json_string_ext(
         cfg->root,
         JSON_C_TO_STRING_PRETTY
     );
 
     FILE* f = fopen(cfg->path, "w");
-    if (!f) return;
+    if (!f) return SavingError::SaveErrorOpenFile;
 
     fputs(json, f);
-    fclose(f);
+    if (fclose(f) != 0) return SavingError::SaveErrorWritingFile;
+    
+    return SavingError::SaveErrorNone;
 }
 
 const char* configGetString(Config* cfg, const char* path, const char* def) {

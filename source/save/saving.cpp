@@ -1510,6 +1510,13 @@ static void savingThread(void *arg) {
     task->ready = true;
 }
 
+static void configSavingThread(void *arg) {
+    SavingTask *task = (SavingTask *)arg;
+    task->error = configSave(&cfg);
+    task->root = NULL;
+    task->ready = true;
+}
+
 void processSaving() {
     for (int i = 0; i < (int)static_cast<int>(SaveType::SaveTypeCount); i++) {
         SavingTask *task = &tasks[i];
@@ -1547,10 +1554,10 @@ void waitForSaving() {
 }
 
 void beginSaving(SaveType type) {
-    if (type == SaveType::SaveConfig) {
+    /*if () {
         configSave(&cfg);
         return;
-    }
+    }*/
 
     if (!tasks[static_cast<int>(type)].running) {
         int32_t priority = 0x30;
@@ -1565,7 +1572,7 @@ void beginSaving(SaveType type) {
         tasks[static_cast<int>(type)].running = true;
     
         savingThreads[static_cast<int>(type)] = threadCreate(
-            savingThread,
+            (type == SaveType::SaveConfig) ? configSavingThread: savingThread,
             &tasks[static_cast<int>(type)],
             32 * 1024,
             priority,

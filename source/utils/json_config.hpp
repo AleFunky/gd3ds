@@ -1,6 +1,7 @@
 #pragma once
 #include <3ds.h>
 #include "json-c/json.h"
+#include "save/saving.hpp"
 
 #define CONFIG_PARENT "/3ds/"
 #define CONFIG_ROOT CONFIG_PARENT "gd3ds/"
@@ -37,7 +38,7 @@ struct Config {
 };
 
 int configLoad(Config* cfg, const char* path);
-void configSave(Config* cfg);
+SavingError configSave(Config* cfg);
 void configFree(Config* cfg);
 
 const char* configGetString(Config* cfg, const char* path, const char* def);
