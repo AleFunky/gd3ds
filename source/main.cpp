@@ -1362,7 +1362,7 @@ void gameLoop() {
                 fadeToAmplitude(0);
 
                 if (state.player.gamemode == static_cast<int>(IconGamemode::GamemodeWave)) {
-                    if (waveTrailP1.opacity > 0) waveTrailP1.opacity -= 0.02f * 4;
+                    if (waveTrailP1.opacity > 0) waveTrailP1.opacity -= 0.02f * 240 * delta;
             
                     if (waveTrailP1.opacity <= 0) {
                         waveTrailP1.opacity = 0;
@@ -1371,7 +1371,7 @@ void gameLoop() {
                 }
 
                 if (state.player2.gamemode == static_cast<int>(IconGamemode::GamemodeWave)) {
-                    if (waveTrailP2.opacity > 0) waveTrailP2.opacity -= 0.02f * 4;
+                    if (waveTrailP2.opacity > 0) waveTrailP2.opacity -= 0.02f * 240 * delta;
 
                     if (waveTrailP2.opacity <= 0) {
                         waveTrailP2.opacity = 0;
