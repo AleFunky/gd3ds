@@ -1413,6 +1413,7 @@ void handlePlayer(Player *player) {
     player->velX = playerSpeeds[state.speed]; 
     player->x += player->velX * STEPS_DT;
     if (player->dashing) {
+        motionTrailStopStroke(trail);
         player->velY = 0;
         player->y += (player->velX * STEPS_DT) * player->dashSlope;
         player->dashFireTimer += STEPS_DT;
