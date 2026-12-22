@@ -1883,13 +1883,18 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox, float 
         case static_cast<int>(HitboxType::HitboxSolid): {
             bool gravSnap = false;
 
+            // If dashing, use the dash orb vel y
+            if (player->dashing) {
+                velY = player->velX * player->dashSlope;
+            }
+
             float x = objects.x[obj];
             float y = objects.y[obj];
             float objectRawVel = movingSurfaceVelocity(player, obj);
             bool movingSupport = movingSupportCrossed(player, obj, objectRawVel);
 
             // This is equal to using the old player y position (a frame of snap leeway)
-            clip += fabsf(player->velY) * STEPS_DT;
+            clip += fabsf(velY) * STEPS_DT;
 
             bool modeSnap = state.oldPlayer.gamemode != player->gamemode && state.oldPlayer.gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player);
 
