@@ -737,7 +737,6 @@ void robotGamemode(Player *player) {
     if (player->onGround) {
         if (!player->dashing) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimRun));
         motionTrailStopStroke(trail);
-        if (player->slopeData.slopeID < 0 && !player->dashing) player->rotation = roundf(player->rotation / 90.0f) * 90.0f;
     }
     
     dragParticles[state.currentPlayer].emitterX = player->x;
@@ -1076,8 +1075,6 @@ void spiderGamemode(Player *player) {
     if (player->onGround) {
         if (!player->dashing) setAnimation(player, (state.speed <= static_cast<int>(PlayerSpeeds::SpeedNormal)) ? static_cast<int>(SpiderAnimId::SpiderAnimWalk) : static_cast<int>(SpiderAnimId::SpiderAnimRun));
         motionTrailStopStroke(trail);
-
-        if (player->slopeData.slopeID < 0 && !player->dashing) player->rotation = roundf(player->rotation / 90.0f) * 90.0f;
     }
 
     if (player->snapRotation) {
