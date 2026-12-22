@@ -1949,7 +1949,8 @@ static void dashSpritePos(float x, float y, float rotation, float offX, float of
 }
 
 static void dashFireState(const Player *player, float *localX, float *localY, float *sx, float *sy, Color *color) {
-    float baseX = 0.9f;
+    float playerScale = player->mini ? 0.6f : 1.f;
+    float baseX = 0.9f * playerScale;
 
     *localX = 0.f;
     *localY = 0.f;
@@ -1966,6 +1967,10 @@ static void dashFireState(const Player *player, float *localX, float *localY, fl
             *localX = 1.f;
             break;
     }
+
+    if (player->mini) {
+        *localX += 10.f;
+    } 
 
     float finalScale = baseX * 1.1f;
     float t = player->dashFireTimer;
@@ -2087,16 +2092,14 @@ void addDashExit(Player *player) {
     Color color;
     dashFireState(player, &localX, &localY, &sx, &sy, &color);
 
-    float playerScale = player->mini ? 0.6f : 1.f;
-
     fx->active = true;
     fx->exit = true;
     fx->x = player->x + localX;
     fx->y = player->y + localY;
     fx->rotation = -player->dashAngle;
     fx->elapsed = 0.f;
-    fx->scaleX = sx * playerScale;
-    fx->scaleY = sy * playerScale;
+    fx->scaleX = sx;
+    fx->scaleY = sy;
     fx->color = color;
     fx->startFrame = state.player.frame;
 }
