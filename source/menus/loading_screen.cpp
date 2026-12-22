@@ -134,7 +134,7 @@ const char *splashTexts[] = {
     "Loading ReTraY Dash...",
     "Loading terrible download speeds...",
     "Loading the progress bar...",
-    "Look ma! no rotate triggers!",
+    "Look ma! no scale triggers!",
     "Mango Mango Mango Mango",
     "meow",
     "Minecraft time!",
