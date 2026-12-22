@@ -1,6 +1,7 @@
 #include "collision.hpp"
 #include "icons.hpp"
 #include "level_loading.hpp"
+#include "objects.hpp"
 #include "player.hpp"
 #include "player/trail.hpp"
 #include "robot_anim_data.hpp"
@@ -545,6 +546,9 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->inverseRotation = false;
                 player->ceilingInvTime = CEILING_INVUL_TIME;
                 player->jumped = true;
+                
+                player->lastJBlockObjPressed = obj;
+                
                 player->robotAirTime = 999.f;
 
                 UseEffect *effect = addUseEffect(objects.x[obj], objects.y[obj], obj, &padUseEffect, getUseEffectArrayPtr(GFX_TOP));
@@ -561,7 +565,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         }
         case YELLOW_ORB: {
             if (!GET_COLLIDED(obj)) addUseEffect(objects.x[obj], objects.y[obj], obj, &orbCollideEffect, getUseEffectArrayPtr(GFX_TOP));
-            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) {
+            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || player->sBlockHitOrb)) {
                 if (state.showPlayer) motionTrailResumeStroke(trail);
                 player->velY = jumpHeightsTable[state.speed][static_cast<int>(JumpType::JumpYellowOrb)][player->gamemode][player->mini];
                 
@@ -573,6 +577,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->leftGround = true;
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->jumped = true;
+                player->sBlockHitOrb = false;
                 updateRotationDirection(player);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
@@ -586,7 +591,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 0;
                 }
                 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -594,7 +599,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         }
         case PINK_ORB: {
             if (!GET_COLLIDED(obj)) addUseEffect(objects.x[obj], objects.y[obj], obj, &orbCollideEffect, getUseEffectArrayPtr(GFX_TOP));
-            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) {
+            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || player->sBlockHitOrb)) {
                 if (state.showPlayer) motionTrailResumeStroke(trail);
                 player->velY = jumpHeightsTable[state.speed][static_cast<int>(JumpType::JumpPinkOrb)][player->gamemode][player->mini];
                 
@@ -606,6 +611,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->leftGround = true;
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->jumped = true;
+                player->sBlockHitOrb = false;
                 updateRotationDirection(player);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
@@ -619,7 +625,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 255 / 255.f;
                 }
 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
                 
                 SET_ACTIVATED(obj, true);
             } 
@@ -627,7 +633,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         }
         case RED_ORB: {
             if (!GET_COLLIDED(obj)) addUseEffect(objects.x[obj], objects.y[obj], obj, &orbCollideEffect, getUseEffectArrayPtr(GFX_TOP));
-            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) {
+            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || player->sBlockHitOrb)) {
                 if (state.showPlayer) motionTrailResumeStroke(trail);
                 player->velY = jumpHeightsTable[state.speed][static_cast<int>(JumpType::JumpRedOrb)][player->gamemode][player->mini];
                 
@@ -640,6 +646,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->jumped = true;
                 player->velocityUncapped = true;
+                player->sBlockHitOrb = false;
                 updateRotationDirection(player);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
@@ -653,7 +660,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 0;
                 }
                 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -661,7 +668,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         }
         case BLACK_ORB: {
             if (!GET_COLLIDED(obj)) addUseEffect(objects.x[obj], objects.y[obj], obj, &orbCollideEffect, getUseEffectArrayPtr(GFX_TOP));
-            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) {
+            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || player->sBlockHitOrb)) {
                 if (state.showPlayer) motionTrailResumeStroke(trail);
                 float blackVel = (player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo)) ? -604.8f : (playerGamemodeIsFlying(player) ? -756.f : -810.f);
                 player->velY = blackVel;
@@ -675,6 +682,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->jumped = true;
                 player->velocityUncapped = true;
+                player->sBlockHitOrb = false;
                 updateRotationDirection(player);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 
@@ -688,7 +696,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = color.b / 255.f;
                 }
 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -722,7 +730,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 0;
                 }
 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -769,7 +777,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 255 / 255.f;
                 }
 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -778,7 +786,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         case BLUE_ORB: {
             if (GET_ACTIVATED(obj)) player->gravObjID = obj;
             if (!GET_COLLIDED(obj)) addUseEffect(objects.x[obj], objects.y[obj], obj, &orbCollideEffect, getUseEffectArrayPtr(GFX_TOP));
-            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) {
+            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || player->sBlockHitOrb)) {
                 if (state.showPlayer) motionTrailResumeStroke(trail);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeWave)) motionTrailAddWavePoint(waveTrail);
                 player->gravObjID = obj;
@@ -802,6 +810,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->ceilingInvTime = CEILING_INVUL_TIME;
                 player->jumped = true;
+                player->sBlockHitOrb = false;
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
                 
                 UseEffect *effect = addUseEffect(objects.x[obj], objects.y[obj], obj, &orbUseEffect, getUseEffectArrayPtr(GFX_TOP));
@@ -811,7 +820,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 255 / 255.f;
                 }
 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -820,7 +829,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         case GREEN_ORB: {
             if (GET_ACTIVATED(obj)) player->gravObjID = obj;
             if (!GET_COLLIDED(obj)) addUseEffect(objects.x[obj], objects.y[obj], obj, &orbCollideEffect, getUseEffectArrayPtr(GFX_TOP));
-            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) {
+            if ((!GET_ACTIVATED(obj) || (objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) && (currInput.holdJump) && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || player->sBlockHitOrb)) {
                 if (state.showPlayer) motionTrailResumeStroke(trail);
                 player->gravObjID = obj;
 
@@ -850,6 +859,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->ceilingInvTime = 0.5f;
                 player->jumped = true;
+                player->sBlockHitOrb = false;
 
                 UseEffect *effect = addUseEffect(objects.x[obj], objects.y[obj], obj, &orbUseEffect, getUseEffectArrayPtr(GFX_TOP));
                 if (effect) {
@@ -858,7 +868,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = 0;
                 }
 
-                player->lastOrbPressed = obj;
+                player->lastJBlockObjPressed = obj;
 
                 SET_ACTIVATED(obj, true);
             } 
@@ -1639,7 +1649,10 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         case S_MODIFIERBLOCK:
             if (player->dashing) {
                 stopDashing(player);
-                player->holdingJumpCancelled = true;
+                if (!playerGamemodeIsFlying(player)) {
+                    player->sBlockHitOrb = true;
+                }
+                player->disableInput = true;
             }
             break;
 
@@ -1648,13 +1661,13 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
             break;
 
         case J_MODIFIERBLOCK:
-            if (player->lastOrbPressed >= 0) player->holdingJumpCancelled = true;
+            if (player->lastJBlockObjPressed >= 0) player->holdingJumpCancelled = true;
             break;
 
         case H_MODIFIERBLOCK:
             player->allowHeadHit = true;
             break;
-
+        
         case 1329:
         case 1816:
             break;
@@ -2026,7 +2039,8 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox, float 
             killPlayer(hitbox->type == static_cast<int>(CollisionShape::CollisionCircle) ? DeathReason::DeathSaw : DeathReason::DeathSpike);
             break;
         }
-        case static_cast<int>(HitboxType::HitboxSpecial): {
+        case static_cast<int>(HitboxType::HitboxSpecial):
+        case static_cast<int>(HitboxType::HitboxSpecialBlock): {
             handleSpecialHitbox(player, obj, hitbox);
             break;
         }
@@ -2127,6 +2141,9 @@ void collideWithSlope(Player *player, int obj, bool hasSlope) {
     }
 }
 
+int specialBuffer[MAX_COLLIDED_OBJECTS];
+int specialCount = 0;
+
 int slopeBuffer[MAX_COLLIDED_OBJECTS];
 int slopeCount = 0;
 
@@ -2179,8 +2196,12 @@ void collideWithObjects(Player *player) {
                     if (hazardCount < MAX_COLLIDED_OBJECTS) {
                         hazardBuffer[hazardCount++] = obj;
                     }
-                } else { // HITBOX_SPECIAL
+                } else if (hitbox->collisionType == static_cast<int>(HitboxType::HitboxSpecialBlock)) {
                     collideWithObj(player, obj, player->velY);
+                } else { // HITBOX_SPECIAL
+                    if (specialCount < MAX_COLLIDED_OBJECTS) {
+                        specialBuffer[specialCount++] = obj;
+                    }
                 }
             }
         }
@@ -2189,6 +2210,14 @@ void collideWithObjects(Player *player) {
     if (player->leftGround) {
         clearSlopeData(player);
     }
+
+    // Check special
+    for (int i = 0; i < specialCount; i++) {
+        int obj = specialBuffer[i];
+        collideWithObj(player, obj, player->velY);
+    }
+
+    player->sBlockHitOrb = false;
 
     // Check blocks
     float blockVelY = player->velY;
@@ -2213,6 +2242,7 @@ void collideWithObjects(Player *player) {
     }
 
     player->touchingSlope = false;
+    specialCount = 0;
     slopeCount = 0;
     blockCount = 0;
     hazardCount = 0;

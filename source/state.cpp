@@ -268,7 +268,7 @@ void initPlayer(Player *player) {
 
     player->allowDartSlide = false;
     player->allowHeadHit = false;
-    player->lastOrbPressed = -1;
+    player->lastJBlockObjPressed = -1;
     clearSlopeData(player);
     clearSnapData(player);
 }

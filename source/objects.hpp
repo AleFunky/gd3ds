@@ -29,7 +29,8 @@ enum class ColorType {
 enum class HitboxType {
    HitboxSpecial = 0,
    HitboxSolid,
-   HitboxHazard
+   HitboxHazard,
+   HitboxSpecialBlock
 };
 
 enum class AnimationType {

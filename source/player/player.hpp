@@ -161,6 +161,8 @@ struct Player {
     bool velocityOverride;
     bool velocityUncapped;
     bool holdingJumpCancelled;
+    bool disableInput;
+
     bool dashing;
     float dashSlope;
     float dashAngle;
@@ -177,7 +179,11 @@ struct Player {
     bool jumped;
     bool landedFromJump;
 
-    int lastOrbPressed;
+    // Last object that can disable a jump via j block
+    int lastJBlockObjPressed;
+
+    // S block hits orbs when it cuts the dash orb
+    bool sBlockHitOrb;
 
     bool bufferUfo;
 

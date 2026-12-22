@@ -1360,11 +1360,11 @@ const ObjectHitbox hitbox1751[] = {
 };
 
 const ObjectHitbox hitbox1755[] = {
-    { static_cast<int>(HitboxType::HitboxSpecial), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
+    { static_cast<int>(HitboxType::HitboxSpecialBlock), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
 };
 
 const ObjectHitbox hitbox1813[] = {
-    { static_cast<int>(HitboxType::HitboxSpecial), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
+    { static_cast<int>(HitboxType::HitboxSpecialBlock), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
 };
 
 const ObjectHitbox hitbox1816[] = {
@@ -1372,11 +1372,11 @@ const ObjectHitbox hitbox1816[] = {
 };
 
 const ObjectHitbox hitbox1829[] = {
-    { static_cast<int>(HitboxType::HitboxSpecial), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
+    { static_cast<int>(HitboxType::HitboxSpecialBlock), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
 };
 
 const ObjectHitbox hitbox1859[] = {
-    { static_cast<int>(HitboxType::HitboxSpecial), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
+    { static_cast<int>(HitboxType::HitboxSpecialBlock), 0.00, 0.00, 30.00, 30.00, static_cast<int>(CollisionShape::CollisionNone) }
 };
 
 const ObjectHitbox hitbox1903[] = {

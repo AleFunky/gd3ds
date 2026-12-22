@@ -257,7 +257,7 @@ void cubeGamemode(Player *player) {
     }
 
     // J block
-    if (player->holdingJumpCancelled && player->bufferingState == static_cast<int>(BufferingState::BufferEnd)) {
+    if ((player->holdingJumpCancelled && player->bufferingState == static_cast<int>(BufferingState::BufferEnd)) || player->disableInput) {
         jump = false;
     }
 
@@ -450,7 +450,7 @@ void shipGamemode(Player *player) {
             shipSetBufferingEnd(player);
     } else if (state.dual) {
         // Make both dual players symmetric by using inverted ship gravity
-        if (currInput.holdJump) {
+        if (currInput.holdJump && !player->disableInput) {
             shipSetBufferingEnd(player);
             if (player->velY <= -velocityThresholds[state.speed])
                 player->gravity = player->mini ? 1643.5872f : 1397.0491f;
@@ -463,7 +463,7 @@ void shipGamemode(Player *player) {
                 player->gravity = player->mini ? -1051.8984f : -894.11464f;
         }
     } else {
-        if (currInput.holdJump) {
+        if (currInput.holdJump && !player->disableInput) {
             shipSetBufferingEnd(player);
             if (player->velY <= grav(player, velocityThresholds[state.speed]))
                 player->gravity = player->mini ? 1643.5872f : 1397.0491f;
@@ -676,7 +676,7 @@ void waveGamemode(Player *player) {
 
     if (player->bufferingState == static_cast<int>(BufferingState::BufferReady)) player->bufferingState = static_cast<int>(BufferingState::BufferEndExpectTransition);
 
-    bool input = (currInput.holdJump);
+    bool input = (currInput.holdJump && !player->disableInput);
     player->gravity = 0;
 
     player->velY = (input * 2 - 1) * playerSpeeds[state.speed] * (player->mini ? 2 : 1);
@@ -1093,14 +1093,14 @@ void spiderGamemode(Player *player) {
 
     dragParticles[state.currentPlayer].cfg.sourcePositionVariancey = 0;
 
-    bool cameFromBlackOrb = (player->lastOrbPressed >= 0 && objects.id[player->lastOrbPressed] == BLACK_ORB);
+    bool cameFromBlackOrb = (player->lastJBlockObjPressed >= 0 && objects.id[player->lastJBlockObjPressed] == BLACK_ORB);
     bool blackOrbBuffer = cameFromBlackOrb && !player->holdingJumpCancelled;
 
     if ((player->slopeData.slopeID >= 0 || player->onGround) && (currInput.holdJump && (player->bufferingState == static_cast<int>(BufferingState::BufferReady) || blackOrbBuffer)) && !player->dashing) {
         spiderTestJump(player, false);
         player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
         player->jumped = true;
-        player->lastOrbPressed = -1;
+        player->lastJBlockObjPressed = -1;
     }
 
     if (!player->onGround && player->velY < 0 && player->animID != static_cast<int>(SpiderAnimId::SpiderAnimFall)) {
@@ -1348,39 +1348,41 @@ void runPlayer(Player *player) {
     float lerpSpeed = playerSpeedMults[state.speed] * 0.175f;
 
     // Handle rotation for ship and wave
-    if (!player->dashing) switch (player->gamemode) {
-        case static_cast<int>(IconGamemode::GamemodePlayer):
-            if (player->onGround || player->slopeData.slopeID >= 0) {
-                if (player->slopeData.slopeID < 0 && !player->slopeSlideCoyoteTime) lerpSpeed *= 3.0f;
-                player->rotation = RadToDeg(slerpFancy(DegToRad(player->rotation), DegToRad(player->cubeTargetRotation), MIN(STEPS_DT, STEPS_DT * lerpSpeed) * 60));
-            } else {
-                player->cubeTargetRotation = player->rotation;
-            }
-            break;
-        case static_cast<int>(IconGamemode::GamemodeShip):
-            rotateFly(player, 0.15f);
-            break;
-        case static_cast<int>(IconGamemode::GamemodeUfo):
-            rotateFly(player, 0.07f);
-            break;
-        case static_cast<int>(IconGamemode::GamemodeWave):
-            rotateFly(player, player->mini ? 0.4f : 0.25f);
-            break;
-        case static_cast<int>(IconGamemode::GamemodeRobot):
-        case static_cast<int>(IconGamemode::GamemodeSpider):
-            float angleRad = 0;
-            if (player->slopeData.slopeID >= 0) {
-                angleRad = slopeSnapAngle(player->slopeData.slopeID, player);
-            }
-            player->rotation = RadToDeg(slerpFancy(DegToRad(player->rotation), angleRad, MIN(STEPS_DT, STEPS_DT * lerpSpeed) * 60));
-            break;       
+    if (!player->dashing) {
+        switch (player->gamemode) {
+            case static_cast<int>(IconGamemode::GamemodePlayer):
+                if (player->onGround || player->slopeData.slopeID >= 0) {
+                    if (player->slopeData.slopeID < 0 && !player->slopeSlideCoyoteTime) lerpSpeed *= 3.0f;
+                    player->rotation = RadToDeg(slerpFancy(DegToRad(player->rotation), DegToRad(player->cubeTargetRotation), MIN(STEPS_DT, STEPS_DT * lerpSpeed) * 60));
+                } else {
+                    player->cubeTargetRotation = player->rotation;
+                }
+                break;
+            case static_cast<int>(IconGamemode::GamemodeShip):
+                rotateFly(player, 0.15f);
+                break;
+            case static_cast<int>(IconGamemode::GamemodeUfo):
+                rotateFly(player, 0.07f);
+                break;
+            case static_cast<int>(IconGamemode::GamemodeWave):
+                rotateFly(player, player->mini ? 0.4f : 0.25f);
+                break;
+            case static_cast<int>(IconGamemode::GamemodeRobot):
+            case static_cast<int>(IconGamemode::GamemodeSpider):
+                float angleRad = 0;
+                if (player->slopeData.slopeID >= 0) {
+                    angleRad = slopeSnapAngle(player->slopeData.slopeID, player);
+                }
+                player->rotation = RadToDeg(slerpFancy(DegToRad(player->rotation), angleRad, MIN(STEPS_DT, STEPS_DT * lerpSpeed) * 60));
+                break;       
+        }
     }
 
     player->snapRotation = false;
 
     player->bufferUfo = false;
 
-    if (player->onGround) player->lastOrbPressed = -1;
+    if (player->onGround) player->lastJBlockObjPressed = -1;
 }
 
 void handlePlayer(Player *player) {
@@ -1392,6 +1394,7 @@ void handlePlayer(Player *player) {
         }
     } else {
         player->holdingJumpCancelled = false;
+        player->disableInput = false;
         player->bufferingState = static_cast<int>(BufferingState::BufferNone);
         stopDashing(player);
     }
