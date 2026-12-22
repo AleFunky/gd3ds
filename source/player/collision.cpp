@@ -1885,7 +1885,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox, float 
 
             // If dashing, use the dash orb vel y
             if (player->dashing) {
-                velY = player->velX * player->dashSlope;
+                velY = grav(player, player->velX * player->dashSlope);
             }
 
             float x = objects.x[obj];
