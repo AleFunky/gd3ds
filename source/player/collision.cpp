@@ -1906,7 +1906,7 @@ void handleCollision(Player *player, int obj, const ObjectHitbox *hitbox, float 
 
                 gravSnap = internalCollidingBlock && (diff >= 0 && diff <= clip);
             }
-            bool safeZone = player->allowHeadHit && player->mini && ((objGravTop(player, obj) - gravBottom(player) <= clip) || (gravTop(player) - objGravBottom(player, obj) <= clip));
+            bool safeZone = player->mini && ((objGravTop(player, obj) - gravBottom(player) <= clip) || (player->allowHeadHit && gravTop(player) - objGravBottom(player, obj) <= clip));
 
             bool dartSlide = player->gamemode == static_cast<int>(IconGamemode::GamemodeWave) && allowWaveSlide(player) &&
                 objects.id[obj] != BREAKABLE_BLOCK &&
