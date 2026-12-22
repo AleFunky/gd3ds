@@ -347,6 +347,8 @@ void newCheckpoint() {
 
     CheckpointData *check = &checkpoints[nextCheckpoint];
 
+    setCheckpointTimer(AUTO_CHECKPOINT_TIME);
+    
     // release the snapshot of the checkpoint we are about to overwrite
     freeCheckpointSnapshot(check);
 
@@ -750,8 +752,6 @@ void newCheckpoint() {
         }
         check->pulseSnapCount = n;
     }
-
-    setCheckpointTimer(AUTO_CHECKPOINT_TIME);
 }
 
 void restoreCheckpoint() {
