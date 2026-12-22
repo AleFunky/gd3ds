@@ -283,7 +283,7 @@ void clearP1Trail() {
 void initState() {
     state.currentPlayer = 0;
 
-    state.cameraX = 0;
+    setCameraX(0);
 
     state.cameraWallTimer = 0;
     state.cameraWallInitialY = 0;
