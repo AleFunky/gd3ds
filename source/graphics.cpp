@@ -2307,6 +2307,7 @@ void drawPlayerEffects() {
             drawParticleSystem(&robotFireParticles[i], 0, 0, 1.f);
             drawParticleSystem(&landParticles[i], 0, 0, 1.f);
             drawParticleSystem(&explosionParticles[i], 0, 0, 1.f);
+            drawParticleSystem(&dashParticles[i], 0, 0, 1.f);
         }
     }
     drawParticleSystem(&brickDestroyParticles, 0, 0, 1.f);

@@ -59,6 +59,7 @@ ParticleSystem burstParticles[2];
 ParticleSystem robotFireParticles[2];
 ParticleSystem landParticles[2];
 ParticleSystem explosionParticles[2];
+ParticleSystem dashParticles[2];
 ParticleSystem glitterParticles;
 ParticleSystem slowSpeedParticles;
 ParticleSystem normalSpeedParticles;
@@ -178,6 +179,9 @@ void stopDashing(Player *player) {
     addDashExit(player);
     player->dashing = false;
     player->dashFireTimer = 0.f;
+    for (int i = 0; i<2; i++) {
+        dashParticles[i].emitting = false;
+    }
     if (player->gamemode == static_cast<int>(IconGamemode::GamemodeBall)) {
         player->ballRotationSpeed = 1.f;
         player->ballSlopeRotationMult = 1.f;
@@ -1202,6 +1206,14 @@ void runPlayer(Player *player) {
         landParticles[state.currentPlayer].gravityFlipped = player->upsideDown;
         landParticles[state.currentPlayer].scale = (player->mini ? 0.6f : 1.0f);
         spawnMultipleParticles(&landParticles[state.currentPlayer], 10);
+    }
+
+    // handle dash particles
+    if (player->dashing) {
+        dashParticles[state.currentPlayer].emitting = true;
+        dashParticles[state.currentPlayer].emitterX = player->x;
+        dashParticles[state.currentPlayer].emitterY = player->y;
+        dashParticles[state.currentPlayer].scale = (player->mini ? 0.6f : 1.0f);
     }
 
     // Coyote time (only applies to upside down gravity)

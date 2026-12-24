@@ -2,7 +2,7 @@
 
 #include <3ds.h>
 
-#define PARTICLE_DEF_COUNT (30)
+#define PARTICLE_DEF_COUNT (31)
 
 namespace gd3ds
 {
@@ -105,5 +105,5 @@ extern const ParticleDefinition touchExplosionEffect;
 extern const ParticleDefinition touchDragEffect;
 extern const ParticleDefinition starEffect;
 extern const ParticleDefinition burstEffect2;
-
+extern const ParticleDefinition dashEffect;
 }

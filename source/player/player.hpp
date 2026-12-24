@@ -260,6 +260,7 @@ extern ParticleSystem burstParticles[2];
 extern ParticleSystem robotFireParticles[2];
 extern ParticleSystem landParticles[2];
 extern ParticleSystem explosionParticles[2];
+extern ParticleSystem dashParticles[2];
 extern ParticleSystem glitterParticles;
 extern ParticleSystem slowSpeedParticles;
 extern ParticleSystem normalSpeedParticles;

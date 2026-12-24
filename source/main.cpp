@@ -19,6 +19,7 @@
 #include "graphics.hpp"
 #include "icon_cache.hpp"
 #include "menus/core/ui_screen.hpp"
+#include "particles/particle_definitions.hpp"
 #include "particles/rays.hpp"
 #include "sounds.hpp"
 #include "triggers.hpp"
@@ -438,6 +439,7 @@ void updatePlayerEffects(float delta) {
         updateParticleSystem(&robotFireParticles[i], delta);
         updateParticleSystem(&landParticles[i], delta);
         updateParticleSystem(&explosionParticles[i], delta);
+        updateParticleSystem(&dashParticles[i], delta);
     }
     updateParticleSystem(&brickDestroyParticles, delta);
     updateParticleSystem(&glitterParticles, delta);
@@ -477,6 +479,9 @@ void allocateParticles() {
     initParticleSystem(&explosionParticles[0], &explodeEffect);
     initParticleSystem(&explosionParticles[1], &explodeEffect);
 
+    initParticleSystem(&dashParticles[0], &dashEffect);
+    initParticleSystem(&dashParticles[1], &dashEffect);
+
     initParticleSystem(&brickDestroyParticles, &glassDestroy01);
     initParticleSystem(&glitterParticles, &glitterEffect);
     initParticleSystem(&slowSpeedParticles, &speedEffectSlow);
@@ -503,6 +508,7 @@ void freeParticles() {
         freeParticleData(&robotFireParticles[i].data);
         freeParticleData(&landParticles[i].data);
         freeParticleData(&explosionParticles[i].data);
+        freeParticleData(&dashParticles[i].data);
     }
 
     freeParticleData(&brickDestroyParticles.data);
@@ -649,6 +655,22 @@ void initParticles(Color p1Color, Color p2Color) {
     explosionParticles[1].cfg.startColorRed   = p2NotWhite.r / 255.f;
     explosionParticles[1].cfg.startColorGreen = p2NotWhite.g / 255.f;
     explosionParticles[1].cfg.startColorBlue  = p2NotWhite.b / 255.f;
+
+    dashParticles[0].cfg.startColorRed   = p2NotWhite.r / 255.f;
+    dashParticles[0].cfg.startColorGreen = p2NotWhite.g / 255.f;
+    dashParticles[0].cfg.startColorBlue  = p2NotWhite.b / 255.f;
+
+    dashParticles[0].cfg.finishColorRed   = p2NotWhite.r / 255.f;
+    dashParticles[0].cfg.finishColorGreen = p2NotWhite.g / 255.f;
+    dashParticles[0].cfg.finishColorBlue  = p2NotWhite.b / 255.f;
+
+    dashParticles[1].cfg.startColorRed   = p1NotWhite.r / 255.f;
+    dashParticles[1].cfg.startColorGreen = p1NotWhite.g / 255.f;
+    dashParticles[1].cfg.startColorBlue  = p1NotWhite.b / 255.f;
+
+    dashParticles[1].cfg.finishColorRed   = p1NotWhite.r / 255.f;
+    dashParticles[1].cfg.finishColorGreen = p1NotWhite.g / 255.f;
+    dashParticles[1].cfg.finishColorBlue  = p1NotWhite.b / 255.f;
 
     glitterParticles.cfg.startColorRed   = p1NotWhite.r / 255.f;
     glitterParticles.cfg.startColorGreen = p1NotWhite.g / 255.f;
