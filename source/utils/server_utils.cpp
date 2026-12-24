@@ -527,7 +527,7 @@ void fillCommentEntries(char **commentStrings, int commentStringCount) {
                         char **rgbData = splitString(valStr, ',', &rgbCount, true);
                         if (!rgbData) break;
 
-                        snprintf(commentEntries[i].modCommentColor, sizeof(commentEntries[i].modCommentColor) - 1, "#%02X%02X%02X", atoi(rgbData[0]), atoi(rgbData[1]), atoi(rgbData[2]));
+                        snprintf(commentEntries[i].modCommentColor, sizeof(commentEntries[i].modCommentColor), "#%02X%02X%02X", atoi(rgbData[0]), atoi(rgbData[1]), atoi(rgbData[2]));
                 
                         freeStringArray(rgbData, rgbCount);
                         break;
@@ -634,7 +634,7 @@ void fillGdpsCommentEntries(char **commentStrings, int commentStringCount) {
                         char **rgbData = splitString(valStr, ',', &rgbCount, true);
                         if (!rgbData) break;
 
-                        snprintf(commentEntries[i].modCommentColor, sizeof(commentEntries[i].modCommentColor) - 1, "#%02X%02X%02X", atoi(rgbData[0]), atoi(rgbData[1]), atoi(rgbData[2]));
+                        snprintf(commentEntries[i].modCommentColor, sizeof(commentEntries[i].modCommentColor), "#%02X%02X%02X", atoi(rgbData[0]), atoi(rgbData[1]), atoi(rgbData[2]));
         
                         freeStringArray(rgbData, rgbCount);
                         break;

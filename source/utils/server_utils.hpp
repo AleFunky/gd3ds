@@ -73,7 +73,7 @@ struct CommentEntry {
     bool isSpam;
     char commentAge[128];
     int modBadge;
-    char modCommentColor[16];
+    char modCommentColor[8];
     int playerIcon;
     int iconType;
     size_t col1;

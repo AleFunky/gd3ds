@@ -1,5 +1,6 @@
 #include <3ds.h>
 #include <citro2d.h>
+#include <cstdio>
 #include <stdlib.h>
 #include "main.hpp"
 #include "icons.hpp"
@@ -7,6 +8,8 @@
 #include "fonts/goldFont.hpp"
 #include "menus/core/common_setters.hpp"
 #include "menus/core/ui_element.hpp"
+#include "menus/level_select.hpp"
+#include "save/saving.hpp"
 #include "text.hpp"
 #include "utils/folders.hpp"
 #include "utils/server_utils.hpp"
@@ -202,7 +205,7 @@ void populateComments() {
                 badgeOffset += commentEntries[i].modBadge;
                 if (commentEntries[i].modBadge > 2) badgeOffset = 2;
                 uiImageSetImage(badge, 371 + badgeOffset, 0);
-                uiElementSetPosition((UIElement *)badge, entry_left + (gdps ? 15 : 30) + getTextLength(&goldFontFontCharset, 0.7, false, commentEntries[i].name) + 3, -entry_center + 15);
+                uiElementSetPosition((UIElement *)badge, entry_left + (gdps ? 15 : 30) + getTextLength(&goldFontFontCharset, 0.7, false, commentEntries[i].name) + 3, entry_top + 15);
                 uiElementSetScale((UIElement *)badge, 0.7f);
 
                 uiElementAddChild(card, (UIElement *)badge);
@@ -212,10 +215,22 @@ void populateComments() {
             UILabel *content_label = uiCreateLabel(screen);
             if (content_label) {                
                 char tinted_desc[strlen(wrappedContent) + 13];
-                snprintf(tinted_desc, sizeof(tinted_desc), "<%s>%s</>", ((commentEntries[i].modBadge == 0) ? "#FFFFFF" : commentEntries[i].modCommentColor), wrappedContent);
+                char tint[8] = "#FFFFFF";
+
+                // in order of priority
+
+                // comment made by level creator
+                if (commentEntries[i].authorPlayerId == searchEntries[currLevelID].creatorId) snprintf(tint, sizeof(tint), "%s", "#FFFF4B");
+
+                //comment made by moderator
+                if (commentEntries[i].modBadge > 0) snprintf(tint, sizeof(tint), "%s", commentEntries[i].modCommentColor);
+
+                // comment made by robert game himself
+                if (commentEntries[i].authorAccountId == 71) snprintf(tint, sizeof(tint), "%s", "#32FFFF");
+
+                snprintf(tinted_desc, sizeof(tinted_desc), "<%s>%s</>", tint, wrappedContent);
                 uiLabelSetText(content_label, tinted_desc);
-                // free(wrappedContent);
-                uiElementSetPosition((UIElement *)content_label, entry_left + 12, 0 - 1.5f);
+                uiElementSetPosition((UIElement *)content_label, entry_left + 12, entry_center - 1.5f);
                 uiElementSetScale((UIElement *)content_label, contentScale);
 
                 content_label->font = 1;
@@ -245,7 +260,7 @@ void populateComments() {
             if (like_icon) {
                 uiImageSetImage(like_icon, 97, 0);
                 uiElementSetPosition((UIElement *)like_icon, entry_left + 18, entry_bottom - 16);
-                uiElementSetScale((UIElement *)like_icon, 0.7f);
+                uiElementSetScale((UIElement *)like_icon, 0.6f);
 
                 if (likes < 0) {
                     uiImageSetImage(like_icon, DISLIKE_ICON, 0);
