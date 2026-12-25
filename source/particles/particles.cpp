@@ -1,5 +1,6 @@
 #include "particles.hpp"
 #include <math.h>
+#include "c3d/maths.h"
 #include "particle_definitions.hpp"
 #include <stdlib.h>
 #include <3ds.h>
@@ -584,7 +585,7 @@ void drawParticleSystem(ParticleSystem* ps, float xOffset, float yOffset, float 
             x,
             y + yOffset,
             0.0f,
-            d->rotation[i], 
+            d->rotation[i] - C3D_AngleFromDegrees(ps->cfg.angle), 
             &tint,
             size / 32.f,
             size / 32.f

@@ -255,6 +255,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -265,6 +266,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 1);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -276,6 +278,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -287,6 +290,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -298,6 +302,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -309,6 +314,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -320,6 +326,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -331,6 +338,7 @@ void spawnObjectParticles(int obj) {
 
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -345,6 +353,7 @@ void spawnObjectParticles(int obj) {
                 if (index >= 0) {
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
 
@@ -353,6 +362,7 @@ void spawnObjectParticles(int obj) {
                     Color base = channels[getColChannelIndex(objects.detailColChannel[obj])].nonPulseColor;
                     setParticleColor(&objectParticle[index].ps.cfg, base.r / 255.f, base.g / 255.f, base.b / 255.f);
                     objectParticle[index].colorApplied = true;
+                    objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -363,10 +373,11 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 1, 0);
 
                     objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                     objectParticle[index].ps.posVarRotates = true;
+                    
                 }
             }
             break;
@@ -377,7 +388,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 1);
 
                     objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                     objectParticle[index].ps.posVarRotates = true;
@@ -391,7 +402,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0, 1);
 
                     objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                     objectParticle[index].ps.posVarRotates = true;
@@ -405,7 +416,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0.19608f, 0.19608f);
 
                     objectParticle[index].ps.cfg.angle = 180.f - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                     objectParticle[index].ps.posVarRotates = true;
@@ -419,7 +430,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 1, 0);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -432,7 +443,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 1);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -445,7 +456,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 0.25f);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -458,7 +469,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0, 1);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -470,7 +481,7 @@ void spawnObjectParticles(int obj) {
                 if (index >= 0) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0.25f, 0.25f);
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -484,7 +495,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0.75f, 0);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -497,7 +508,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 1, 1);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -510,7 +521,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0.752941f, 0.133333f, 0.972549f);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -523,7 +534,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0.22f, 0.78f, 1.0f);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                                        objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -536,7 +547,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1.0f, 91.0f/255.0f, 0.0f);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -550,7 +561,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 1);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -563,7 +574,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 0.25f);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -576,7 +587,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0.5f, 1);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -589,7 +600,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 0.75f, 0);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -602,7 +613,7 @@ void spawnObjectParticles(int obj) {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 0.69f, 1);
 
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
-
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -616,6 +627,7 @@ void spawnObjectParticles(int obj) {
                 {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, 1, 0);
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -629,6 +641,7 @@ void spawnObjectParticles(int obj) {
                 {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 0.75f, 1);
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -642,6 +655,7 @@ void spawnObjectParticles(int obj) {
                 {
                     setParticleColor(&objectParticle[index].ps.cfg, 0, 1, 0);
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -655,6 +669,7 @@ void spawnObjectParticles(int obj) {
                 {
                     setParticleColor(&objectParticle[index].ps.cfg, 0.9f, 0.25f, 1);
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -668,6 +683,7 @@ void spawnObjectParticles(int obj) {
                 {
                     setParticleColor(&objectParticle[index].ps.cfg, 1.f, 0.f, 0);
                     objectParticle[index].ps.cfg.angle = -(adjustAngleY(objects.rotation[obj], objects.flippedH[obj]));
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                 }
@@ -682,9 +698,10 @@ void spawnObjectParticles(int obj) {
                 if (index >= 0)
                 {
                     setParticleColor(&objectParticle[index].ps.cfg, 1, state.customLevel ? 1.f : 0.75f, state.customLevel ? 1.f : 0);
-                    // object_particle[index].ps.cfg.angle = -(adjust_angle_y(objects.rotation[obj], objects.flippedH[obj]));
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj] - 15;
+                    objectParticle[index].ps.cfg.angle = - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
                 }
             }
             break;
@@ -698,6 +715,9 @@ void spawnObjectParticles(int obj) {
                     objectParticle[index].ps.emitterX = objects.x[obj];
                     objectParticle[index].ps.emitterY = objects.y[obj];
                     objectParticle[index].ps.posVarRotates = true;
+                    objectParticle[index].ps.cfg.angle = - (adjustAngleY(objects.rotation[obj], objects.flippedV[obj]) + 90.f);
+                    objectParticle[index].ps.scale = fmaxf(objects.scaleX[obj], objects.scaleY[obj]);
+                    
                 }
             }
             break;
