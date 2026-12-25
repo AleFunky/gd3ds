@@ -725,7 +725,7 @@ void spawnObjectAt(
 ) {
     const GameObject* obj = (const GameObject*)&gameObjects[id];
 
-    float rad = C3D_AngleFromDegrees(adjustAngle(deg, 0, state.mirrorMult < 0));
+    float rad = C3D_AngleFromDegrees(flipAngleIfMirror(deg, state.mirrorMult));
     float cosR = lutCos(rad);
     float sinR = lutSin(rad);
 
@@ -1547,7 +1547,7 @@ void drawEndWall(float delta) {
             C3D_TexSetFilter(block.image.tex, GPU_LINEAR, GPU_LINEAR);
             C2D_SpriteSetCenter(&block, 0.5f, 0.5f);
             C2D_SpriteSetPos(&block, getMirrorX(calcX, state.mirrorFactor), calcY + i);
-            C2D_SpriteSetRotationDegrees(&block, adjustAngle(270, 0, state.mirrorMult < 0));
+            C2D_SpriteSetRotationDegrees(&block, flipAngleIfMirror(270, state.mirrorMult));
             C2D_DrawSprite(&block);
         }
 
@@ -1564,7 +1564,7 @@ void drawEndWall(float delta) {
             C3D_TexSetFilter(glow.image.tex, GPU_LINEAR, GPU_LINEAR);
             C2D_SpriteSetCenter(&glow, 0.5f, 0.5f);
             C2D_SpriteSetPos(&glow, getMirrorX(calcX - 25, state.mirrorFactor), calcY + i);
-            C2D_SpriteSetRotationDegrees(&glow, adjustAngle(270, 0, state.mirrorMult < 0));
+            C2D_SpriteSetRotationDegrees(&glow, flipAngleIfMirror(270, state.mirrorMult));
             C2D_DrawSpriteTinted(&glow, &tint);
         }
     }   
@@ -1944,7 +1944,7 @@ static void dashSpritePos(float x, float y, float rotation, float offX, float of
     float cosR = cosf(rad);
     float sinR = sinf(rad);
 
-    *outX = x + offX * cosR + offY * sinR;
+    *outX = getMirrorX(x + offX * cosR + offY * sinR, state.mirrorFactor);
     *outY = y + offX * sinR - offY * cosR;
 }
 
@@ -1988,6 +1988,9 @@ static void dashFireState(const Player *player, float *localX, float *localY, fl
         *sy = finalScale;
     }
 
+    // Flip if mirror
+    *sx *= state.mirrorMult;
+
     float ck = CLAMP((t - 0.1f) / 0.2f, 0.f, 1.f);
     Color target = (player == &state.player2) ? player->playerIcons.p1Color : player->playerIcons.p2Color;
     color->r = (unsigned char)(255.f + ((float)target.r - 255.f) * ck);
@@ -2006,11 +2009,12 @@ void drawDashFire(Player *player) {
     float calcY = SCREEN_HEIGHT - (player->y - state.cameraY);
 
     float rotation = -player->dashAngle;
+    float mirroredRotation = flipAngleIfMirror(rotation, state.mirrorMult);
     float rad = C3D_AngleFromDegrees(rotation);
     float rotX = localX * cosf(rad) + localY * sinf(rad);
     float rotY = localX * sinf(rad) - localY * cosf(rad);
 
-    float baseX = getMirrorX(calcX + rotX, state.mirrorFactor);
+    float baseX = calcX + rotX;
     float baseY = calcY + rotY;
 
     int frame = (int)(player->timeElapsed / ((0.04f / playerSpeedMults[state.speed]) * (1.f - fabsf(player->dashAngle) / 70.f * 0.4f))) % 12;
@@ -2031,7 +2035,7 @@ void drawDashFire(Player *player) {
     dashSpritePos(baseX, baseY, rotation, dashFireOffX[frame], dashFireOffY[frame], &px, &py);
     C2D_SpriteSetPos(&spr, (int)px, (int)py);
     C2D_SpriteSetScale(&spr, sx, sy);
-    C2D_SpriteSetRotationDegrees(&spr, rotation);
+    C2D_SpriteSetRotationDegrees(&spr, mirroredRotation);
     C2D_DrawSpriteTinted(&spr, &tint);
 
     changeBlending(false);
@@ -2041,7 +2045,7 @@ void drawDashFire(Player *player) {
     dashSpritePos(baseX, baseY, rotation, dashOutlineOffX[frame], 0.f, &px, &py);
     C2D_SpriteSetPos(&spr, (int)px, (int)py);
     C2D_SpriteSetScale(&spr, sx, sy);
-    C2D_SpriteSetRotationDegrees(&spr, rotation);
+    C2D_SpriteSetRotationDegrees(&spr, mirroredRotation);
     C2D_DrawSpriteTinted(&spr, &outlineTint);
 }
 
@@ -2133,10 +2137,11 @@ void drawDashBooms(void) {
             continue;
         }
 
-        float x = getMirrorX(fx->x - state.cameraX, state.mirrorFactor);
+        float x = fx->x - state.cameraX;
         float y = SCREEN_HEIGHT - (fx->y - state.cameraY);
         float sx, sy;
         float alpha;
+        float rotation = flipAngleIfMirror(fx->rotation, state.mirrorMult);
         int frame;
 
         C2D_ImageTint tint = { 0 };
@@ -2159,7 +2164,7 @@ void drawDashBooms(void) {
             dashSpritePos(x, y, fx->rotation, dashFireOffX[frame], dashFireOffY[frame], &px, &py);
             C2D_SpriteSetPos(&spr, (int)px, (int)py);
             C2D_SpriteSetScale(&spr, sx, sy);
-            C2D_SpriteSetRotationDegrees(&spr, fx->rotation);
+            C2D_SpriteSetRotationDegrees(&spr, rotation);
             C2D_DrawSpriteTinted(&spr, &tint);
 
             changeBlending(false);
@@ -2169,7 +2174,7 @@ void drawDashBooms(void) {
             dashSpritePos(x, y, fx->rotation, dashOutlineOffX[frame], 0.f, &px, &py);
             C2D_SpriteSetPos(&spr, (int)px, (int)py);
             C2D_SpriteSetScale(&spr, sx, sy);
-            C2D_SpriteSetRotationDegrees(&spr, fx->rotation);
+            C2D_SpriteSetRotationDegrees(&spr, rotation);
             C2D_PlainImageTint(&tint, C2D_Color32(255, 255, 255, (int)(alpha * 150.f)), 1.f);
             C2D_DrawSpriteTinted(&spr, &tint);
 
@@ -2196,7 +2201,7 @@ void drawDashBooms(void) {
             dashSpritePos(x, y, fx->rotation, dashBoomOffX[frame], dashBoomOffY[frame], &px, &py);
             C2D_SpriteSetPos(&spr, (int)px, (int)py);
             C2D_SpriteSetScale(&spr, sx, sy);
-            C2D_SpriteSetRotationDegrees(&spr, fx->rotation);
+            C2D_SpriteSetRotationDegrees(&spr, rotation);
             C2D_DrawSpriteTinted(&spr, &tint);
         }
     }
@@ -2272,7 +2277,7 @@ static void drawSpiderDashEffects(void) {
             continue;
         }
 
-        float x = getMirrorX(fx->x - state.cameraX, state.mirrorFactor);
+        float x = fx->x - state.cameraX;
         float y = SCREEN_HEIGHT - (fx->y - state.cameraY);
 
         int frame = (int)(fx->elapsed / SPIDER_DASH_FRAME_TIME);

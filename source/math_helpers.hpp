@@ -48,6 +48,7 @@ float dotVec(Vec2D a, Vec2D b);
 Vec2D perpendicular(Vec2D v);
 float squareDistVec(const Vec2D* a, const Vec2D* b);
 
+float flipAngleIfMirror(float deg, int mirrorMult);
 
 float clampf(float d, float min, float max);
 float positiveFmodf(float n, float divisor);

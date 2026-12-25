@@ -85,7 +85,7 @@ void PortalShine::drawShine(bool front){
 
     const GameObject* obj = (const GameObject*)&gameObjects[objects.id[m_obj]];
 
-    float rad = C3D_AngleFromDegrees(adjustAngle(deg, 0, state.mirrorMult < 0));
+    float rad = C3D_AngleFromDegrees(flipAngleIfMirror(deg, state.mirrorMult));
     float cosR = lutCos(rad);
     float sinR = lutSin(rad);
 

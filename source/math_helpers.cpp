@@ -208,6 +208,9 @@ float ip1Ceilf(float x) {
     return c;
 }
 
+float flipAngleIfMirror(float deg, int mirrorMult) {
+    return adjustAngle(deg, 0, mirrorMult < 0);
+}
 
 float adjustAngle(float angle, int flipX, int flipY) {
     // Normalize to [0, 360)
