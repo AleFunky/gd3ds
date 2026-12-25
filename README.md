@@ -49,7 +49,7 @@ Geometry Dash and its respective resources are by RobTop Games.
 ## Download
 QR for the 2.1 build beta for those who want to download it directly via FBI!  
 This includes an autoupdater!  
-<img width="256" height="256" alt="newqr" src="https://github.com/user-attachments/assets/5f8cd9f5-e336-4a9f-b9c3-52f6b90fc026" />
+<img width="256" height="256" alt="21qr" src="https://github.com/user-attachments/assets/ed822c8a-09cf-4b9b-9ac4-fc6e1ec20f28" />
 
 
 # Discord
