@@ -765,7 +765,22 @@ void robotGamemode(Player *player) {
     }
 
     if ((slopeData.slopeID >= 0 || player->onGround || shouldCoyote) && (currInput.holdJump && player->bufferingState == static_cast<int>(BufferingState::BufferReady)) && !player->dashing) {
-        setPVelocity(player, cubeJumpHeights[state.speed] / 2, false);
+         // If on slope, the player jumps depending on time on slope
+        if (slopeData.slopeID >= 0) {
+            // Slope jump
+            int orient = gravSlopeOrient(slopeData.slopeID, player);
+            if (orient == static_cast<int>(SlopeOrientations::OrientNormalUp)) {
+                float time = clampf(10 * (player->timeElapsed - slopeData.elapsed), 0.4f, 1.0f);
+                float vel = 0.9f * MIN(1.12f / slopeAngle(slopeData.slopeID, player), 1.54f) * (objects.height[slopeData.slopeID] * playerSpeeds[state.speed] / objects.width[slopeData.slopeID]);
+                setPVelocity(player, 0.25f * time * vel + cubeJumpHeights[state.speed] / 2, false);
+                player->slopeSlideCoyoteTime = 0;
+            } else {
+                setPVelocity(player, cubeJumpHeights[state.speed] / 2, false);
+            }
+        } else {
+            // Normal jump
+            setPVelocity(player, cubeJumpHeights[state.speed] / 2, false);
+        }
         player->inverseRotation = false;
         player->onGround = false;
         setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
