@@ -428,6 +428,7 @@ void shipGamemode(Player *player) {
 
     dragParticles2[state.currentPlayer].emitterX = calcX;
     dragParticles2[state.currentPlayer].emitterY = calcY;
+    dragParticles2[state.currentPlayer].cfg.angle = 90 - player->rotation;
     dragParticles2[state.currentPlayer].emitting = player->onGround;
 
     dragParticles2[state.currentPlayer].gravityFlipped = !player->upsideDown;
@@ -601,6 +602,7 @@ void ufoGamemode(Player *player) {
     dragParticles2[state.currentPlayer].emitterX = calcX;
     dragParticles2[state.currentPlayer].emitterY = calcY;
     dragParticles2[state.currentPlayer].emitting = player->onGround;
+    dragParticles2[state.currentPlayer].cfg.angle = 90 - player->rotation;
 
     dragParticles2[state.currentPlayer].gravityFlipped = !player->upsideDown;
     dragParticles2[state.currentPlayer].scale = (player->mini ? 0.6f : 1.0f);
