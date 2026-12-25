@@ -1406,9 +1406,19 @@ void handleSpawnTriggers(void) {
 static bool pulseTargetsMain(const PulseTriggerBuffer *buffer, int objIdx) {
     bool both = !buffer->mainOnly && !buffer->detailOnly;
     if (both) return true;
+
+    const GameObject *gameObj = &gameObjects[objects.id[objIdx]];
+
+    bool isDetail = gameObj->colorType == static_cast<int>(ColorType::ColorTypeDetail);
+    bool swapsBase = gameObj->swapBaseDetail;
+
+    if (isDetail && swapsBase && buffer->detailOnly) {
+        return true;
+    }
+    
     if (!buffer->mainOnly) return false;
 
-    return gameObjects[objects.id[objIdx]].colorType != static_cast<int>(ColorType::ColorTypeDetail);
+    return !isDetail;
 }
 
 static void pulseRegister(PulseTriggerBuffer *buffer, PulseTrigger *trigger) {
@@ -1516,6 +1526,9 @@ void handlePulseTriggers(void) {
                 sourceID = buffer->targetColorID;
             int sourceIdx = getColChannelIndex(sourceID);
             Color copyColor = channels[sourceIdx].nonPulseColor;
+            if (sourceID != buffer->targetColorID) {
+                copyColor = channels[sourceIdx].color;
+            }
             buffer->color = hsvCombine(copyColor, buffer->copiedHSV);
         }
     }
