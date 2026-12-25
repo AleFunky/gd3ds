@@ -458,6 +458,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->inverseRotation = false;
                 player->leftGround = true;
                 player->jumped = true;
+                player->velocityUncapped = false;
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimFall));
                 SET_ACTIVATED(obj, true);
@@ -479,6 +480,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->inverseRotation = false;
                 player->leftGround = true;
                 player->jumped = true;
+                player->velocityUncapped = false;
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimFall));
                 SET_ACTIVATED(obj, true);
@@ -538,6 +540,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
 
                 player->velY = jumpHeightsTable[state.speed][static_cast<int>(JumpType::JumpBluePad)][player->gamemode][player->mini];
                 player->upsideDown ^= 1;
+                player->velocityUncapped = false;
 
                 startGravitySweep(!player->upsideDown);
 
@@ -578,6 +581,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->jumped = true;
                 player->sBlockHitOrb = false;
+                player->velocityUncapped = false;
                 updateRotationDirection(player);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
@@ -612,6 +616,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
                 player->jumped = true;
                 player->sBlockHitOrb = false;
+                player->velocityUncapped = false;
                 updateRotationDirection(player);
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) setAnimation(player, static_cast<int>(RobotAnimId::RobotAnimJumpStart));
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
@@ -719,6 +724,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->dashSlope = sinf(DegToRad(player->dashAngle)) / fabsf(cosf(DegToRad(player->dashAngle)));
                 player->rotation = -player->dashAngle;
                 player->velY = 0;
+                player->velocityUncapped = false;
 
                 addDashBoom(objects.x[obj], objects.y[obj], -player->dashAngle);
                 playerFlash(player, 0.2f, 0.1f);
@@ -752,6 +758,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->inverseRotation = false;
                 player->leftGround = true;
                 player->bufferingState = static_cast<int>(BufferingState::BufferEnd);
+                player->velocityUncapped = false;
 
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeUfo))
                     player->rotation = 0;
@@ -811,6 +818,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->ceilingInvTime = CEILING_INVUL_TIME;
                 player->jumped = true;
                 player->sBlockHitOrb = false;
+                player->velocityUncapped = false;
                 if (player->gamemode == static_cast<int>(IconGamemode::GamemodeSpider)) setAnimation(player, static_cast<int>(SpiderAnimId::SpiderAnimJump));
                 
                 UseEffect *effect = addUseEffect(objects.x[obj], objects.y[obj], obj, &orbUseEffect, getUseEffectArrayPtr(GFX_TOP));
@@ -860,6 +868,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                 player->ceilingInvTime = 0.5f;
                 player->jumped = true;
                 player->sBlockHitOrb = false;
+                player->velocityUncapped = false;
 
                 UseEffect *effect = addUseEffect(objects.x[obj], objects.y[obj], obj, &orbUseEffect, getUseEffectArrayPtr(GFX_TOP));
                 if (effect) {
