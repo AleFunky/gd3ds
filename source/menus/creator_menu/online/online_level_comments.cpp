@@ -1,6 +1,5 @@
 #include <3ds.h>
 #include <citro2d.h>
-#include <cstdio>
 #include <stdlib.h>
 #include "main.hpp"
 #include "icons.hpp"
@@ -9,7 +8,6 @@
 #include "menus/core/common_setters.hpp"
 #include "menus/core/ui_element.hpp"
 #include "menus/level_select.hpp"
-#include "save/saving.hpp"
 #include "text.hpp"
 #include "utils/folders.hpp"
 #include "utils/server_utils.hpp"
@@ -153,7 +151,6 @@ void populateComments() {
             // Commenter's icon (robtop server exclusive)
             UIIcon *user_icon = uiCreateIcon(screen);
             if (user_icon && !gdps) {
-                //output_log("icon type: %d\nicon id: %d\nicon p1: %d\n icon p2: %d\n\n", comment_entries[i].iconType, comment_entries[i].playerIcon, comment_entries[i].col1, comment_entries[i].col2);
                 int iconType = commentEntries[i].iconType;
                 int iconIndex = commentEntries[i].playerIcon;
 
