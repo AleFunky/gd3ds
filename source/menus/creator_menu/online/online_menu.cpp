@@ -239,8 +239,6 @@ static void populateList() {
         bool coinsVisible = true;
         bool hasVerifiedCoins = entry->stars > 0 && entry->verifiedCoins;
 
-        // float coinRowY = entry->stars > 0 ? USER_COIN_ROW_Y_RATED : USER_COIN_ROW_Y_UNRATED;
-
         UIElement *card = (UIElement *)uiCreateRectangle(&defaultScreen);
 
         if (card) {

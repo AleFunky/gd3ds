@@ -2,19 +2,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <citro2d.h>
-#include "3ds/thread.h"
 
 #include "level/main_levels.hpp"
 #include "level_loading.hpp"
 #include "main.hpp"
-#include "graphics.hpp"
-#include "menus/creator_menu/online/two_option_pop_up.hpp"
-#include "mp3_player.hpp"
 #include "save/saving.hpp"
 #include "state.hpp"
 
 #include "utils/folders.hpp"
-#include "utils/network.hpp"
 #include "utils/server_utils.hpp"
 #include "utils/string_helpers.hpp"
 
@@ -27,19 +22,15 @@
 #include "menus/components/ui_label.hpp"
 #include "menus/components/ui_button.hpp"
 #include "menus/components/ui_rectangle.hpp"
-#include "menus/components/ui_particle.hpp"
 #include "menus/creator_menu/online/online_level_menu.hpp"
 #include "menus/creator_menu/external/external_popup.hpp"
 #include "menus/creator_menu/search_menu.hpp"
 #include "menus/creator_menu/online/online_menu.hpp"
 #include "menus/creator_menu/saved_levels.hpp"
 #include "menus/settings_hub/info_card.hpp"
-#include "menus/settings_hub/songs.hpp"
-#include "menus/main_menu.hpp"
 
 #include "fonts/bigFont.hpp"
 #include "fonts/goldFont.hpp"
-#include "utils/utils.hpp"
 
 namespace gd3ds
 {
@@ -131,6 +122,21 @@ static void populateList() {
     uiListReset(list);
     int from = currentPage * MAX_LEVELS_PER_PAGE;
     int start = savedLevels->count - from - 1;
+
+    LevelDataEntry *entry_data;
+
+    // entry sizing
+    float entry_width = list->base.w;
+    float entry_center = 0.f;
+    float entry_left = -entry_width / 2;
+    float entry_right = entry_width / 2;
+    float entry_height = 68.f;
+    float entry_top = -entry_height / 2;
+    float entry_bottom = entry_height / 2;
+
+    float top_row_y_offset = entry_top + 14;
+    float bottom_row_y_offset = entry_bottom - 11.7f;
+
     for (int i = start; (i > start - MAX_LEVELS_PER_PAGE) && (i >= 0); i--) {
         char tmpName[32];
         char tmpCreator[36];
@@ -140,6 +146,7 @@ static void populateList() {
         CreatorEntry *creatorEntry = &savedLevels->list[i].creatorEntry;
         SongEntry *songEntry = &savedLevels->list[i].songEntry;
 
+        entry_data = getOnlineLevelData(entry->levelId);
         strncpy(tmpName, entry->name, sizeof(tmpName) - 1);
         
         // Get creator name
@@ -170,30 +177,36 @@ static void populateList() {
 
         truncateFilename(tmpSong, 35);
 
-        float listWidth = list->base.w * 0.5f;
+        // coins coins coins
+
+        int coinCount = entry->coins;
+        if (coinCount < 0) coinCount = 0;
+        if (coinCount > 3) coinCount = 3;
+        bool coinsVisible = true;
+        bool hasVerifiedCoins = entry->stars > 0 && entry->verifiedCoins;
 
         UIElement *card = (UIElement *)uiCreateRectangle(screen);
 
         if (card) {
-            uiRectangleSetColor((UIRectangle *)card, (i & 1 ? C2D_Color32(194, 114, 62, 255) : C2D_Color32(161, 88, 48, 255)));
-            uiElementSetSize(card, 0, 60);
+                uiRectangleSetColor((UIRectangle *)card, (i & 1 ? C2D_Color32(194, 114, 62, 255) : C2D_Color32(161, 88, 48, 255)));
+            uiElementSetSize(card, entry_right, entry_height);
 
             // Level name
-            UILabel *nameLabel = uiCreateLabel(screen);
+            UILabel *nameLabel = uiCreateLabel(&defaultScreen);
 
             if (nameLabel) {
                 uiLabelSetText(nameLabel, tmpName);
-                uiElementSetPosition((UIElement *)nameLabel, -listWidth + 48, -17);
+                uiElementSetPosition((UIElement *)nameLabel, entry_left + 48, top_row_y_offset);
                 uiElementSetScale((UIElement *)nameLabel, 0.54f);
                 nameLabel->base.w = 120;
                 uiElementAddChild(card, (UIElement *)nameLabel);
             }
 
             // Level creator
-            UILabel *creatorLabel = uiCreateLabel(screen);
+            UILabel *creatorLabel = uiCreateLabel(&defaultScreen);
             if (creatorLabel) {
                 uiLabelSetText(creatorLabel, tmpCreator);
-                uiElementSetPosition((UIElement *)creatorLabel, -listWidth + 48, -4.5f);
+                uiElementSetPosition((UIElement *)creatorLabel, entry_left + 48, top_row_y_offset + 13.5f);
                 uiElementSetScale((UIElement *)creatorLabel, 0.45f);
 
                 creatorLabel->font = 2;
@@ -202,37 +215,37 @@ static void populateList() {
             }
 
             // copy icon
-            UIImage *collaborationIcon = uiCreateImage(screen);
+            UIImage *collaborationIcon = uiCreateImage(&defaultScreen);
             if (collaborationIcon && entry->originalId != 0) {
                 uiImageSetImage(collaborationIcon, 213, 0);
-                uiElementSetPosition((UIElement *)collaborationIcon, -listWidth + 48 + getTextLength(&goldFontFontCharset, 0.45f, false, creatorName) + 27, -4.5f);
+                uiElementSetPosition((UIElement *)collaborationIcon, entry_left + 48 + getTextLength(&goldFontFontCharset, 0.45f, false, creatorName) + 27, top_row_y_offset + 13.5f);
                 uiElementSetScale((UIElement *)collaborationIcon, 0.7f);
 
                 uiElementAddChild(card, (UIElement *)collaborationIcon);
             }
 
             // high object count icon
-            UIImage *highObjectIcon = uiCreateImage(screen);
+            UIImage *highObjectIcon = uiCreateImage(&defaultScreen);
             if (highObjectIcon && (entry->objCount >= (isN3Ds ? 44000 : 14000))) {
                 uiImageSetImage(highObjectIcon, 362, 0);
-                uiElementSetPosition((UIElement *)highObjectIcon, -listWidth + 48 + getTextLength(&goldFontFontCharset, 0.45f, false, creatorName) + 27 + ((entry->originalId != 0) ? 11 : 0), -4.5f);
+                uiElementSetPosition((UIElement *)highObjectIcon, entry_left + 48 + getTextLength(&goldFontFontCharset, 0.45f, false, creatorName) + 27 + ((entry->originalId != 0) ? 11 : 0), top_row_y_offset + 12.5f);
                 uiElementSetScale((UIElement *)highObjectIcon, 0.7f);
 
                 uiElementAddChild(card, (UIElement *)highObjectIcon);
             }
 
             // Level song
-            UILabel *songLabel = uiCreateLabel(screen);
+            UILabel *songLabel = uiCreateLabel(&defaultScreen);
             if (songLabel) {
                 uiLabelSetText(songLabel, tmpSong);
-                uiElementSetPosition((UIElement *)songLabel, -listWidth + 48, 7);
+                uiElementSetPosition((UIElement *)songLabel, entry_left + 48, bottom_row_y_offset - 14.3f);
                 uiElementSetScale((UIElement *)songLabel, 0.35f);
                 songLabel->base.w = 130;
                 uiElementAddChild(card, (UIElement *)songLabel);
             }
 
             // Level length
-            UILabel *lengthLabel = uiCreateLabel(screen);
+            UILabel *lengthLabel = uiCreateLabel(&defaultScreen);
             if (lengthLabel) {
                 const char *levelLength = "Unkn.";
                 if (IN_BOUNDS((size_t)entry->lengthNum, levelLengths)) {
@@ -240,45 +253,63 @@ static void populateList() {
                 }
 
                 uiLabelSetText(lengthLabel, levelLength);
-                uiElementSetPosition((UIElement *)lengthLabel, -listWidth + 60, 19.3f);
+                uiElementSetPosition((UIElement *)lengthLabel, entry_left + 60, bottom_row_y_offset);
                 uiElementSetScale((UIElement *)lengthLabel, 0.35f);
                 lengthLabel->base.w = 30;
                 uiElementAddChild(card, (UIElement *)lengthLabel);
             }
 
             // Downloads
-            UILabel *downloadValue = uiCreateLabel(screen);
+            UILabel *downloadValue = uiCreateLabel(&defaultScreen);
             if (downloadValue) {
                 char *tmpValue = truncateNumber(entry->downloads);
 
                 uiLabelSetText(downloadValue, tmpValue);
-                uiElementSetPosition((UIElement *)downloadValue, -listWidth + 110, 19.3f);
+                uiElementSetPosition((UIElement *)downloadValue, entry_left + 110, bottom_row_y_offset);
                 uiElementSetScale((UIElement *)downloadValue, 0.35f);
 
                 uiElementAddChild(card, (UIElement *)downloadValue);
             }
 
             // Likes
-            UILabel *likeValue = uiCreateLabel(screen);
+            UILabel *likeValue = uiCreateLabel(&defaultScreen);
             if (likeValue) {
                 char *tmpValue = truncateNumber(entry->likes);
 
                 uiLabelSetText(likeValue, tmpValue);
-                uiElementSetPosition((UIElement *)likeValue, -listWidth + 160, 19.3f);
+                uiElementSetPosition((UIElement *)likeValue, entry_left + 160, bottom_row_y_offset + 1.f);
                 uiElementSetScale((UIElement *)likeValue, 0.35f);
 
                 uiElementAddChild(card, (UIElement *)likeValue);
             }
 
+            // coins
+            outputLog("coins count: %d\nvisible: %s\n", coinCount, coinsVisible ? "yes" : "no");
+            if (coinsVisible && coinCount > 0) {
+                for (int i = 0; i < coinCount; i++) {
+                    UIImage *userCoin = uiCreateImage(&defaultScreen);
+                    if (!userCoin) break;
+                    outputLog("made it past break\n");
+                    float coinX = entry_left + 23 + (i - (coinCount - 1) / 2.f) * 9.f;
+                    bool collected = entry_data && (i == 0 ? entry_data->data.coin1 : i == 1 ? entry_data->data.coin2 : entry_data->data.coin3);
+                    uiElementSetPosition((UIElement *) userCoin, coinX, entry_center + 20.3f + (entry->stars > 0 ? 6.f : 0.f));
+                    uiElementSetScale((UIElement *) userCoin, 0.4f);
+                    uiImageSetImage(userCoin, 32, 0);
+                    uiImageSetTint(userCoin, userCoinIconTint(collected, hasVerifiedCoins));
+                    uiElementAddChild(card, (UIElement *) userCoin);
+                }
+            }
+            
+
             // Stars
-            UILabel *starValue = uiCreateLabel(screen);
+            UILabel *starValue = uiCreateLabel(&defaultScreen);
             if (starValue && entry->stars > 0) {
                 char tmpValue[16];
 
                 snprintf(tmpValue, sizeof(tmpValue), "%d", entry->stars);
 
                 uiLabelSetText(starValue, tmpValue);
-                uiElementSetPosition((UIElement *)starValue, -listWidth + 22, 20.3f);
+                uiElementSetPosition((UIElement *)starValue, entry_left + 22, entry_center + 20.3f - (entry->coins > 0 ? 6.f : 0.f));
                 uiElementSetScale((UIElement *)starValue, 0.35f);
 
                 starValue->alignment = 1.f;
@@ -286,7 +317,7 @@ static void populateList() {
                 uiElementAddChild(card, (UIElement *)starValue);
             }
 
-            UIImage *featuredGlow = uiCreateImage(screen);
+            UIImage *featuredGlow = uiCreateImage(&defaultScreen);
             if (featuredGlow && entry->featureScore > 0) {
                 int featuredID = 0;
                 int yOffset = 0;
@@ -301,13 +332,13 @@ static void populateList() {
                 if(!entry->stars) yOffset += 4;
 
                 uiImageSetImage(featuredGlow, featuredID, 0);
-                uiElementSetPosition((UIElement *)featuredGlow, -listWidth + 23 + (gdps ? 0.3 : 0), -8.5f + yOffset);
+                uiElementSetPosition((UIElement *)featuredGlow, entry_left + 23 + (gdps ? 0.3 : 0), entry_center - 8.5f + yOffset - (entry->coins > 0 ? 6.f : 0.f));
                 uiElementSetScale((UIElement *)featuredGlow, 0.82f);
 
                 uiElementAddChild(card, (UIElement *)featuredGlow);
             }
 
-            UIImage *difficultyFace = uiCreateImage(screen);
+            UIImage *difficultyFace = uiCreateImage(&defaultScreen);
             if (difficultyFace) {
                 int difficulty_id = NA_FACE;
 
@@ -322,43 +353,43 @@ static void populateList() {
                 }
 
                 uiImageSetImage(difficultyFace, difficulty_id, 0);
-                uiElementSetPosition((UIElement *)difficultyFace, -listWidth + 23, (entry->stars > 0) ? -4 : 0);
+                uiElementSetPosition((UIElement *)difficultyFace, entry_left + 23, entry_center + ((entry->stars > 0) ? -4 : 0) - (entry->coins > 0 ? 6.f : 0.f));
                 uiElementSetScale((UIElement *)difficultyFace, 0.82f);
 
                 uiElementAddChild(card, (UIElement *)difficultyFace);
             }
 
-            UIImage *starIcon = uiCreateImage(screen);
+            UIImage *starIcon = uiCreateImage(&defaultScreen);
             if (starIcon && entry->stars > 0) {
                 uiImageSetImage(starIcon, 170, 0);
-                uiElementSetPosition((UIElement *)starIcon, -listWidth + 29, 20);
+                uiElementSetPosition((UIElement *)starIcon, entry_left + 29, entry_center + 20.3f - (entry->coins > 0 ? 6.f : 0.f));
                 uiElementSetScale((UIElement *)starIcon, 0.71f);
 
                 uiElementAddChild(card, (UIElement *)starIcon);
             }
 
-            UIImage *lengthIcon = uiCreateImage(screen);
+            UIImage *lengthIcon = uiCreateImage(&defaultScreen);
             if (lengthIcon) {
                 uiImageSetImage(lengthIcon, 197, 0);
-                uiElementSetPosition((UIElement *)lengthIcon, -listWidth + 53, 20);
+                uiElementSetPosition((UIElement *)lengthIcon, entry_left + 53, bottom_row_y_offset - 0.3f);
                 uiElementSetScale((UIElement *)lengthIcon, 0.5f);
 
                 uiElementAddChild(card, (UIElement *)lengthIcon);
             }
 
-            UIImage *downloadIcon = uiCreateImage(screen);
+            UIImage *downloadIcon = uiCreateImage(&defaultScreen);
             if (downloadIcon) {
                 uiImageSetImage(downloadIcon, 163, 0);
-                uiElementSetPosition((UIElement *)downloadIcon, -listWidth + 103, 20);
+                uiElementSetPosition((UIElement *)downloadIcon, entry_left + 103, bottom_row_y_offset - 0.3f);
                 uiElementSetScale((UIElement *)downloadIcon, 0.7f);
 
                 uiElementAddChild(card, (UIElement *)downloadIcon);
             }
 
-            UIImage *likeIcon = uiCreateImage(screen);
+            UIImage *likeIcon = uiCreateImage(&defaultScreen);
             if (likeIcon) {
                 uiImageSetImage(likeIcon, 97, 0);
-                uiElementSetPosition((UIElement *)likeIcon, -listWidth + 153, 19);
+                uiElementSetPosition((UIElement *)likeIcon, entry_left + 153, bottom_row_y_offset - 1.3f);
                 uiElementSetScale((UIElement *)likeIcon, 0.5f);
 
                 if (entry->likes < 0) {
@@ -371,7 +402,7 @@ static void populateList() {
             // Exclamation mark
             float version = deriveGJVersion(entry->gameVersion);
             if (version > GD_VERSION) {
-                UIButton *vWarnButton = uiCreateButton(screen);
+                UIButton *vWarnButton = uiCreateButton(&defaultScreen);
                 if (vWarnButton) {
                     VersionWarningData *data = (VersionWarningData *)malloc(sizeof(*data));
                     data->version = version;
@@ -386,7 +417,7 @@ static void populateList() {
                     float tmp = getTextLength(&bigFontFontCharset, 0.54f, false, tmpName);
                     // level name width is capped at 130 so we replicate that here
                     if (tmp > 120) tmp = 120;
-                    uiElementSetPosition((UIElement *)vWarnButton, -listWidth + 48 + tmp + 10, -17);
+                    uiElementSetPosition((UIElement *)vWarnButton, entry_left + 48 + tmp + 10, entry_top + 13.f);
                     uiElementSetScale((UIElement *)vWarnButton, 0.3f);
                     vWarnButton->base.actions = parseActions(
                         "open_menu[screen=\"info_card\" btm_anim=\"zoom\"],open_version_warning", 
@@ -399,7 +430,7 @@ static void populateList() {
                 }
             }
 
-            UIWindowButton *button = uiCreateWindowButton(screen);
+            UIWindowButton *button = uiCreateWindowButton(&defaultScreen);
             if (button) {
                 // Store in the user data
                 OnlineCardData *data = (OnlineCardData *)malloc(sizeof(*data));
@@ -408,23 +439,42 @@ static void populateList() {
                 data->levelId = entry->levelId;
                 data->redownload = false;
 
-                uiWindowButtonSetStyle(button, 5);
-                uiButtonSetText((UIButton *)button, "View");
-                button->base.textScale = 0.48f;
+                SavedLevelDataEntry *savedData = getSavedLevelData(entry->levelId);
+                if (!savedData) {
+                    uiWindowButtonSetStyle(button, 10);
+                    uiButtonSetText((UIButton *)button, "Get");
+                    button->base.textScale = 0.48f;
+                } else {
+                    if (savedData->searchEntry.levelVersion != entry->levelVersion) {
+                        uiWindowButtonSetStyle(button, 14);
+                        uiButtonSetText((UIButton *)button, "Update");
+                        button->base.textScale = 0.30f;
+                        data->redownload = true;
+                    } else if (savedData->version != SAVED_LEVELS_VERSION) {
+                        uiWindowButtonSetStyle(button, 10);
+                        uiButtonSetText((UIButton *)button, "Refresh");
+                        button->base.textScale = 0.30f;
+                        data->redownload = true;
+                    } else {
+                        uiWindowButtonSetStyle(button, 5);
+                        uiButtonSetText((UIButton *)button, "View");
+                        button->base.textScale = 0.48f;
+                    }
+                }
 
-                uiElementSetPosition((UIElement *)button, listWidth - 32, 0);
+
+                uiElementSetPosition((UIElement *)button, entry_right - 32, entry_center);
                 uiElementSetSize((UIElement *)button, 48, 28);
                 uiElementSetAction((UIElement *)button, actionOpenOnlineLevelMenu);
                 uiElementSetUserdata((UIElement *) button, data);
                 uiElementAddChild(card, (UIElement *)button);
             }
 
-            LevelDataEntry *levelData = getOnlineLevelData(entry->levelId);
-            if (levelData && levelData->data.normalProgress == 100) {
-                UIImage *completedIcon = uiCreateImage(screen);
+            if (entry_data && entry_data->data.normalProgress == 100) {
+                UIImage *completedIcon = uiCreateImage(&defaultScreen);
                 if (completedIcon) {
                     uiImageSetImage(completedIcon, 40, 0);
-                    uiElementSetPosition((UIElement *)completedIcon, listWidth - 62, -17);
+                    uiElementSetPosition((UIElement *)completedIcon, entry_right - 70, top_row_y_offset + 8);
                     uiElementSetScale((UIElement *)completedIcon, 0.7f);
 
                     uiElementAddChild(card, (UIElement *)completedIcon);
