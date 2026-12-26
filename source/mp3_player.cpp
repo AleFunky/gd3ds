@@ -208,6 +208,7 @@ u32 decodeMP3(void* buffer) {
 float calculateAmplitude(float power) {
     if (state.practiceMode && !settingsState.practiceMusicSync) return 0.f;
     if (gameState == static_cast<int>(GameState::StateMenu)) return 0.5f;
+    if (musicVolume <= 0.f || globalVolume <= 0.f || !songLoaded) return 1.f;
 
     static float prev = 0.0f;
     static float pulse = 0.0f;

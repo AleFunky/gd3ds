@@ -1011,23 +1011,59 @@ static void swapDrawPauseWindow(UIScreen *screen) {
     swapRestoreElement(bar);
 }
 
+static void drawLoadingSpinner() {
+    C2D_Sprite spinner = {{0}};
+    C2D_ImageTint spinnerTint;
+    
+    // draw spinner
+    C2D_PlainImageTint(&spinnerTint, C2D_Color32(255, 255, 255, 255), 1.0f);
+    savingAnimSpinnerRotation+=3.f;
+    changeBlending(true);
+    C2D_SpriteFromSheet(&spinner, ui2Sheet, 53);
+    C2D_SpriteSetPos(&spinner, 18.f, (float)SCREEN_HEIGHT - 18.f);
+    C2D_SpriteSetScale(&spinner, 0.35f, 0.35f);
+    C2D_SpriteSetCenter(&spinner, 0.5f, 0.5f);
+    C2D_SpriteRotate(&spinner, C3D_AngleFromDegrees(savingAnimSpinnerRotation));
+    C3D_TexSetFilter(spinner.image.tex, GPU_LINEAR, GPU_LINEAR);
+    C2D_DrawSpriteTinted(&spinner, &spinnerTint);
+    changeBlending(false);
+}
+
+int loadCustomLevel(GenericTask *task) {
+    int result = loadOnlineLevel(currLevelString);
+    return result;
+}
+
+int loadLocalLevel(GenericTask *task) {
+    int result = loadLevel(currLevelPath);
+    return result;
+}
+
+int loadSong(GenericTask *task) {
+    int result = playLevelSong(levelInfo.songOffset);
+    return (int)result;
+}
+
+GenericTask onlineLoadingTask = {
+    .func = loadCustomLevel
+};
+
+GenericTask localLoadingTask = {
+    .func = loadLocalLevel
+};
+
+GenericTask songLoadingTask = {
+    .func = loadSong
+};
+
+
+Thread loadingThread;
+
 void gameLoop() {
 #ifdef DEBUG_LEAKS
     current_generation++;
     dump_leaks();
 #endif
-
-    C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
-    iconCacheBeginFrame();
-
-    C2D_Fade(0);
-    for (int eye = 0; beginTopEye(eye); eye++) {
-        beginEyeLayer(DEPTH_UI);
-        drawText(&bigFontFontCharset, &bigFontSheet, SCREEN_WIDTH - 10, SCREEN_HEIGHT - 10, 0.5f, 0.5f, 1.0f, true, "Loading...");
-        endEyeLayer();
-    }
-    C3D_FrameEnd(0);
-
     uiStackSetStack(&gameplayStack);
     uiStackClear();
     uiStackPush(&gameplayDef, UIAnimation::AnimNone, UIAnimation::AnimNone, UIStackPushType::PushRoot);
@@ -1035,14 +1071,33 @@ void gameLoop() {
     updatePlayerColors();
 
     exitingLevel = false;
+    char loading[32];
         
     UIInput touch;
-
+    
     if (state.onlineLevel) {
-        int returned = loadOnlineLevel(currLevelString);
-        levelResult = returned;
-        if (returned) {
-            outputLog("Failed %d\n", returned);
+        loadingThread = createGenericThread(&onlineLoadingTask);
+        while (!onlineLoadingTask.finished) {
+            snprintf(loading, sizeof(loading), "Loading level... (%.*f%s)", 0, ((float)currLevelParsedObjects / (float)currLevelObjectCount) * 100, "%%");
+
+            C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
+            iconCacheBeginFrame();
+
+            for (int eye = 0; beginTopEye(eye); eye++) {
+                beginEyeLayer(DEPTH_UI);
+                drawText(&bigFontFontCharset, &bigFontSheet, 36.f, SCREEN_HEIGHT - 18.f, 0.55f, 0.55f, 0.f, true, loading);
+
+                drawLoadingSpinner();
+
+                endEyeLayer();
+            }
+            C3D_FrameEnd(0);
+        }
+        currLevelParsedObjects = 0;
+        onlineLoadingTask.finished = false;
+
+        if (onlineLoadingTask.result != 0) {
+            outputLog("Failed %d\n", onlineLoadingTask.result);
 
             uiStackPushGameState(static_cast<int>(GameState::StateMenu));
             uiStackUpdate(&touch);
@@ -1052,18 +1107,36 @@ void gameLoop() {
             return;
         }
     } else {
-        const char *path;
         if (state.customLevel) {
-            path = state.customLevelPath;
+            currLevelPath = state.customLevelPath;
         } else {
-            path = currentMainLevelPack->levels[currLevelID].gmdPath;
+            currLevelPath = (char *)currentMainLevelPack->levels[currLevelID].gmdPath;
         }
 
-        int returned = loadLevel(path);
-        levelResult = returned;
-        if (returned) {
-            outputLog("Failed %d\n", returned);
-            
+        loadingThread = createGenericThread(&localLoadingTask);
+
+
+        while (!localLoadingTask.finished) {
+            snprintf(loading, sizeof(loading), "Loading level... (%.*f%s)", 0, ((float)currLevelParsedObjects / (float)currLevelObjectCount) * 100, "%%");
+
+            C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
+            iconCacheBeginFrame();
+            if (state.customLevel) {
+                for (int eye = 0; beginTopEye(eye); eye++) {
+                    beginEyeLayer(DEPTH_UI);
+                    drawText(&bigFontFontCharset, &bigFontSheet, 36.f, SCREEN_HEIGHT - 18.f, 0.55f, 0.55f, 0.f, true, loading);
+                    
+                    drawLoadingSpinner();
+
+                    endEyeLayer();
+                }
+            }
+            C3D_FrameEnd(0);
+        }
+
+        currLevelParsedObjects = 0;
+        if (localLoadingTask.result != 0) {
+            outputLog("Failed %d\n", localLoadingTask.result);
             uiStackPushGameState(static_cast<int>(GameState::StateMenu));
             uiStackUpdate(&touch);
             exitingLevel = true;
@@ -1076,13 +1149,35 @@ void gameLoop() {
         }
     }
 
-    playLevelSong(levelInfo.songOffset);
+    loadingThread = createGenericThread(&songLoadingTask);
 
-    frameTimer = 0;
+    while (!songLoadingTask.finished) {
+        iconCacheBeginFrame();
+        C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
+        
+        for (int eye = 0; beginTopEye(eye); eye++) {
+            beginEyeLayer(DEPTH_UI);
+            if (state.customLevel || state.onlineLevel) {
+                drawText(&bigFontFontCharset, &bigFontSheet, 36.f, SCREEN_HEIGHT - 18.f, 0.55f, 0.55f, 0.f, true, "Loading song...");
+                
+                drawLoadingSpinner();
+            }
+            endEyeLayer();
+        }
+        C3D_FrameEnd(0);
+    }
+    
+    songLoadingTask.finished = false;
+    
+    if (songLoadingTask.result != 1) {
+        outputLog("Failed to load song\n");
+    }
+    
     if (songLoaded) {
         pausePlaybackMP3();
     }
-
+    
+    frameTimer = 0;
     isLevelStart = true;
     bool beingFaded = true;
     float levelStartDelay = 1.f;

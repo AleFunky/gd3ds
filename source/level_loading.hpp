@@ -26,6 +26,9 @@ struct Color {
     }
 };
 
+extern int currLevelObjectCount;
+extern int currLevelParsedObjects;
+
 struct HSV {
     float h;
     float s;
@@ -454,6 +457,7 @@ extern const char *levelLengths[5];
 #define G_COUNT 17
 
 extern char *currLevelString;
+extern char *currLevelPath;
 
 extern ObjectsArray objects;
 

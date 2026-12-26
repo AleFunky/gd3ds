@@ -560,7 +560,7 @@ void clearBgFlash() {
     state.flashData.useLbg = false;
 }
 
-void playLevelSong(float seek) {
+bool playLevelSong(float seek) {
     if (levelInfo.customSongID > 0 && state.customLevel) {
         size_t sz = 0;
         void *buf = loadUserSong(levelInfo.customSongID, &sz);
@@ -580,6 +580,7 @@ void playLevelSong(float seek) {
             songLoaded = false;
         }
     }
+    return songLoaded;
 }
 
 void playPracticeSong() {

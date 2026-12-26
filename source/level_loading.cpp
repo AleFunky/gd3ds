@@ -42,12 +42,16 @@ Section *sectionHash[SECTION_HASH_SIZE] = {0};
 static int coinCount;
 static int coinIds[3];
 
+int currLevelObjectCount = 1;
+int currLevelParsedObjects = 0;
+
 int channelCount = 0;
 GDColorChannel *colorChannels = NULL;
 
 LoadedLevelInfo levelInfo;
 
 char *currLevelString = NULL;
+char *currLevelPath = NULL;
 
 TriggerPool colPool;
 TriggerPool movePool;
@@ -2797,6 +2801,8 @@ static int parseStreamSection(LevelStreamParser *parser) {
         if (parsed > 0) {
             assignObjectToSection(parser->objectIndex);
             parser->objectIndex++;
+            currLevelParsedObjects = parser->objectIndex;
+            outputLog("currLevelParsedObjects: %d\ncurr object count: %d\n", currLevelParsedObjects, currLevelObjectCount);
         }
     }
 
@@ -2834,6 +2840,7 @@ static int parseLevelStream(const LevelStreamInput *input, const LevelStreamScan
     }
 
     int objectCount = scan->sectionCount - 1;
+    currLevelObjectCount = objectCount;
     int parseCapacity = objectCount - scan->highDetailCount;
 
     int allocCount = parseCapacity + scan->extraSlots;
