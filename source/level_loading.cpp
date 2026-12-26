@@ -1177,7 +1177,7 @@ int convertObject(int id) {
             return LINE_TRIGGER;
 
         // User coin
-        case 1329:
+        case USER_COIN:
             return SECRET_COIN;
     }
     return id;
@@ -2081,6 +2081,36 @@ bool triggerIsMultiTriggered(int id, int obj) {
     return false;
 }
 
+bool objectCantBeOrdered(int objID) {
+    switch (objID) {
+        case CUBE_PORTAL:
+        case SHIP_PORTAL:
+        case BALL_PORTAL:
+        case UFO_PORTAL:
+        case WAVE_PORTAL:
+        case ROBOT_PORTAL:
+        case SPIDER_PORTAL:
+        case BLUE_GRAVITY_PORTAL:
+        case YELLOW_GRAVITY_PORTAL:
+        case ORANGE_MIRROR_PORTAL:
+        case BLUE_MIRROR_PORTAL:
+        case MINI_PORTAL:
+        case BIG_PORTAL:
+        case DUAL_PORTAL:
+        case DIVORCE_PORTAL:
+        case BLUE_TP_PORTAL:
+        case ORANGE_TP_PORTAL:
+        case SLOW_SPEED_PORTAL:
+        case NORMAL_SPEED_PORTAL:
+        case FAST_SPEED_PORTAL:
+        case FASTER_SPEED_PORTAL:
+        case FASTEST_SPEED_PORTAL:
+            return true;
+    }
+
+    return false;
+}
+
 static bool isHighDetailObject(const char *section, const char *end, float *outX) {
     if (!levelInfo.lowDetail) return false;
 
@@ -2191,6 +2221,12 @@ int parseGdObject(char *objStr, char *objEnd, int obj, int capacity) {
 
         // Give each object its own random value
         objects.random[obj] = rand();
+
+        
+        if (objectCantBeOrdered(objID)) {
+            objects.zlayer[obj] = gameObject->zLayer;
+            objects.zorder[obj] = gameObject->zOrder;
+        }
 
         const ObjectHitbox *hitbox = gameObject->hitbox;
         if (hitbox) {

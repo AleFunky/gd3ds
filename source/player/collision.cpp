@@ -1677,7 +1677,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
             player->allowHeadHit = true;
             break;
         
-        case 1329:
+        case USER_COIN:
         case 1816:
             break;
 

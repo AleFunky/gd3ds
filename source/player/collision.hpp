@@ -85,6 +85,7 @@ enum class JumpType {
 #define MINI_PORTAL 101
 
 #define SECRET_COIN 142
+#define USER_COIN 1329
 #define KEY_OBJ 1275
 #define HEART_COLLECTABLE 1587
 #define POTION_COLLECTABLE 1589
