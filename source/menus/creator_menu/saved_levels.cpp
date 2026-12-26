@@ -284,12 +284,10 @@ static void populateList() {
             }
 
             // coins
-            outputLog("coins count: %d\nvisible: %s\n", coinCount, coinsVisible ? "yes" : "no");
             if (coinsVisible && coinCount > 0) {
                 for (int i = 0; i < coinCount; i++) {
                     UIImage *userCoin = uiCreateImage(&defaultScreen);
                     if (!userCoin) break;
-                    outputLog("made it past break\n");
                     float coinX = entry_left + 23 + (i - (coinCount - 1) / 2.f) * 9.f;
                     bool collected = entry_data && (i == 0 ? entry_data->data.coin1 : i == 1 ? entry_data->data.coin2 : entry_data->data.coin3);
                     uiElementSetPosition((UIElement *) userCoin, coinX, entry_center + 20.3f + (entry->stars > 0 ? 6.f : 0.f));

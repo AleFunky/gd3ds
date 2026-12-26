@@ -798,7 +798,7 @@ void restoreCheckpoint() {
     currentFadingEffect = check->currentFadingEffect;
     p1Trail = check->p1Trail;
     
-    if (settingsState.practiceMusicSync) seekMP3(check->songOffset);
+    if (settingsState.practiceMusicSync && !songLoadedOld) seekMP3(check->songOffset);
     
     for (int i = 0; i < check->channelSnapshotCount; i++) {
         int idx = channelsUsed[i];
@@ -1061,7 +1061,7 @@ void startPracticeMode() {
     pseudoCheckpointExists = false;
     state.practiceMode = true;
     
-    if (!settingsState.practiceMusicSync) {
+    if (!settingsState.practiceMusicSync || songLoadedOld) {
         stopMP3();
         playPracticeSong();
     }
@@ -1073,11 +1073,12 @@ void exitPracticeMode() {
     reloadLevel(); 
     clearPracticeMode();
 
-    if (settingsState.practiceMusicSync) {
+    if (settingsState.practiceMusicSync && !songLoadedOld) {
         seekMP3(levelInfo.songOffset);
     } else {
         stopMP3();
-        playLevelSong(levelInfo.songOffset);
+        bool result = playLevelSong(levelInfo.songOffset);
+        if (!result) result = playLevelSongOld(levelInfo.songOffset);
     }
 }
 

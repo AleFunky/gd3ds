@@ -252,7 +252,7 @@ int handleWallCutscene(float delta, UIInput *touch) {
                     stopMP3();
                     playLevelSong(levelInfo.songOffset);
                 } else {
-                    if (songLoaded) seekMP3(levelInfo.songOffset);
+                    if (songLoaded || songLoadedOld) seekMP3(levelInfo.songOffset);
                 }
 
                 unpausePlaybackMP3();
@@ -268,7 +268,7 @@ int handleWallCutscene(float delta, UIInput *touch) {
 
                     if (getCheckpointCount() > 0) {
                         restoreCheckpoint();
-                    } else if (settingsState.practiceMusicSync) {
+                    } else if (settingsState.practiceMusicSync && !songLoadedOld) {
                         seekMP3(levelInfo.songOffset);
                     }
 

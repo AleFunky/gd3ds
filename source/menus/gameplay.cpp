@@ -153,7 +153,7 @@ void pauseGame() {
 
     updateProgressBars();
     gamePaused = true;
-    if (songLoaded || state.practiceMode) pausePlaybackMP3();
+    if (songLoaded || songLoadedOld || state.practiceMode) pausePlaybackMP3();
     int coinCount = getLevelCoinCount();
     if (coinCount > 3) coinCount = 3;
 
@@ -232,7 +232,7 @@ void unpauseGame() {
     if (piEnabled) {
         syncPreciseInput(true);
     }
-    if (state.deathTimer <= 0 && (songLoaded || state.practiceMode) && !isLevelStart) {
+    if (state.deathTimer <= 0 && (songLoadedOld || songLoaded || state.practiceMode) && !isLevelStart) {
         unpausePlaybackMP3();
     }
     uiRunFuncOnTag(screenTop, "coin_1", uiDisableElement);
@@ -273,10 +273,10 @@ static void restartLevel() {
         
         if (getCheckpointCount() > 0) {
             restoreCheckpoint();
-        } else if (settingsState.practiceMusicSync) {
+        } else if (settingsState.practiceMusicSync && !songLoadedOld) {
             seekMP3(levelInfo.songOffset);
         }
-    } else if (songLoaded) seekMP3(levelInfo.songOffset);
+    } else if (songLoaded || songLoadedOld) seekMP3(levelInfo.songOffset);
 
     resetCoins();
 

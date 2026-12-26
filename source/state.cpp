@@ -1,7 +1,7 @@
 #include "state.hpp"
+#include <cstdio>
 #include <string.h>
 #include "player/player.hpp"
-#include "player/robot_anim_data.hpp"
 #include "main.hpp"
 #include "math_helpers.hpp"
 #include "player/slope.hpp"
@@ -11,7 +11,6 @@
 #include "particles/particles.hpp"
 #include "menus/settings_hub/settings.hpp"
 #include "menus/icon_kit.hpp"
-#include "practice.hpp"
 #include "sounds.hpp"
 #include "utils/json_config.hpp"
 #include "level/main_levels.hpp"
@@ -19,6 +18,7 @@
 #include "menus/level_select.hpp"
 #include "save/saving.hpp"
 #include "particles/divorce_effect.hpp"
+#include <string>
 
 #include "new_best.hpp"
 #include "endwall.hpp"
@@ -456,11 +456,11 @@ void initVariables() {
 void handleDeath(Player *player, bool pauseSong) {
     state.deathPlayer = state.player;
     playSfx(&explodeSound, 1);
-    if (songLoaded && pauseSong) {
+    if ((songLoadedOld || songLoaded) && pauseSong) {
         if (!state.practiceMode) {
             pausePlaybackMP3();
             seekMP3(levelInfo.songOffset);
-        } else if (settingsState.practiceMusicSync) {
+        } else if (settingsState.practiceMusicSync && !songLoadedOld) {
             pausePlaybackMP3();
         }
     }
@@ -581,6 +581,18 @@ bool playLevelSong(float seek) {
         }
     }
     return songLoaded;
+}
+
+bool playLevelSongOld(float seek) {
+    
+    if (!state.customLevel && !state.onlineLevel) {
+        songLoadedOld = false;
+        return songLoadedOld;
+    } 
+
+    const std::string directory = USER_SONGS_DIR + std::to_string(levelInfo.customSongID) + ".mp3";
+    songLoadedOld = playMP3( directory.c_str(), false, seek);    
+    return songLoadedOld;
 }
 
 void playPracticeSong() {

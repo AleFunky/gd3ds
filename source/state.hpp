@@ -235,6 +235,7 @@ void initTrails(int trail);
 void initWaveTrails();
 
 bool playLevelSong(float seek);
+bool playLevelSongOld(float seek);
 void playPracticeSong();
 void playMenuSong();
 void updateAttemptTextPos();
