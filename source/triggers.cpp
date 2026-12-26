@@ -714,6 +714,14 @@ void uploadToAlphaBuffer(int obj) {
     int targetGroup = trigger->targetGroup;
     GroupNode *p = getGroup(targetGroup);
     if (!p) return;
+    
+    int slot = -1;
+    for (int i = 0; i < alphaTriggerCount; i++) {
+        if (alphaTriggerBuffer[i].active && alphaTriggerBuffer[i].targetGroup == targetGroup) {
+            slot = i;
+            break;
+        }
+    }
 
     if (trigger->trigDuration == 0) {
         float alpha = trigger->triggerOpacity;
@@ -722,15 +730,16 @@ void uploadToAlphaBuffer(int obj) {
             int object = p->objects[i];
             objects.alphaTriggerOpacity[object] = getGroupOpacities(object);
         }
-        return;
-    }
 
-    int slot = -1;
-    for (int i = 0; i < alphaTriggerCount; i++) {
-        if (alphaTriggerBuffer[i].active && alphaTriggerBuffer[i].targetGroup == targetGroup) {
-            slot = i;
-            break;
+        // Remove active triggers for this group
+        if (slot >= 0) {
+            for (int j = slot; j < alphaTriggerCount - 1; j++) {
+                // Shift buffer array
+                alphaTriggerBuffer[j] = alphaTriggerBuffer[j + 1];
+            }
+            alphaTriggerCount--;
         }
+        return;
     }
 
     for (int i = 0; i < alphaTriggerCount; i++) {
