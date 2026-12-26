@@ -33,6 +33,8 @@ namespace gd3ds
 
 GamePlayState state;
 
+SongState songState;
+
 bool levelUnratedOnline = false;
 bool levelVerifiedCoins = false;
 
@@ -456,11 +458,11 @@ void initVariables() {
 void handleDeath(Player *player, bool pauseSong) {
     state.deathPlayer = state.player;
     playSfx(&explodeSound, 1);
-    if ((songLoadedOld || songLoaded) && pauseSong) {
+    if ((songState != NOT_LOADED) && pauseSong) {
         if (!state.practiceMode) {
             pausePlaybackMP3();
             seekMP3(levelInfo.songOffset);
-        } else if (settingsState.practiceMusicSync && !songLoadedOld) {
+        } else if (settingsState.practiceMusicSync && songState == LOADED) {
             pausePlaybackMP3();
         }
     }
@@ -565,9 +567,9 @@ bool playLevelSong(float seek) {
         size_t sz = 0;
         void *buf = loadUserSong(levelInfo.customSongID, &sz);
         if (buf) {
-            songLoaded = playMP3Buf(buf, sz, false, seek, false);
+            return playMP3Buf(buf, sz, false, seek, false);
         } else {
-            songLoaded = false;
+            return false;
         }
     } else {
         size_t songID = currLevelID;
@@ -575,24 +577,23 @@ bool playLevelSong(float seek) {
         if (state.customLevel) songID = levelInfo.songID;
 
         if (songID < currentMainLevelPack->count) {
-            songLoaded = playMP3(currentMainLevelPack->levels[songID].songPath, false, seek);
+            return playMP3(currentMainLevelPack->levels[songID].songPath, false, seek);
         } else {
-            songLoaded = false;
+            return false;
         }
     }
-    return songLoaded;
 }
 
 bool playLevelSongOld(float seek) {
-    
+
     if (!state.customLevel && !state.onlineLevel) {
-        songLoadedOld = false;
-        return songLoadedOld;
+        return false;
     } 
 
     const std::string directory = USER_SONGS_DIR + std::to_string(levelInfo.customSongID) + ".mp3";
-    songLoadedOld = playMP3( directory.c_str(), false, seek);    
-    return songLoadedOld;
+    outputLog("song dir: %s\n", directory.c_str());
+    return playMP3( directory.c_str(), false, seek);    
+
 }
 
 void playPracticeSong() {

@@ -206,6 +206,14 @@ struct GamePlayState {
     DeathReason deathReason;
 };
 
+enum SongState {
+    NOT_LOADED = 0,
+    LOADED = 1,
+    LOADED_LEGACY = 2
+};
+
+extern SongState songState;
+
 #define CEILING_INVUL_TIME 0.1f
 #define GAMEMODE_INVUL_TIME 0.1f
 

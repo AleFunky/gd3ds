@@ -345,7 +345,6 @@ void externalPopupUpdate(UIScreen *s, UIInput *u) {
 
     if (exitingLevel) {
         setProgress();
-        saveCurrentSaveFile(LevelListType::LevelListExternal);
         exitingLevel = false;
     }
 }

@@ -184,7 +184,7 @@ bool mp3Init(const char *file) {
         }
     } else {
         if (mpg123_open(mh, file) != MPG123_OK) {
-            outputLog("Couldn't open file\n");
+            outputLog("Couldn't open file: %s\n", file);
             return 0;
         }
     }
@@ -208,7 +208,7 @@ u32 decodeMP3(void* buffer) {
 float calculateAmplitude(float power) {
     if (state.practiceMode && !settingsState.practiceMusicSync) return 0.f;
     if (gameState == static_cast<int>(GameState::StateMenu)) return 0.5f;
-    if (musicVolume <= 0.f || globalVolume <= 0.f || (!songLoaded && !songLoadedOld)) return 1.f;
+    if (musicVolume <= 0.f || globalVolume <= 0.f || songState == NOT_LOADED) return 1.f;
 
     static float prev = 0.0f;
     static float pulse = 0.0f;
@@ -384,7 +384,10 @@ int playMP3(const char *path, bool loop, float seek) {
     priority = priority < 0x18 ? 0x18 : priority;
     priority = priority > 0x3F ? 0x3F : priority;
 
-    threadId = threadCreate(audioThread, (void *)path,
+    // duplicate string since path might be out of scope by the time the thread needs it
+    const char *path2 = strdup(path);
+
+    threadId = threadCreate(audioThread, (void *)path2,
                                           THREAD_STACK_SZ, priority,
                                           THREAD_AFFINITY, true);
 
@@ -402,7 +405,7 @@ void seekMP3(float time) {
     if (time < 0) time = 0;
 
     int location = time * samplerateMP3();
-    if (!quit && (audioBuffer || songLoadedOld)) {
+    if (!quit && (audioBuffer || songState == LOADED_LEGACY)) {
         bool oldstate = ndspChnIsPaused(MUSIC_CHANNEL);
         ndspChnSetPaused(MUSIC_CHANNEL, true); //Pause playback...
         

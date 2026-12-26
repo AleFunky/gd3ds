@@ -55,9 +55,6 @@ extern unsigned int levelFrame;
 
 extern bool exitingLevel;
 
-extern bool songLoaded;
-extern bool songLoadedOld;
-
 extern bool altTitleScreen;
 extern bool isN3Ds;
 extern bool is3Dsx;

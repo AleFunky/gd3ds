@@ -322,8 +322,6 @@ float delta = 0;
 float frameTimer = 0;
 unsigned int levelFrame = 0;
 unsigned int frameCounter = 0;
-bool songLoaded;
-bool songLoadedOld;
 
 static int restartGame() {
     aptInit();
@@ -1103,7 +1101,7 @@ void gameLoop() {
         }
         currLevelParsedObjects = 0;
         onlineLoadingTask.finished = false;
-
+        levelResult = onlineLoadingTask.result;
         if (onlineLoadingTask.result != 0) {
             outputLog("Failed %d\n", onlineLoadingTask.result);
 
@@ -1143,6 +1141,8 @@ void gameLoop() {
         }
 
         currLevelParsedObjects = 0;
+        levelResult = localLoadingTask.result;
+        
         if (localLoadingTask.result != 0) {
             outputLog("Failed %d\n", localLoadingTask.result);
             uiStackPushGameState(static_cast<int>(GameState::StateMenu));
@@ -1177,8 +1177,10 @@ void gameLoop() {
     
     songLoadingTask.finished = false;
     
-    // try again with old song loading system in case we ran out of memory 
-    if (songLoadingTask.result != 1) {
+    if (songLoadingTask.result == 1) {
+        songState = LOADED;
+    } else {
+        // try again with old song loading system in case we ran out of memory 
         outputLog("Failed to load song\n");
 
         createGenericThread(&songLoadingTaskOld);
@@ -1198,10 +1200,13 @@ void gameLoop() {
         }
         C3D_FrameEnd(0);
     }
-        if (songLoadingTaskOld.result != 1) outputLog("Failed to load song (old)\n");
+        if (songLoadingTaskOld.result == 1) songState = LOADED_LEGACY; else {
+            outputLog("Failed to load song (legacy)\n");
+            songState = NOT_LOADED;
+        }
     }
     
-    if (songLoaded || songLoadedOld) {
+    if (songState != NOT_LOADED) {
         pausePlaybackMP3();
     }
     
@@ -1541,12 +1546,12 @@ void gameLoop() {
 
                         if (getCheckpointCount() > 0) {
                             restoreCheckpoint();
-                        } else if (settingsState.practiceMusicSync && !songLoadedOld) {
+                        } else if (settingsState.practiceMusicSync && songState != LOADED_LEGACY) {
                             seekMP3(levelInfo.songOffset);
                         }
                     }
 
-                    if (songLoaded || songLoadedOld) unpausePlaybackMP3();
+                    if (songState != NOT_LOADED) unpausePlaybackMP3();
                     syncPreciseInput(false);
                     fixedDt = true;
                     state.dead = false;
@@ -1932,7 +1937,7 @@ void gameLoop() {
         }
 
         if (beingFaded && levelStartDelay <= 0.f) {
-            if (songLoaded || songLoadedOld) unpausePlaybackMP3();
+            if (songState != NOT_LOADED) unpausePlaybackMP3();
             beingFaded = false;
         }
 
@@ -1978,7 +1983,10 @@ void gameLoop() {
 
     levelCompleteDestroy();
 
-    if (songLoaded || songLoadedOld) unpausePlaybackMP3();
+    if (songState != NOT_LOADED) {
+        unpausePlaybackMP3();
+        songState = NOT_LOADED;
+    }
 
     if (state.onlineLevel) {
         state.onlineLevel = false;
