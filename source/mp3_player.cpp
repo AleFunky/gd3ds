@@ -208,7 +208,7 @@ u32 decodeMP3(void* buffer) {
 float calculateAmplitude(float power) {
     if (state.practiceMode && !settingsState.practiceMusicSync) return 0.f;
     if (gameState == static_cast<int>(GameState::StateMenu)) return 0.5f;
-    if (musicVolume <= 0.f || globalVolume <= 0.f || songState == NOT_LOADED) return 1.f;
+    if (musicVolume <= 0.f || globalVolume <= 0.f || songState == SongState::NotLoaded) return 1.f;
 
     static float prev = 0.0f;
     static float pulse = 0.0f;
@@ -405,7 +405,7 @@ void seekMP3(float time) {
     if (time < 0) time = 0;
 
     int location = time * samplerateMP3();
-    if (!quit && (audioBuffer || songState == LOADED_LEGACY)) {
+    if (!quit && (audioBuffer || songState == SongState::LoadedLegacy)) {
         bool oldstate = ndspChnIsPaused(MUSIC_CHANNEL);
         ndspChnSetPaused(MUSIC_CHANNEL, true); //Pause playback...
         

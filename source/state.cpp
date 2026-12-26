@@ -458,11 +458,11 @@ void initVariables() {
 void handleDeath(Player *player, bool pauseSong) {
     state.deathPlayer = state.player;
     playSfx(&explodeSound, 1);
-    if ((songState != NOT_LOADED) && pauseSong) {
+    if ((songState != SongState::NotLoaded) && pauseSong) {
         if (!state.practiceMode) {
             pausePlaybackMP3();
             seekMP3(levelInfo.songOffset);
-        } else if (settingsState.practiceMusicSync && songState == LOADED) {
+        } else if (settingsState.practiceMusicSync && songState == SongState::Loaded) {
             pausePlaybackMP3();
         }
     }

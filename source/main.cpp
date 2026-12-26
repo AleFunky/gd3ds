@@ -1178,7 +1178,7 @@ void gameLoop() {
     songLoadingTask.finished = false;
     
     if (songLoadingTask.result == 1) {
-        songState = LOADED;
+        songState = SongState::Loaded;
     } else {
         // try again with old song loading system in case we ran out of memory 
         outputLog("Failed to load song\n");
@@ -1200,13 +1200,13 @@ void gameLoop() {
         }
         C3D_FrameEnd(0);
     }
-        if (songLoadingTaskOld.result == 1) songState = LOADED_LEGACY; else {
+        if (songLoadingTaskOld.result == 1) songState = SongState::LoadedLegacy; else {
             outputLog("Failed to load song (legacy)\n");
-            songState = NOT_LOADED;
+            songState = SongState::NotLoaded;
         }
     }
     
-    if (songState != NOT_LOADED) {
+    if (songState != SongState::NotLoaded) {
         pausePlaybackMP3();
     }
     
@@ -1546,12 +1546,12 @@ void gameLoop() {
 
                         if (getCheckpointCount() > 0) {
                             restoreCheckpoint();
-                        } else if (settingsState.practiceMusicSync && songState != LOADED_LEGACY) {
+                        } else if (settingsState.practiceMusicSync && songState != SongState::LoadedLegacy) {
                             seekMP3(levelInfo.songOffset);
                         }
                     }
 
-                    if (songState != NOT_LOADED) unpausePlaybackMP3();
+                    if (songState != SongState::NotLoaded) unpausePlaybackMP3();
                     syncPreciseInput(false);
                     fixedDt = true;
                     state.dead = false;
@@ -1937,7 +1937,7 @@ void gameLoop() {
         }
 
         if (beingFaded && levelStartDelay <= 0.f) {
-            if (songState != NOT_LOADED) unpausePlaybackMP3();
+            if (songState != SongState::NotLoaded) unpausePlaybackMP3();
             beingFaded = false;
         }
 
@@ -1983,9 +1983,9 @@ void gameLoop() {
 
     levelCompleteDestroy();
 
-    if (songState != NOT_LOADED) {
+    if (songState != SongState::NotLoaded) {
         unpausePlaybackMP3();
-        songState = NOT_LOADED;
+        songState = SongState::NotLoaded;
     }
 
     if (state.onlineLevel) {

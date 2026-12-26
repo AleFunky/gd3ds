@@ -798,7 +798,7 @@ void restoreCheckpoint() {
     currentFadingEffect = check->currentFadingEffect;
     p1Trail = check->p1Trail;
     
-    if (settingsState.practiceMusicSync && songState != LOADED_LEGACY) seekMP3(check->songOffset);
+    if (settingsState.practiceMusicSync && songState != SongState::LoadedLegacy) seekMP3(check->songOffset);
     
     for (int i = 0; i < check->channelSnapshotCount; i++) {
         int idx = channelsUsed[i];
@@ -1061,7 +1061,7 @@ void startPracticeMode() {
     pseudoCheckpointExists = false;
     state.practiceMode = true;
     
-    if (!settingsState.practiceMusicSync || songState == LOADED_LEGACY) {
+    if (!settingsState.practiceMusicSync || songState == SongState::LoadedLegacy) {
         stopMP3();
         playPracticeSong();
     }
@@ -1073,21 +1073,21 @@ void exitPracticeMode() {
     reloadLevel(); 
     clearPracticeMode();
 
-    if (settingsState.practiceMusicSync && songState == LOADED) {
+    if (settingsState.practiceMusicSync && songState == SongState::Loaded) {
         seekMP3(levelInfo.songOffset);
     } else {
         stopMP3();
-        songState = NOT_LOADED;
+        songState = SongState::NotLoaded;
         bool result = playLevelSong(levelInfo.songOffset);
         if (result) {
-            songState = LOADED;
+            songState = SongState::Loaded;
             return;
         } 
         // we're likely out of ram, try loading the song the old way 
         result = playLevelSongOld(levelInfo.songOffset);
         outputLog("old song result: %d\n", result);
         if (result) {
-            songState = LOADED_LEGACY;
+            songState = SongState::LoadedLegacy;
             return;
         }
     }

@@ -206,10 +206,10 @@ struct GamePlayState {
     DeathReason deathReason;
 };
 
-enum SongState {
-    NOT_LOADED = 0,
-    LOADED = 1,
-    LOADED_LEGACY = 2
+enum class SongState {
+    NotLoaded,
+    Loaded,
+    LoadedLegacy
 };
 
 extern SongState songState;
