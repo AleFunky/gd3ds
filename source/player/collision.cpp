@@ -898,7 +898,7 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
                     effect->def.colorB = objects.detailColor[obj].b / 255.f;
                 }
 
-                SET_ACTIVATED(obj, true);
+                if (!(objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate))) SET_ACTIVATED(obj, true);
             }
             break;
         }
