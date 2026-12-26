@@ -1949,8 +1949,7 @@ static void dashSpritePos(float x, float y, float rotation, float offX, float of
 }
 
 static void dashFireState(const Player *player, float *localX, float *localY, float *sx, float *sy, Color *color) {
-    float playerScale = player->mini ? 0.6f : 1.f;
-    float baseX = 0.9f * playerScale;
+    float baseX = 0.9f;
 
     *localX = 0.f;
     *localY = 0.f;
@@ -1968,7 +1967,9 @@ static void dashFireState(const Player *player, float *localX, float *localY, fl
             break;
     }
 
+    // Make it smaller on mini
     if (player->mini) {
+        baseX *= 0.6f;
         *localX += 10.f;
     } 
 
