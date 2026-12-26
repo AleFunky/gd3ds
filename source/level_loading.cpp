@@ -2802,7 +2802,7 @@ static int parseStreamSection(LevelStreamParser *parser) {
             assignObjectToSection(parser->objectIndex);
             parser->objectIndex++;
             currLevelParsedObjects = parser->objectIndex;
-            outputLog("currLevelParsedObjects: %d\ncurr object count: %d\n", currLevelParsedObjects, currLevelObjectCount);
+            //outputLog("currLevelParsedObjects: %d\ncurr object count: %d\n", currLevelParsedObjects, currLevelObjectCount);
         }
     }
 
