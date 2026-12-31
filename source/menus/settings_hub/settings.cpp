@@ -197,7 +197,7 @@ Setting settings[] = {
     {
         .id = "hitboxesEnabled",
         .label = "Show hitboxes",
-        .additionalInfo = "Shows object hitboxes while in a level. WARNING: AFFECTS PERFOMANCE!",
+        .additionalInfo = "Shows object hitboxes while in a level. WARNING: AFFECTS PERFORMANCE!",
         .page = SettingPage::PageMisc,
 
         .defaultValue = false,
