@@ -2230,7 +2230,7 @@ void collideWithObjects(Player *player) {
 
     // Check blocks
     float blockVelY = player->velY;
-    for (int i = 0; i < blockCount; i++) {
+    for (int i = blockCount - 1; i >= 0; i--) {
         int obj = blockBuffer[i];
         collideWithObj(player, obj, blockVelY);
     }
