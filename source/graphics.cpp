@@ -1749,7 +1749,7 @@ void updateTints() {
                 col = channels[getColChannelIndex(colChannel)];
             }
 
-            bool isBase = (obj->colType == static_cast<int>(ColorType::ColorTypeBase) || obj->colType == static_cast<int>(ColorType::ColorTypeWhite)) || (obj->swapBaseDetail && obj->colType == static_cast<int>(ColorType::ColorTypeDetail));
+            bool isBase = (obj->colType == static_cast<int>(ColorType::ColorTypeBase) || obj->colType == static_cast<int>(ColorType::ColorTypeGlow) || obj->colType == static_cast<int>(ColorType::ColorTypeWhite)) || (obj->swapBaseDetail && obj->colType == static_cast<int>(ColorType::ColorTypeDetail));
             bool isDetail = obj->colType == static_cast<int>(ColorType::ColorTypeDetail);
             
             int gameObject = obj->obj;
