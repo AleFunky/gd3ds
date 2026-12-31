@@ -176,8 +176,8 @@ void setHitboxSize(Player *player, int gamemode) {
         player->height = 27 * scale;
         player->width = 27 * scale;
 
-        player->internalHitbox.width = 9;
-        player->internalHitbox.height = 9;
+        player->internalHitbox.width = 27 * 0.3;
+        player->internalHitbox.height = 27 * 0.3;
     } else if (gamemode != static_cast<int>(IconGamemode::GamemodeWave)) {
         player->height = 30 * scale;
         player->width = 30 * scale;
