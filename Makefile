@@ -316,7 +316,7 @@ endef
 $(GFXBUILD)/%.t3x %.h : %.t3s
 	@echo $(notdir $<)
 	@mkdir -p $(TOPDIR)/$(GFXBUILD)
-	@tex3ds -i $< -H $*.h -d $*.d -o $(TOPDIR)/$@
+	@$(TOPDIR)/buildtools/tex3ds -i $< -H $*.h -d $*.d -o $(TOPDIR)/$@
 
 -include $(DEPENDS)
 
