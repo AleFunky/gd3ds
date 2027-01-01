@@ -1406,6 +1406,9 @@ void gameLoop() {
                     currInput = state.input;
                     currOldInput = state.oldInput;
 
+                    applyXSpeed(&state.player);
+                    if (state.dual) applyXSpeed(&state.player2);
+
                     trail = &trailP1;
                     waveTrail = &waveTrailP1;
                     handlePlayer(&state.player);

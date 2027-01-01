@@ -81,6 +81,11 @@ enum class ProfilerStat {
     ProfilerStatPlayerVx,
     ProfilerStatPlayerVy,
 
+    ProfilerStatPlayer2X,
+    ProfilerStatPlayer2Y,
+    ProfilerStatPlayer2Vx,
+    ProfilerStatPlayer2Vy,
+
     ProfilerStatCameraX,
     ProfilerStatCameraY,
     ProfilerStatCameraIntendedY,
@@ -146,6 +151,11 @@ static const ProfilerRow playerCameraRows[] = {
     { "- Y",    ProfilerStat::ProfilerStatPlayerY,  ProfilerValueType::ProfilerValueFloat },
     { "- VX",   ProfilerStat::ProfilerStatPlayerVx, ProfilerValueType::ProfilerValueFloat },
     { "- VY",   ProfilerStat::ProfilerStatPlayerVy, ProfilerValueType::ProfilerValueFloat },
+    { "Player 2"},
+    { "- X",    ProfilerStat::ProfilerStatPlayer2X,  ProfilerValueType::ProfilerValueFloat },
+    { "- Y",    ProfilerStat::ProfilerStatPlayer2Y,  ProfilerValueType::ProfilerValueFloat },
+    { "- VX",   ProfilerStat::ProfilerStatPlayer2Vx, ProfilerValueType::ProfilerValueFloat },
+    { "- VY",   ProfilerStat::ProfilerStatPlayer2Vy, ProfilerValueType::ProfilerValueFloat },
     {},
     { "Camera" },
     { "- X",          ProfilerStat::ProfilerStatCameraX,          ProfilerValueType::ProfilerValueFloat },
@@ -233,6 +243,11 @@ static float profilerStatValue(ProfilerStat stat) {
         case ProfilerStat::ProfilerStatPlayerY: return internalSnapshot.plyPosY;
         case ProfilerStat::ProfilerStatPlayerVx: return internalSnapshot.plyVelX;
         case ProfilerStat::ProfilerStatPlayerVy: return internalSnapshot.plyVelY;
+        
+        case ProfilerStat::ProfilerStatPlayer2X: return internalSnapshot.ply2PosX;
+        case ProfilerStat::ProfilerStatPlayer2Y: return internalSnapshot.ply2PosY;
+        case ProfilerStat::ProfilerStatPlayer2Vx: return internalSnapshot.ply2VelX;
+        case ProfilerStat::ProfilerStatPlayer2Vy: return internalSnapshot.ply2VelY;
         
         case ProfilerStat::ProfilerStatCameraX: return internalSnapshot.camPosX;
         case ProfilerStat::ProfilerStatCameraY: return internalSnapshot.camPosY;
@@ -369,6 +384,11 @@ void profilerUpdate(ProfilerUpdateData data) {
     snapshot.plyPosY = state.player.y;
     snapshot.plyVelX = state.player.velX * STEPS_DT;
     snapshot.plyVelY = state.player.velY * STEPS_DT;
+
+    snapshot.ply2PosX = state.player2.x;
+    snapshot.ply2PosY = state.player2.y;
+    snapshot.ply2VelX = state.player2.velX * STEPS_DT;
+    snapshot.ply2VelY = state.player2.velY * STEPS_DT;
 
     // Camera
     snapshot.camPosX = state.cameraX;

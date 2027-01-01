@@ -141,6 +141,11 @@ void setAnimation(Player *player, int animID) {
     }
 }
 
+void applyXSpeed(Player *player) {
+    player->velX = playerSpeeds[state.speed]; 
+    player->x += player->velX * STEPS_DT;
+}
+
 float getBlendDuration(Player *player) {
     if (player->gamemode == static_cast<int>(IconGamemode::GamemodeRobot)) {
         return ROBOT_BLEND_DURATION;
@@ -1438,9 +1443,7 @@ void handlePlayer(Player *player) {
     player->potentialSlopeID = -1;
     
     player->timeElapsed += STEPS_DT;
-
-    player->velX = playerSpeeds[state.speed]; 
-    player->x += player->velX * STEPS_DT;
+    
     if (player->dashing) {
         motionTrailStopStroke(trail);
         player->velY = 0;

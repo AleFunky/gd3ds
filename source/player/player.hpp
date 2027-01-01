@@ -320,6 +320,8 @@ void handlePlayer(Player *player);
 void drawPlayer(Player *player);
 void runPlayer(Player *player);
 
+void applyXSpeed(Player *player);
+
 void playerFlash(Player *player, float duration, float delay);
 
 void drawDashFire(Player *player);

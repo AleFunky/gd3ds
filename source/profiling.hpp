@@ -51,6 +51,11 @@ struct ProfilerSnapshot {
     float plyVelX;
     float plyVelY;
 
+    float ply2PosX;
+    float ply2PosY;
+    float ply2VelX;
+    float ply2VelY;
+
     // Camera
     float camPosX;
     float camPosY;
