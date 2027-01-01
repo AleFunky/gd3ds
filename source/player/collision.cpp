@@ -268,6 +268,21 @@ static const bool gamemodeLinkedGravity[static_cast<int>(IconGamemode::GamemodeC
 #undef Y
 #undef N
 
+bool objectFacingDown(int object) {
+    int rotation = static_cast<int>(objects.rotation[object]);
+
+    int absoluteRotation = abs(rotation);
+
+    bool upsideDown;
+    if (rotation % 90 == 0) {
+        upsideDown = (absoluteRotation == 180);
+    } else {
+        upsideDown = (absoluteRotation > 90 && absoluteRotation < 270);
+    }
+
+    return objects.flippedV[object] ? !upsideDown : upsideDown;
+}
+
 void flipOtherPlayer(int currentPlayer) {
     if (!levelInfo.twoPlayerMode && state.dual && gamemodeLinkedGravity[state.player.gamemode][state.player2.gamemode] && state.player.upsideDown == state.player2.upsideDown) {
         if (currentPlayer == 0) {
@@ -520,11 +535,9 @@ void handleSpecialHitbox(Player *player, int obj, const ObjectHitbox *hitbox) {
         case BLUE_PAD: {
             if (GET_ACTIVATED(obj)) player->gravObjID = obj;
             if (!GET_ACTIVATED(obj) || ((objects.flags[obj] & static_cast<int>(ObjectFlags::FlagMultiActivate)) && !GET_COLLIDED(obj))) {
-                float rotation = adjustAngle(objects.rotation[obj], objects.flippedV[obj], objects.flippedH[obj]);
-                if ((rotation < 90 || rotation > 270) && player->upsideDown)
-                    break;
-                    
-                if ((rotation > 90 && rotation < 270) && !player->upsideDown)
+                bool isFacingDown = objectFacingDown(obj);
+                
+                if (isFacingDown != player->upsideDown)
                     break;
 
                 // No double flip in the same frame
