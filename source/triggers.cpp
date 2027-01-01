@@ -659,7 +659,7 @@ void handleColChannel(int chan) {
         if (buffer->copiedColorID > 0) {
             int src = getColChannelIndex(buffer->copiedColorID);
             colorToLerp = channels[src].color;
-            buffer->newAlpha = channels[src].alpha;
+            if (buffer->copyOpacity) buffer->newAlpha = channels[src].alpha;
         }
 
         if (buffer->seconds > 0) {
@@ -1719,6 +1719,7 @@ void uploadToBuffer(int obj, int channel) {
 
     buffer->oldColor = channels[bufferChannel].color;
     buffer->oldAlpha = channels[bufferChannel].alpha;
+    buffer->copyOpacity = trigger->copyOpacity;
     if (trigger && trigger->p1Color) {
         buffer->newColor = getP2IfBlack(p1Color);
         buffer->newAlpha = 1.0f;
@@ -1755,7 +1756,7 @@ void uploadToBuffer(int obj, int channel) {
         if (buffer->copiedColorID > 0) {
             int src = getColChannelIndex(buffer->copiedColorID);
             colorToLerp = channels[src].color;
-            buffer->newAlpha = channels[src].alpha;
+            if (buffer->copyOpacity) buffer->newAlpha = channels[src].alpha;
         }
 
         channels[bufferChannel].color = colorToLerp;
@@ -1783,6 +1784,7 @@ void uploadColorToBuffer(int channel, u32 color, float seconds) {
     buffer->seconds = seconds;
     buffer->timeRun = 0;
     buffer->sourceObj = 0;
+    buffer->copyOpacity = false;
     buffer->active = true;
 }
 

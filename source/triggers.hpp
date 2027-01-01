@@ -59,6 +59,7 @@ struct ColorChannel {
 
 struct ColTriggerBuffer {
     bool active;
+    bool copyOpacity;
     Color oldColor;
     Color newColor;
     float oldAlpha;

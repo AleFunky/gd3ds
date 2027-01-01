@@ -1132,6 +1132,7 @@ GDValueType getValueTypeForKey(int key) {
         case 56: return GDValueType::GdValBool;   // activate group (toggle trigger)
         case 58: return GDValueType::GdValBool;   // lock to player X (move trigger)
         case 59: return GDValueType::GdValBool;   // lock to player Y (move trigger)
+        case 60: return GDValueType::GdValBool;   // copy opacity
         case 62: return GDValueType::GdValBool;   // spawn_triggered
         case 63: return GDValueType::GdValFloat;  // spawn_delay
         case 64: return GDValueType::GdValBool;   // dont fade
@@ -1653,6 +1654,11 @@ bool fillObjectData(int object, int key, GDValueType type, GDValue val) {
         case 59: // Lock to player Y
             if (type == GDValueType::GdValBool && objects.id[object] == MOVE_TRIGGER) {
                 getMoveTrigger(object)->lockToPlayerY = val.b;
+            }
+            break;
+        case 60: // Copy opacity
+            if (type == GDValueType::GdValBool && isColorTrigger(objects.id[object])) {
+                getColorTrigger(object)->copyOpacity = val.b;
             }
             break;
         case 62: // spawn_triggered

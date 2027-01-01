@@ -69,6 +69,7 @@ struct ColorTrigger {
     int copiedColorID;
     float opacity;
     HSV copiedHSV;
+    bool copyOpacity;
 };
 
 struct MoveTrigger {
