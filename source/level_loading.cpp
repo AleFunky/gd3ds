@@ -3200,6 +3200,8 @@ void loadLevelStringInfo(char *levelString) {
     if(lineData){
         levelInfo.line = static_cast<u8>(atoi(lineData));
         free(lineData);
+    } else {
+        levelInfo.line = 0;
     }
 
     if (loadedLevelFont != fontIndex) {
