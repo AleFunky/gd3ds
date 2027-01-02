@@ -426,10 +426,8 @@ void gameplayInit(UIScreen *s) {
 
 void gameplayUpdateTop(UIScreen *s, UIInput *touch) { 
     decimal = 0;
-    float cpuFPS = 1000.f / (delta * 1000);
-    float gpuFPS = (16.667f / C3D_GetDrawingTime()) * 60;
-    // float gpu_fps = 351.f;
-    fps = settingsState.vsync ? cpuFPS : MIN(cpuFPS, gpuFPS);
+    float fps = 1000.f / (delta * 1000);
+    
     if (settingsState.decimalPercent) decimal = 2;
     if (settingsState.ultraDecimalPercent) decimal = MAX_DECIMAL_PERCENT;
 

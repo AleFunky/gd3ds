@@ -1769,7 +1769,7 @@ void gameLoop() {
         UIScreen *swap_gameplay_top = swapScreens ? uiStackGetScreen("gameplay", Screens::ScreenTop) : NULL;
         int world_width = swapScreens ? SCREEN_BOT_WIDTH : SCREEN_WIDTH;
 
-        if(C3D_FrameBegin(settingsState.vsync ? C3D_FRAME_SYNCDRAW : C3D_FRAME_NONBLOCK)){
+        if(C3D_FrameBegin(settingsState.vsync ? C3D_FRAME_SYNCDRAW : 0)){
             iconCacheBeginFrame();
             C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
 
