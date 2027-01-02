@@ -143,7 +143,6 @@ void setAnimation(Player *player, int animID) {
 
 void applyXSpeed(Player *player) {
     player->velX = playerSpeeds[state.speed]; 
-    player->x += player->velX * STEPS_DT;
 }
 
 float getBlendDuration(Player *player) {
@@ -1443,6 +1442,8 @@ void handlePlayer(Player *player) {
     player->potentialSlopeID = -1;
     
     player->timeElapsed += STEPS_DT;
+    
+    player->x += player->velX * STEPS_DT;
     
     if (player->dashing) {
         motionTrailStopStroke(trail);
