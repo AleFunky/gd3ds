@@ -76,7 +76,6 @@ static UIScreen *screenTop;
 static UIScreen *screen;
 
 int decimal;
-float fps;
 
 static void updateProgressBars() {
     LevelData *levelDataSel = &currentLevelEntry->data;
